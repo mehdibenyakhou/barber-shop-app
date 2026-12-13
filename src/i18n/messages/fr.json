@@ -1,0 +1,22 @@
+{
+  "Metadata": {
+    "title": "Barber Shop",
+    "description": "Réservez votre coupe en ligne et gérez le salon."
+  },
+  "Home": {
+    "title": "Bienvenue au salon",
+    "subtitle": "Réservez votre coupe en quelques secondes.",
+    "bookCta": "Prendre rendez-vous",
+    "comingSoon": "La réservation en ligne arrive bientôt."
+  },
+  "LanguageSwitcher": {
+    "label": "Langue",
+    "fr": "Français",
+    "ar": "العربية",
+    "en": "English"
+  },
+  "NotFound": {
+    "title": "Page introuvable",
+    "backHome": "Retour à l'accueil"
+  }
+}
