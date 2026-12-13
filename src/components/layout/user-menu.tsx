@@ -22,14 +22,22 @@ export async function UserMenu() {
   const { data: profile } = await supabase.from("profiles").select("full_name, role").eq("id", userId).single();
   const tOwner = await getTranslations("Owner");
   const tBookings = await getTranslations("MyBookings");
+  const tStaff = await getTranslations("Staff");
 
   return (
     <form action={signOutAction} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
       <input type="hidden" name="locale" value={locale} />
       <span data-testid="user-name">{profile?.full_name}</span>
-      <Link href="/my-bookings" className="underline">
-        {tBookings("title")}
-      </Link>
+      {profile?.role === "client" ? (
+        <Link href="/my-bookings" className="underline">
+          {tBookings("title")}
+        </Link>
+      ) : null}
+      {profile?.role === "owner" || profile?.role === "barber" ? (
+        <Link href="/staff" className="underline">
+          {tStaff("title")}
+        </Link>
+      ) : null}
       {profile?.role === "owner" ? (
         <Link href="/owner" className="underline">
           {tOwner("title")}

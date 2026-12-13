@@ -167,5 +167,37 @@
     "errorFailed": "That didn't work. Please try again.",
     "hours": "{count, plural, one {# hour} other {# hours}}",
     "minutesShort": "{count} min"
+  },
+  "Staff": {
+    "title": "Schedule",
+    "newBooking": "New appointment",
+    "today": "Today",
+    "previous": "Previous",
+    "next": "Next",
+    "dayView": "Day",
+    "weekView": "Week",
+    "empty": "No appointments.",
+    "markDone": "Done",
+    "markNoShow": "No-show",
+    "undo": "Undo status",
+    "cancel": "Cancel appointment",
+    "status": {
+      "booked": "Booked",
+      "done": "Done",
+      "cancelled": "Cancelled",
+      "no_show": "No-show"
+    },
+    "online": "Online",
+    "noBarber": "Your account is not linked to a barber. Ask the owner.",
+    "clientName": "Client name",
+    "clientPhone": "Client phone (optional)",
+    "chooseTime": "Time",
+    "save": "Save appointment",
+    "saved": "Appointment saved.",
+    "errorTaken": "That time was just taken. Choose another.",
+    "errorUnavailable": "That time is not available.",
+    "errorForm": "Check the name, phone and time.",
+    "errorStatus": "Not possible: that time was given to another client.",
+    "updated": "Appointment updated."
   }
 }

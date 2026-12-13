@@ -167,5 +167,37 @@
     "errorFailed": "تعذّرت العملية. حاول مرة أخرى.",
     "hours": "{count, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
     "minutesShort": "{count} د"
+  },
+  "Staff": {
+    "title": "جدول المواعيد",
+    "newBooking": "موعد جديد",
+    "today": "اليوم",
+    "previous": "السابق",
+    "next": "التالي",
+    "dayView": "يوم",
+    "weekView": "أسبوع",
+    "empty": "لا توجد مواعيد.",
+    "markDone": "تمّ",
+    "markNoShow": "غائب",
+    "undo": "التراجع عن الحالة",
+    "cancel": "إلغاء الموعد",
+    "status": {
+      "booked": "محجوز",
+      "done": "منتهٍ",
+      "cancelled": "ملغى",
+      "no_show": "غائب"
+    },
+    "online": "عبر الإنترنت",
+    "noBarber": "حسابك غير مرتبط بأي حلاق. اطلب ذلك من المالك.",
+    "clientName": "اسم الزبون",
+    "clientPhone": "هاتف الزبون (اختياري)",
+    "chooseTime": "الوقت",
+    "save": "حفظ الموعد",
+    "saved": "تم حفظ الموعد.",
+    "errorTaken": "تم حجز هذا الوقت للتو. اختر وقتًا آخر.",
+    "errorUnavailable": "هذا الوقت غير متاح.",
+    "errorForm": "تحقق من الاسم والهاتف والوقت.",
+    "errorStatus": "غير ممكن: أُعطي هذا الوقت لزبون آخر.",
+    "updated": "تم تحديث الموعد."
   }
 }

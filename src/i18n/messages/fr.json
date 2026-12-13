@@ -167,5 +167,37 @@
     "errorFailed": "L'opération a échoué. Réessayez.",
     "hours": "{count, plural, one {# heure} other {# heures}}",
     "minutesShort": "{count} min"
+  },
+  "Staff": {
+    "title": "Planning",
+    "newBooking": "Nouveau rendez-vous",
+    "today": "Aujourd'hui",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "dayView": "Jour",
+    "weekView": "Semaine",
+    "empty": "Aucun rendez-vous.",
+    "markDone": "Terminé",
+    "markNoShow": "Absent",
+    "undo": "Annuler le statut",
+    "cancel": "Annuler le RDV",
+    "status": {
+      "booked": "Réservé",
+      "done": "Terminé",
+      "cancelled": "Annulé",
+      "no_show": "Absent"
+    },
+    "online": "En ligne",
+    "noBarber": "Votre compte n'est relié à aucun barbier. Demandez au propriétaire.",
+    "clientName": "Nom du client",
+    "clientPhone": "Téléphone du client (facultatif)",
+    "chooseTime": "Heure",
+    "save": "Enregistrer le rendez-vous",
+    "saved": "Rendez-vous enregistré.",
+    "errorTaken": "Cette heure vient d'être prise. Choisissez-en une autre.",
+    "errorUnavailable": "Cette heure n'est pas disponible.",
+    "errorForm": "Vérifiez le nom, le téléphone et l'heure.",
+    "errorStatus": "Impossible : cette heure a été donnée à un autre client.",
+    "updated": "Rendez-vous mis à jour."
   }
 }
