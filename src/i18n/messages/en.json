@@ -141,6 +141,31 @@
     "errorUnavailable": "This time is no longer available. Choose another one.",
     "confirmed": "Appointment confirmed!",
     "notFound": "Appointment not found.",
-    "home": "Back to home"
+    "home": "Back to home",
+    "rescheduleTitle": "Move the appointment",
+    "rescheduleHint": "Tap the new time. The barber and price stay the same.",
+    "myBookings": "See my appointments"
+  },
+  "MyBookings": {
+    "title": "My appointments",
+    "upcoming": "Upcoming",
+    "past": "Past and cancelled",
+    "none": "No upcoming appointments.",
+    "book": "Book an appointment",
+    "cancel": "Cancel",
+    "reschedule": "Move",
+    "tooLateHint": "Less than {hours} before the appointment: call the shop to change it.",
+    "status": {
+      "booked": "Booked",
+      "done": "Done",
+      "cancelled": "Cancelled",
+      "no_show": "No-show"
+    },
+    "cancelled": "Appointment cancelled.",
+    "rescheduled": "Appointment moved.",
+    "errorTooLate": "Too late to change it online. Please call the shop.",
+    "errorFailed": "That didn't work. Please try again.",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "minutesShort": "{count} min"
   }
 }

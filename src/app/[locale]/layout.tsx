@@ -34,7 +34,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
-          <header className="flex items-center justify-between gap-4 p-4">
+          <header className="flex flex-wrap items-center justify-between gap-4 p-4">
             <Suspense fallback={<span />}>
               <UserMenu />
             </Suspense>

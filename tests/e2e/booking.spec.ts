@@ -1,45 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
-async function signIn(page: Page, locale: "fr" | "ar", identifier: string) {
-  await page.goto(`/${locale}/login`);
-  await page.locator('input[name="identifier"]').fill(identifier);
-  await page.locator('input[name="password"]').fill("Password123!");
-  await page.locator('button[type="submit"]').click();
-  await expect(page.getByTestId("user-name")).toBeVisible();
-}
-
-/** Goes through the day chips until one has free slots. */
-async function openDayWithSlots(page: Page) {
-  const days = page.getByTestId("day");
-  await expect(days.first()).toBeVisible();
-  const count = await days.count();
-  for (let i = 0; i < count; i++) {
-    const chip = days.nth(i);
-    const day = await chip.getAttribute("data-day");
-    await chip.click();
-    await expect(page.locator(`[data-testid="day"][data-day="${day}"]`)).toHaveAttribute("aria-current", "date");
-    await expect(page.getByTestId("slot").first().or(page.getByTestId("no-slots"))).toBeVisible();
-    if ((await page.getByTestId("slot").count()) > 0) return;
-  }
-  throw new Error("no free slot in the next 14 days");
-}
-
-/** Seed services, picked by id because other tests add services to the same shop. */
-const HAIRCUT = "30000000-0000-0000-0000-000000000001";
-const BEARD = "30000000-0000-0000-0000-000000000002";
-function chooseService(page: Page, id: string) {
-  return page.locator(`[data-testid="choose-service"][href*="service=${id}"]`).click();
-}
-
-async function newClient(page: Page, locale: "fr" | "ar") {
-  const phone = `07${Math.floor(Math.random() * 1e8).toString().padStart(8, "0")}`;
-  await page.goto(`/${locale}/signup`);
-  await page.locator('input[name="fullName"]').fill("Client E2E");
-  await page.locator('input[name="phone"]').fill(phone);
-  await page.locator('input[name="password"]').fill("Password123!");
-  await page.locator('button[type="submit"]').click();
-  await expect(page.getByTestId("user-name")).toBeVisible();
-}
+import { expect, test } from "@playwright/test";
+import { BEARD, chooseService, HAIRCUT, newClient, openDayWithSlots } from "./helpers";
 
 test("a client books in 3 steps (French)", async ({ page }) => {
   await newClient(page, "fr");

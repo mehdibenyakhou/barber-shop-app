@@ -230,6 +230,9 @@ isOneToOne: false
 "replace_working_hours":
 { Args: { "p_barber_id": string,"p_periods": Json,"p_weekday": number }; Returns: undefined
                            },
+"reschedule_appointment":
+{ Args: { "p_appointment_id": string,"p_starts_at": string }; Returns: undefined
+                           },
 "set_staff_role":
 { Args: { "p_profile_id": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
                            }
