@@ -13,7 +13,11 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
+    {
+      name: "mobile",
+      // PW_CHANNEL=chrome uses an installed Google Chrome instead of the Playwright download.
+      use: { ...devices["Pixel 7"], channel: process.env.PW_CHANNEL || undefined },
+    },
   ],
   webServer: {
     command: "npm run build && npm run start",

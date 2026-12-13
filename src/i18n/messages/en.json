@@ -18,5 +18,34 @@
   "NotFound": {
     "title": "Page not found",
     "backHome": "Back to home"
+  },
+  "Auth": {
+    "signInTitle": "Sign in",
+    "signUpTitle": "Create an account",
+    "signIn": "Sign in",
+    "signUp": "Create an account",
+    "signOut": "Sign out",
+    "identifier": "Email or phone number",
+    "identifierHint": "Example: 0555 12 34 56 or name@example.com",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "fullName": "Full name",
+    "phone": "Phone number",
+    "phoneHint": "Example: 0555 12 34 56",
+    "emailOptional": "Email (optional)",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "errors": {
+      "invalid_credentials": "Wrong identifier or password.",
+      "invalid_identifier": "Enter a valid email or phone number.",
+      "invalid_phone": "Invalid phone number.",
+      "invalid_email": "Invalid email address.",
+      "password_too_short": "The password must be at least 8 characters.",
+      "phone_taken": "This number is already used by an account.",
+      "email_taken": "This email is already used by an account.",
+      "forbidden": "Action not allowed.",
+      "invalid_form": "Check the form fields.",
+      "unexpected": "Something went wrong. Please try again."
+    }
   }
 }

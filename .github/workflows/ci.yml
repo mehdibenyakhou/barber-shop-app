@@ -6,11 +6,12 @@ on:
     branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   checks:
+    name: Lint, types, unit tests, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -25,9 +26,10 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  e2e:
+  database:
+    name: Database (integration + e2e)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     needs: checks
     steps:
       - uses: actions/checkout@v7
@@ -36,8 +38,14 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Start local Supabase (migrations + seed)
+        run: npm run db:start
+      - run: npm run env:local
+      - name: Integration tests (RLS, auth)
+        run: npm run test:integration
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - name: End-to-end tests
+        run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
