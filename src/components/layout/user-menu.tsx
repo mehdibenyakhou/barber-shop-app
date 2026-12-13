@@ -19,12 +19,18 @@ export async function UserMenu() {
     );
   }
 
-  const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", userId).single();
+  const { data: profile } = await supabase.from("profiles").select("full_name, role").eq("id", userId).single();
+  const tOwner = await getTranslations("Owner");
 
   return (
     <form action={signOutAction} className="flex items-center gap-3 text-sm">
       <input type="hidden" name="locale" value={locale} />
       <span data-testid="user-name">{profile?.full_name}</span>
+      {profile?.role === "owner" ? (
+        <Link href="/owner" className="underline">
+          {tOwner("title")}
+        </Link>
+      ) : null}
       <button type="submit" className="underline">
         {t("signOut")}
       </button>
