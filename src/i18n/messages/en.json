@@ -6,8 +6,7 @@
   "Home": {
     "title": "Welcome to the shop",
     "subtitle": "Book your haircut in seconds.",
-    "bookCta": "Book an appointment",
-    "comingSoon": "Online booking is coming soon."
+    "bookCta": "Book an appointment"
   },
   "LanguageSwitcher": {
     "label": "Language",
@@ -125,5 +124,23 @@
     "5": "Friday",
     "6": "Saturday",
     "7": "Sunday"
+  },
+  "Booking": {
+    "title": "Book an appointment",
+    "loading": "Loading…",
+    "step1": "1. Choose a service",
+    "step2": "2. Choose a barber",
+    "step3": "3. Choose the day and time",
+    "anyBarber": "Any barber",
+    "minutes": "{count} min",
+    "back": "Back",
+    "chooseDay": "Choose the day",
+    "noSlots": "No free time that day. Try another day.",
+    "tapToConfirm": "Tap a time to confirm. You need to be signed in.",
+    "errorTaken": "This time was just taken. Here are the times still free.",
+    "errorUnavailable": "This time is no longer available. Choose another one.",
+    "confirmed": "Appointment confirmed!",
+    "notFound": "Appointment not found.",
+    "home": "Back to home"
   }
 }

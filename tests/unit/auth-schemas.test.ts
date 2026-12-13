@@ -21,3 +21,15 @@ describe("signUpSchema", () => {
     expect(result.error?.issues[0]?.message).toBe("invalid_phone");
   });
 });
+
+describe("signInSchema next", () => {
+  const base = { locale: "fr", identifier: "a@b.co", password: "x" };
+  it("keeps a same-site path", async () => {
+    const { signInSchema } = await import("@/features/auth/schemas");
+    expect(signInSchema.parse({ ...base, next: "/fr/book?service=1" }).next).toBe("/fr/book?service=1");
+  });
+  it.each(["https://evil.example", "//evil.example", "/de/x", "javascript:alert(1)"])("drops %s", async (next) => {
+    const { signInSchema } = await import("@/features/auth/schemas");
+    expect(signInSchema.parse({ ...base, next }).next).toBeUndefined();
+  });
+});

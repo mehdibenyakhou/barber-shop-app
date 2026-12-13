@@ -46,7 +46,7 @@ export async function signUpClient(params: {
   supabase: SupabaseClient;
   admin: SupabaseClient;
   shopSlug: string;
-  input: SignUpInput;
+  input: Omit<SignUpInput, "next">;
 }): Promise<AuthResult> {
   const { input } = params;
 

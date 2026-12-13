@@ -6,10 +6,17 @@ export const MIN_PASSWORD_LENGTH = 8;
 
 const locale = z.enum(locales);
 
+/** Only same-site paths such as /fr/book?..., never another site. */
+const safeNext = z
+  .string()
+  .optional()
+  .transform((value) => (value && /^\/(fr|ar|en)(\/|\?|$)/.test(value) && !value.startsWith("//") ? value : undefined));
+
 export const signInSchema = z.object({
   locale,
   identifier: z.string().trim().min(1).max(254),
   password: z.string().min(1).max(200),
+  next: safeNext,
 });
 
 export const signUpSchema = z.object({
@@ -38,6 +45,7 @@ export const signUpSchema = z.object({
       return email;
     }),
   password: z.string().min(MIN_PASSWORD_LENGTH, "password_too_short").max(200),
+  next: safeNext,
 });
 
 export type SignInInput = z.infer<typeof signInSchema>;

@@ -26,7 +26,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
     password: parsed.data.password,
   });
   if (!result.ok) return { error: result.error };
-  redirect(`/${parsed.data.locale}`);
+  redirect(parsed.data.next ?? `/${parsed.data.locale}`);
 }
 
 export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -46,7 +46,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     input: parsed.data,
   });
   if (!result.ok) return { error: result.error };
-  redirect(`/${parsed.data.locale}`);
+  redirect(parsed.data.next ?? `/${parsed.data.locale}`);
 }
 
 export async function signOutAction(formData: FormData): Promise<void> {
