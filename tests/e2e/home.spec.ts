@@ -23,7 +23,8 @@ test("language switcher changes every string", async ({ page }) => {
 
 test("the home page shows the 3D barber pole and leads to booking", async ({ page }) => {
   await page.goto("/fr");
-  await expect(page.locator("main canvas")).toBeVisible();
+  // The scene needs a GPU; without one (CI) the gradient stays and no canvas is added.
+  await expect(page.getByTestId("hero-3d")).toBeVisible();
   await page.getByRole("link", { name: "Prendre rendez-vous" }).click();
   await expect(page).toHaveURL(/\/fr\/book/);
 });

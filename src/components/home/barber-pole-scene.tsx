@@ -23,7 +23,13 @@ export function BarberPoleScene({ className }: { className?: string }) {
       if (disposed) return;
 
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+      // Software-only WebGL (no GPU) would make the page sluggish: keep the gradient instead.
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "low-power",
+        failIfMajorPerformanceCaveat: true,
+      });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -259,5 +265,5 @@ export function BarberPoleScene({ className }: { className?: string }) {
     };
   }, []);
 
-  return <div ref={host} className={className} />;
+  return <div ref={host} className={className} data-testid="hero-3d" />;
 }
