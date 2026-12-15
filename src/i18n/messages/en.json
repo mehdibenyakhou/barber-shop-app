@@ -198,6 +198,41 @@
     "errorUnavailable": "That time is not available.",
     "errorForm": "Check the name, phone and time.",
     "errorStatus": "Not possible: that time was given to another client.",
-    "updated": "Appointment updated."
+    "updated": "Appointment updated.",
+    "clients": "Clients"
+  },
+  "Clients": {
+    "title": "Clients",
+    "search": "Search",
+    "searchPlaceholder": "Name or phone",
+    "results": "{count, plural, =0 {No results} one {# client found} other {# clients found}}",
+    "recent": "Latest clients",
+    "none": "No clients.",
+    "back": "← All clients",
+    "hasAccount": "has an online account",
+    "visits": "Visits",
+    "totalSpent": "Total spent",
+    "notes": "Notes",
+    "newNote": "New note (visible to staff only)",
+    "addNote": "Add note",
+    "noNotes": "No notes.",
+    "deleteNote": "Delete",
+    "history": "History",
+    "noHistory": "No appointments.",
+    "edit": "Edit file",
+    "fullName": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "save": "Save",
+    "done": {
+      "saved": "File saved.",
+      "note": "Note added.",
+      "noteDeleted": "Note deleted."
+    },
+    "error": {
+      "form": "Check the name, phone and email.",
+      "phoneTaken": "This number already belongs to another file.",
+      "note": "Could not save the note."
+    }
   }
 }

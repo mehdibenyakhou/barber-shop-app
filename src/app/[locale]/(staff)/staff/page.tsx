@@ -49,7 +49,9 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
       </p>
       <p>{a.service ? serviceName(a.service, locale) : ""}</p>
       <p>
-        {a.clientName}
+        <Link href={`/staff/clients/${a.clientId}`} className="underline" data-testid="client-link">
+          {a.clientName}
+        </Link>
         {a.clientPhone ? (
           <>
             {" · "}

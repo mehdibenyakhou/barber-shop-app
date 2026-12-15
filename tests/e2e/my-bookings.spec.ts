@@ -6,7 +6,7 @@ test("a client moves then cancels a booking from 'My appointments'", async ({ pa
   await page.goto("/fr/book");
   await chooseService(page, HAIRCUT);
   await page.getByTestId("choose-barber").filter({ hasText: "Karim" }).click();
-  await openDayWithSlots(page);
+  await openDayWithSlots(page, 1); // not today: it may already be past the change cutoff
   await page.getByTestId("slot").first().click();
   await expect(page.getByTestId("confirmation")).toBeVisible();
 
@@ -18,7 +18,7 @@ test("a client moves then cancels a booking from 'My appointments'", async ({ pa
   // Move: same barber, another time.
   await booking.getByTestId("reschedule").click();
   await expect(page.getByRole("heading", { name: "Déplacer le rendez-vous" })).toBeVisible();
-  await openDayWithSlots(page);
+  await openDayWithSlots(page, 1);
   await page.getByTestId("slot").last().click();
   await expect(page.getByRole("status")).toHaveText("Rendez-vous déplacé.");
   await expect(page.getByTestId("upcoming-booking")).toHaveCount(1);

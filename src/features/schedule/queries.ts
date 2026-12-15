@@ -10,6 +10,7 @@ export type ScheduleAppointment = {
   status: "booked" | "done" | "cancelled" | "no_show";
   priceAmount: number;
   service: { name_fr: string; name_ar: string; name_en: string } | null;
+  clientId: string;
   clientName: string;
   clientPhone: string | null;
   online: boolean;
@@ -26,7 +27,7 @@ export async function loadSchedule(params: { timeZone: string; firstDay: string;
   const { data, error } = await supabase
     .from("appointments")
     .select(
-      "id, barber_id, starts_at, ends_at, status, price_amount, client_name, client_phone, client_profile_id, services(name_fr, name_ar, name_en), client:profiles!appointments_client_profile_id_fkey(full_name, phone)",
+      "id, client_id, barber_id, starts_at, ends_at, status, price_amount, client_name, client_phone, client_profile_id, services(name_fr, name_ar, name_en), client:profiles!appointments_client_profile_id_fkey(full_name, phone)",
     )
     .in("barber_id", params.barberIds)
     .gte("starts_at", from.toISOString())
@@ -42,6 +43,7 @@ export async function loadSchedule(params: { timeZone: string; firstDay: string;
       status: a.status,
       priceAmount: a.price_amount,
       service: a.services,
+      clientId: a.client_id,
       clientName: a.client?.full_name ?? a.client_name ?? "",
       clientPhone: a.client?.phone ?? a.client_phone,
       online: a.client_profile_id !== null && a.client_name === null,
