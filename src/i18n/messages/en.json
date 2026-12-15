@@ -6,7 +6,11 @@
   "Home": {
     "title": "Welcome to the shop",
     "subtitle": "Book your haircut in seconds.",
-    "bookCta": "Book an appointment"
+    "bookCta": "Book an appointment",
+    "eyebrow": "Barber shop",
+    "feature1": "Haircut",
+    "feature2": "Beard",
+    "feature3": "Book online 24/7"
   },
   "LanguageSwitcher": {
     "label": "Language",

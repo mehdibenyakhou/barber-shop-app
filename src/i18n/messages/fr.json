@@ -6,7 +6,11 @@
   "Home": {
     "title": "Bienvenue au salon",
     "subtitle": "Réservez votre coupe en quelques secondes.",
-    "bookCta": "Prendre rendez-vous"
+    "bookCta": "Prendre rendez-vous",
+    "eyebrow": "Salon de barbier",
+    "feature1": "Coupe",
+    "feature2": "Barbe",
+    "feature3": "Réservation en ligne 24h/24"
   },
   "LanguageSwitcher": {
     "label": "Langue",
