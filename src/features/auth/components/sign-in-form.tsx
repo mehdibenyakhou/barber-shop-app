@@ -24,7 +24,7 @@ export function SignInForm() {
           {t(`errors.${state.error}`)}
         </p>
       ) : null}
-      <button type="submit" disabled={pending} className="rounded-full bg-neutral-900 px-6 py-3 text-white disabled:opacity-60">
+      <button type="submit" disabled={pending} className="rounded-full bg-gold hover:bg-gold-light px-6 py-3 text-ink disabled:opacity-60">
         {t("signIn")}
       </button>
       <p className="text-sm">

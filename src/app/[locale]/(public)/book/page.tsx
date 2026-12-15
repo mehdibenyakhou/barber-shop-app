@@ -11,7 +11,7 @@ import { formatMoney } from "@/lib/money";
 
 type Search = { service?: string; barber?: string; day?: string; error?: string; reschedule?: string };
 
-const stepClass = "rounded-lg border border-neutral-200 p-3 text-start hover:border-neutral-900";
+const stepClass = "rounded-lg border border-neutral-200 p-3 text-start hover:border-gold";
 
 async function BookingSteps({ searchParams }: { searchParams: Promise<Search> }) {
   const search = await searchParams;
@@ -104,7 +104,7 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
             aria-current={d === day ? "date" : undefined}
             data-testid="day"
             data-day={d}
-            className={`shrink-0 rounded-full border px-3 py-1 text-sm ${d === day ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}
+            className={`shrink-0 rounded-full border px-3 py-1 text-sm ${d === day ? "border-gold bg-gold text-ink" : "border-neutral-300"}`}
           >
             {dayLabel(d)}
           </Link>
@@ -123,7 +123,7 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
                 <input type="hidden" name="startsAt" value={slot.start.toISOString()} />
                 <input type="hidden" name="day" value={day} />
                 {moving ? <input type="hidden" name="reschedule" value={moving.id} /> : null}
-                <button type="submit" className="w-full rounded-md border border-neutral-300 py-2 text-sm hover:border-neutral-900" data-testid="slot">
+                <button type="submit" className="w-full rounded-md border border-neutral-300 py-2 text-sm hover:border-gold" data-testid="slot">
                   {formatShopTime(slot.start, locale, shop.timezone)}
                 </button>
               </form>

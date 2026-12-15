@@ -12,7 +12,7 @@ import { formatMoney } from "@/lib/money";
 
 type Search = { service?: string; barber?: string; day?: string; error?: string };
 
-const choice = "rounded-lg border border-neutral-200 p-3 text-start hover:border-neutral-900";
+const choice = "rounded-lg border border-neutral-200 p-3 text-start hover:border-gold";
 
 export default async function StaffNewBookingPage({ searchParams }: PageProps<"/[locale]/staff/new">) {
   const search = (await searchParams) as Search;
@@ -87,7 +87,7 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
             aria-current={d === day ? "date" : undefined}
             data-testid="day"
             data-day={d}
-            className={`shrink-0 rounded-full border px-3 py-1 text-sm ${d === day ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}
+            className={`shrink-0 rounded-full border px-3 py-1 text-sm ${d === day ? "border-gold bg-gold text-ink" : "border-neutral-300"}`}
           >
             {formatShopDateTime(parseShopDateTime(d, "12:00", shop.timezone), locale, shop.timezone, { weekday: "short", day: "numeric", month: "short" })}
           </Link>
@@ -108,7 +108,7 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
             <legend className="mb-2 text-sm font-medium">{t("chooseTime")}</legend>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
               {slots.map((slot, i) => (
-                <label key={slot.start.toISOString()} className="flex cursor-pointer items-center justify-center rounded-md border border-neutral-300 py-2 text-sm has-checked:border-neutral-900 has-checked:bg-neutral-900 has-checked:text-white" data-testid="slot">
+                <label key={slot.start.toISOString()} className="flex cursor-pointer items-center justify-center rounded-md border border-neutral-300 py-2 text-sm has-checked:border-gold has-checked:bg-gold has-checked:text-ink" data-testid="slot">
                   <input type="radio" name="startsAt" value={slot.start.toISOString()} required defaultChecked={i === 0} className="sr-only" />
                   {formatShopTime(slot.start, locale, shop.timezone)}
                 </label>
@@ -123,7 +123,7 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
             {t("clientPhone")}
             <input name="clientPhone" type="tel" inputMode="tel" dir="ltr" className="rounded-md border border-neutral-300 px-3 py-2" />
           </label>
-          <button type="submit" className="rounded-full bg-neutral-900 px-6 py-3 text-white">
+          <button type="submit" className="rounded-full bg-gold hover:bg-gold-light px-6 py-3 text-ink">
             {t("save")}
           </button>
         </form>

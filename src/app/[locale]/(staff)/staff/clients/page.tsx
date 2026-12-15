@@ -24,7 +24,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/[locale]
           placeholder={t("searchPlaceholder")}
           className="min-w-0 flex-1 rounded-md border border-neutral-300 px-3 py-2"
         />
-        <button type="submit" className="rounded-md bg-neutral-900 px-4 py-2 text-white">
+        <button type="submit" className="rounded-md bg-gold hover:bg-gold-light px-4 py-2 text-ink">
           {t("search")}
         </button>
       </form>
@@ -35,7 +35,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/[locale]
         <ul className="flex flex-col divide-y divide-neutral-200 rounded-md border border-neutral-200">
           {clients.map((c) => (
             <li key={c.id}>
-              <Link href={`/staff/clients/${c.id}`} className="flex flex-wrap items-center justify-between gap-2 p-3 hover:bg-neutral-50">
+              <Link href={`/staff/clients/${c.id}`} className="flex flex-wrap items-center justify-between gap-2 p-3 hover:bg-surface-raised">
                 <span className="font-medium">{c.fullName}</span>
                 <span className="text-sm text-neutral-600" dir="ltr">
                   {c.phone ?? c.email ?? ""}

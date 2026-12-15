@@ -11,7 +11,7 @@ import { addDays, formatShopDateTime, formatShopTime, isDayKey, parseShopDateTim
 type Search = { day?: string; view?: string; done?: string; error?: string };
 
 const statusStyle: Record<ScheduleAppointment["status"], string> = {
-  booked: "border-neutral-300 bg-white",
+  booked: "border-neutral-300 bg-surface",
   done: "border-green-300 bg-green-50",
   cancelled: "border-neutral-200 bg-neutral-50 text-neutral-400 line-through",
   no_show: "border-amber-300 bg-amber-50",
@@ -70,7 +70,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
               <input type="hidden" name="back" value={back} />
               <input type="hidden" name="id" value={a.id} />
               <input type="hidden" name="status" value={status} />
-              <button type="submit" className="rounded border border-neutral-300 bg-white px-2 py-0.5 text-xs">
+              <button type="submit" className="rounded border border-neutral-300 bg-surface px-2 py-0.5 text-xs">
                 {status === "done" ? t("markDone") : status === "no_show" ? t("markNoShow") : status === "cancelled" ? t("cancel") : t("undo")}
               </button>
             </form>
