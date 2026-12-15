@@ -86,7 +86,7 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -2; /* under the 3D backdrop (z-index -1) */
   pointer-events: none;
   background:
     radial-gradient(60rem 30rem at 85% -10%, rgb(201 162 90 / 0.16), transparent 60%),

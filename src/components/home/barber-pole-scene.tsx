@@ -1,7 +1,7 @@
 "use client";
 
-import type { Material } from "three";
 import { useEffect, useRef } from "react";
+import { disposeTree, makeComb, makeScissors, makeStripeTexture } from "@/components/three/barber-props";
 
 /**
  * Original 3D hero: a glass barber pole with turning stripes, chrome caps,
@@ -55,34 +55,7 @@ export function BarberPoleScene({ className }: { className?: string }) {
       const pole = new THREE.Group();
       scene.add(pole);
 
-      const stripes = document.createElement("canvas");
-      stripes.width = 256;
-      stripes.height = 256;
-      const ctx = stripes.getContext("2d")!;
-      // Diagonal stripes from (x + y) mod period: seamless when the texture repeats.
-      const img = ctx.createImageData(256, 256);
-      const bands = [
-        [200, 16, 46],
-        [246, 241, 231],
-        [29, 63, 143],
-        [246, 241, 231],
-      ];
-      for (let y = 0; y < 256; y++) {
-        for (let x = 0; x < 256; x++) {
-          const [r, g, b] = bands[Math.floor(((x + y) % 128) / 32)]!;
-          const i = (y * 256 + x) * 4;
-          img.data[i] = r!;
-          img.data[i + 1] = g!;
-          img.data[i + 2] = b!;
-          img.data[i + 3] = 255;
-        }
-      }
-      ctx.putImageData(img, 0, 0);
-      const stripeTex = new THREE.CanvasTexture(stripes);
-      stripeTex.colorSpace = THREE.SRGBColorSpace;
-      stripeTex.wrapS = stripeTex.wrapT = THREE.RepeatWrapping;
-      stripeTex.repeat.set(2, 2);
-      stripeTex.anisotropy = 4;
+      const stripeTex = makeStripeTexture(THREE);
 
       const core = new THREE.Mesh(
         new THREE.CylinderGeometry(0.62, 0.62, 3.6, 64, 1, true),
@@ -124,40 +97,14 @@ export function BarberPoleScene({ className }: { className?: string }) {
       pole.add(finial);
 
       // ---- scissors (two blades on a pivot, opening and closing)
-      const scissors = new THREE.Group();
-      const makeHalf = (side: 1 | -1) => {
-        const half = new THREE.Group();
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.5, 0.03), chrome);
-        blade.position.y = 0.75;
-        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.25, 4), chrome);
-        tip.position.y = 1.62;
-        const handle = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 12, 40), gold);
-        handle.position.set(side * 0.16, -0.42, 0);
-        const shank = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.3, 0.03), chrome);
-        shank.position.set(side * 0.05, -0.14, 0);
-        shank.rotation.z = side * 0.35;
-        half.add(blade, tip, handle, shank);
-        return half;
-      };
-      const left = makeHalf(-1);
-      const right = makeHalf(1);
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 16), gold);
-      pin.rotation.x = Math.PI / 2;
-      scissors.add(left, right, pin);
+      const { group: scissors, left, right } = makeScissors(THREE, chrome, gold);
       scissors.scale.setScalar(0.85);
       scissors.position.set(1.55, 0.9, 0.6);
       scissors.rotation.set(0.3, -0.5, -0.6);
       scene.add(scissors);
 
       // ---- comb
-      const comb = new THREE.Group();
-      const spine = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.16, 0.05), gold);
-      comb.add(spine);
-      for (let i = 0; i < 18; i++) {
-        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.32, 0.04), gold);
-        tooth.position.set(-0.64 + i * 0.075, -0.22, 0);
-        comb.add(tooth);
-      }
+      const comb = makeComb(THREE, gold);
       comb.position.set(-1.7, -1.1, 0.4);
       comb.rotation.set(0.2, 0.6, 0.5);
       scene.add(comb);
@@ -242,13 +189,7 @@ export function BarberPoleScene({ className }: { className?: string }) {
         ro.disconnect();
         io.disconnect();
         window.removeEventListener("pointermove", onPointer);
-        scene.traverse((o) => {
-          if (o instanceof THREE.Mesh || o instanceof THREE.Points) {
-            o.geometry.dispose();
-            const m = o.material as Material | Material[];
-            (Array.isArray(m) ? m : [m]).forEach((x) => x.dispose());
-          }
-        });
+        disposeTree(THREE, scene);
         stripeTex.dispose();
         envMap.dispose();
         pmrem.dispose();

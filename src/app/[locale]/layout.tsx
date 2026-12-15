@@ -6,6 +6,7 @@ import { locale as rootLocale } from "next/root-params";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { PageBackdrop3D } from "@/components/layout/page-backdrop-3d";
 import { UserMenu } from "@/components/layout/user-menu";
 import { routing, textDirection } from "@/i18n/routing";
 import "../globals.css";
@@ -44,6 +45,10 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             </Suspense>
           </header>
           {children}
+          {/* usePathname() again: streamed, so the page never waits for it. */}
+          <Suspense fallback={null}>
+            <PageBackdrop3D />
+          </Suspense>
         </NextIntlClientProvider>
       </body>
     </html>
