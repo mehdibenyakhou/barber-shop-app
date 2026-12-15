@@ -115,3 +115,28 @@ export function isSoftwareRenderer(gl: WebGLRenderingContext | WebGL2RenderingCo
   const name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
   return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
 }
+
+let hardwareWebGL: boolean | undefined;
+
+/**
+ * Cheap check before loading three.js: a real GPU behind WebGL? Remembered for
+ * the tab, so full page loads do not create a test context every time.
+ */
+export function hasHardwareWebGL() {
+  if (hardwareWebGL !== undefined) return hardwareWebGL;
+  const saved = sessionStorage.getItem("hardware-webgl");
+  if (saved) return (hardwareWebGL = saved === "1");
+  let ok = false;
+  try {
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl", { failIfMajorPerformanceCaveat: true });
+    if (gl) {
+      ok = !isSoftwareRenderer(gl);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    }
+  } catch {
+    ok = false;
+  }
+  sessionStorage.setItem("hardware-webgl", ok ? "1" : "0");
+  return (hardwareWebGL = ok);
+}

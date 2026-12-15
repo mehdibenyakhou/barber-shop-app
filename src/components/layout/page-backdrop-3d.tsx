@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "@/i18n/navigation";
-import { disposeTree, isSoftwareRenderer, makeComb, makeMiniPole, makeScissors, makeStripeTexture } from "@/components/three/barber-props";
+import { disposeTree, hasHardwareWebGL, isSoftwareRenderer, makeComb, makeMiniPole, makeScissors, makeStripeTexture } from "@/components/three/barber-props";
 
 /**
  * 3D background for every page but the home page (which has its own scene):
@@ -27,6 +27,12 @@ function Backdrop() {
     let cleanup = () => {};
 
     (async () => {
+      // Start once the page is idle, so the background never competes with the
+      // first clicks, and only with a real GPU.
+      await new Promise<void>((resolve) =>
+        "requestIdleCallback" in window ? requestIdleCallback(() => resolve(), { timeout: 2500 }) : setTimeout(resolve, 1200),
+      );
+      if (disposed || !hasHardwareWebGL()) return;
       const THREE = await import("three");
       const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
       if (disposed) return;
