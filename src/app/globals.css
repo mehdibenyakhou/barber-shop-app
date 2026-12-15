@@ -79,8 +79,8 @@ a {
 }
 
 /*
- * Inner pages background: two soft gold glows and a very faint diagonal
- * barber-pole stripe, fixed behind the content. The home hero covers it.
+ * Inner pages background: two soft gold glows, fixed behind the content.
+ * The home hero covers it.
  */
 body::before {
   content: "";
@@ -91,7 +91,6 @@ body::before {
   background:
     radial-gradient(60rem 30rem at 85% -10%, rgb(201 162 90 / 0.16), transparent 60%),
     radial-gradient(45rem 30rem at -10% 110%, rgb(201 162 90 / 0.10), transparent 60%),
-    repeating-linear-gradient(135deg, rgb(244 239 230 / 0.018) 0 18px, transparent 18px 54px),
     linear-gradient(180deg, #100e0b 0%, #0c0b0a 45%, #0a0908 100%);
 }
 
