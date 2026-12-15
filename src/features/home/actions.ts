@@ -1,0 +1,63 @@
+"use server";
+
+import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { getCurrentProfile } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+import { HOME_TAG, homeContentSchema, type HomeContent } from "./content";
+
+const locales = ["fr", "ar", "en"] as const;
+const locale = z.enum(locales);
+
+/** Saves the home page texts of the three languages (owner only, also checked by the database). */
+export async function saveHomeContentAction(formData: FormData): Promise<void> {
+  const lang = locale.safeParse(formData.get("locale")).data ?? "fr";
+  const profile = await getCurrentProfile();
+  if (profile?.role !== "owner") redirect(`/${lang}/login`);
+
+  const raw: Record<string, unknown> = {};
+  for (const l of locales) {
+    const field = (name: string) => String(formData.get(`${l}.${name}`) ?? "");
+    raw[l] = {
+      eyebrow: field("eyebrow"),
+      title: field("title"),
+      subtitle: field("subtitle"),
+      features: [0, 1, 2, 3].map((i) => field(`feature${i}`)).map((f) => f.trim()).filter(Boolean),
+    };
+  }
+  const parsed = homeContentSchema.safeParse(raw);
+  if (!parsed.success) redirect(`/${lang}/owner/home?error=form`);
+  // Drop empty values so the translations show for them.
+  const content: HomeContent = {};
+  for (const l of locales) {
+    const t = parsed.data[l];
+    if (!t) continue;
+    content[l] = Object.fromEntries(
+      Object.entries(t).filter(([, v]) => (Array.isArray(v) ? v.length > 0 : Boolean(v))),
+    );
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("shops").update({ home_content: content }).eq("id", profile!.shopId);
+  if (error) redirect(`/${lang}/owner/home?error=save`);
+  updateTag(HOME_TAG);
+  redirect(`/${lang}/owner/home?done=saved`);
+}
+
+const toggleSchema = z.object({ locale, id: z.guid(), show: z.enum(["true", "false"]) });
+
+/** Shows or hides an active service on the home page. */
+export async function toggleHomeServiceAction(formData: FormData): Promise<void> {
+  const parsed = toggleSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) redirect("/");
+  const profile = await getCurrentProfile();
+  if (profile?.role !== "owner") redirect(`/${parsed.data.locale}/login`);
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("services")
+    .update({ show_on_home: parsed.data.show === "true" })
+    .eq("id", parsed.data.id);
+  updateTag(HOME_TAG);
+  redirect(`/${parsed.data.locale}/owner/home?${error ? "error=save" : "done=services"}`);
+}

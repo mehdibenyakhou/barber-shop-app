@@ -193,14 +193,14 @@ isOneToOne: false
                   ]
                 },"services": {
                   Row: {
-                    "active": boolean,"created_at": string,"duration_minutes": number,"id": string,"name_ar": string,"name_en": string,"name_fr": string,"price_amount": number,"shop_id": string,"sort_order": number,"updated_at": string
+                    "active": boolean,"created_at": string,"duration_minutes": number,"id": string,"name_ar": string,"name_en": string,"name_fr": string,"price_amount": number,"shop_id": string,"show_on_home": boolean,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"duration_minutes": number,"id"?: string,"name_ar": string,"name_en": string,"name_fr": string,"price_amount": number,"shop_id": string,"sort_order"?: number,"updated_at"?: string
+                    "active"?: boolean,"created_at"?: string,"duration_minutes": number,"id"?: string,"name_ar": string,"name_en": string,"name_fr": string,"price_amount": number,"shop_id": string,"show_on_home"?: boolean,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"duration_minutes"?: number,"id"?: string,"name_ar"?: string,"name_en"?: string,"name_fr"?: string,"price_amount"?: number,"shop_id"?: string,"sort_order"?: number,"updated_at"?: string
+                    "active"?: boolean,"created_at"?: string,"duration_minutes"?: number,"id"?: string,"name_ar"?: string,"name_en"?: string,"name_fr"?: string,"price_amount"?: number,"shop_id"?: string,"show_on_home"?: boolean,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -213,14 +213,14 @@ isOneToOne: false
                   ]
                 },"shops": {
                   Row: {
-                    "cancel_cutoff_minutes": number,"created_at": string,"currency": string,"default_locale": string,"id": string,"name": string,"slug": string,"timezone": string,"updated_at": string
+                    "cancel_cutoff_minutes": number,"created_at": string,"currency": string,"default_locale": string,"home_content": NonNullable<Json>,"id": string,"name": string,"slug": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"id"?: string,"name": string,"slug": string,"timezone"?: string,"updated_at"?: string
+                    "cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"name": string,"slug": string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"id"?: string,"name"?: string,"slug"?: string,"timezone"?: string,"updated_at"?: string
+                    "cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"name"?: string,"slug"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     

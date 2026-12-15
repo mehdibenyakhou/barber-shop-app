@@ -26,6 +26,7 @@ export default async function OwnerLayout({ children }: LayoutProps<"/[locale]/o
         </Link>
         <Link href="/owner/services">{t("services.title")}</Link>
         <Link href="/owner/barbers">{t("barbers.title")}</Link>
+        <Link href="/owner/home">{t("home.title")}</Link>
       </nav>
       <Suspense fallback={<p className="text-sm text-neutral-500">{t("loading")}</p>}>
         <OwnerOnly>{children}</OwnerOnly>

@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { HOME_TAG } from "@/features/home/content";
 import { z } from "zod";
 import { getCurrentProfile, getShop } from "@/lib/auth/session";
 import { parseMoneyInput } from "@/lib/money";
@@ -39,6 +40,7 @@ export async function saveServiceAction(_prev: ActionState, formData: FormData):
     : await supabase.from("services").insert(row);
   if (error) return { error: "unexpected" };
 
+  updateTag(HOME_TAG); // the home page lists the services
   revalidatePath(`/${parsed.data.locale}/owner/services`);
   return { ok: true };
 }
@@ -51,5 +53,6 @@ export async function toggleServiceAction(formData: FormData): Promise<void> {
   if (!owner || !parsed.success) return;
   const supabase = await createClient();
   await supabase.from("services").update({ active: parsed.data.active === "true" }).eq("id", parsed.data.id);
+  updateTag(HOME_TAG);
   revalidatePath(`/${parsed.data.locale}/owner/services`);
 }
