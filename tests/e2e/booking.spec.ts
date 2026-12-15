@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { BEARD, chooseService, HAIRCUT, newClient, openDayWithSlots } from "./helpers";
 
 test("a client books in 3 steps (French)", async ({ page }) => {

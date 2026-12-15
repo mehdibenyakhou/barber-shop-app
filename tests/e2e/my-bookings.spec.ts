@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { chooseService, HAIRCUT, newClient, openDayWithSlots } from "./helpers";
 
 test("a client moves then cancels a booking from 'My appointments'", async ({ page }) => {
