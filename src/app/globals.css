@@ -180,6 +180,15 @@ body::after {
     background-color: rgb(201 162 90 / 0.14);
     transform: translateY(-1px);
   }
+  .btn-ghost {
+    color: var(--color-neutral-700);
+    border-color: var(--color-neutral-300);
+    background-color: rgb(22 20 15 / 0.6);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    color: var(--color-gold-light);
+    border-color: var(--color-gold);
+  }
   .btn-danger {
     color: var(--color-red-700);
     border-color: var(--color-red-300);
