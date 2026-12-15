@@ -2,12 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "@/i18n/navigation";
-import { disposeTree, hasHardwareWebGL, isSoftwareRenderer, makeComb, makeMiniPole, makeScissors, makeStripeTexture } from "@/components/three/barber-props";
+import { disposeTree, hasHardwareWebGL, makeComb, makeMiniPole, makeScissors, makeStripeTexture } from "@/components/three/barber-props";
 
 /**
  * 3D background for every page but the home page (which has its own scene):
- * small barber poles, scissors and combs drifting at the edges in gold dust,
- * dimmed behind the content. It follows the pointer and the scroll a little.
+ * a field of barber poles, snipping scissors and combs rising through gold dust
+ * across the whole screen, the middle ones deeper and fogged so text stays
+ * readable. It follows the pointer and the scroll a little.
  * Light on purpose: low pixel ratio, ~30 fps, paused in hidden tabs, one still
  * frame for reduced motion, and nothing at all without a real GPU.
  */
@@ -44,10 +45,6 @@ function Backdrop() {
         powerPreference: "low-power",
         failIfMajorPerformanceCaveat: true,
       });
-      if (isSoftwareRenderer(renderer.getContext())) {
-        renderer.dispose();
-        return; // the CSS background stays
-      }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -72,56 +69,87 @@ function Backdrop() {
       const gold = new THREE.MeshStandardMaterial({ color: 0xc9a25a, metalness: 1, roughness: 0.3 });
       const stripeTex = makeStripeTexture(THREE);
 
-      // Props sit near the edges (x in view units, refreshed on resize) so text stays clear.
-      type Prop = { obj: InstanceType<typeof THREE.Object3D>; side: 1 | -1; y: number; z: number; spin: number; phase: number };
-      const props: Prop[] = [];
-      const add = (obj: Prop["obj"], side: 1 | -1, y: number, z: number, scale: number, spin: number) => {
-        obj.scale.setScalar(scale);
-        obj.rotation.set(Math.random() * 0.6, Math.random() * Math.PI, side * 0.5);
-        scene.add(obj);
-        props.push({ obj, side, y, z, spin, phase: Math.random() * Math.PI * 2 });
-      };
-      const pole1 = makeMiniPole(THREE, stripeTex, chrome, gold);
-      pole1.rotation.z = 0.25;
-      add(pole1, 1, 1.6, -2, 0.75, 0.25);
-      add(makeMiniPole(THREE, stripeTex, chrome, gold), -1, -2.6, -4, 0.6, -0.2);
-      const scissorsA = makeScissors(THREE, chrome, gold);
-      add(scissorsA.group, -1, 2.4, -1, 0.8, 0.35);
-      const scissorsB = makeScissors(THREE, chrome, gold);
-      add(scissorsB.group, 1, -2.2, -3, 0.7, -0.3);
-      add(makeComb(THREE, gold), -1, -0.2, -2.5, 0.9, 0.2);
-      add(makeComb(THREE, gold), 1, -0.6, -5, 0.8, -0.25);
+      // Fog fades the deeper props into the dark, so the middle of the page stays readable.
+      scene.fog = new THREE.Fog(0x0c0b0a, 12, 30);
 
-      const count = 260;
-      const positions = new Float32Array(count * 3);
-      for (let i = 0; i < count; i++) {
-        positions[i * 3] = (Math.random() - 0.5) * 22;
-        positions[i * 3 + 1] = (Math.random() - 0.5) * 14;
-        positions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 2;
+      // A field of tools rising slowly across the whole screen and wrapping around.
+      // Positions are kept in view units (-1..1) and turned into scene units per depth.
+      type Prop = {
+        obj: InstanceType<typeof THREE.Object3D>;
+        nx: number;
+        ny: number;
+        z: number;
+        speed: number;
+        spin: number;
+        phase: number;
+        snip?: { left: InstanceType<typeof THREE.Object3D>; right: InstanceType<typeof THREE.Object3D> };
+      };
+      const phone = window.innerWidth / window.innerHeight < 0.8;
+      const total = phone ? 11 : 20;
+      const props: Prop[] = [];
+      for (let i = 0; i < total; i++) {
+        const kind = i % 3;
+        let obj: Prop["obj"];
+        let snip: Prop["snip"];
+        if (kind === 0) {
+          obj = makeMiniPole(THREE, stripeTex, chrome, gold);
+          obj.scale.setScalar(0.55);
+        } else if (kind === 1) {
+          const sc = makeScissors(THREE, chrome, gold);
+          obj = sc.group;
+          snip = { left: sc.left, right: sc.right };
+          obj.scale.setScalar(0.8);
+        } else {
+          obj = makeComb(THREE, gold);
+          obj.scale.setScalar(0.9);
+        }
+        // Spread evenly in x; the ones in the middle go deeper (smaller, fogged).
+        const nx = -0.95 + (1.9 * (i + 0.5)) / total + (Math.random() - 0.5) * 0.08;
+        const middle = Math.abs(nx) < 0.55;
+        const z = middle ? -8 - Math.random() * 8 : -1 - Math.random() * 6;
+        obj.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+        scene.add(obj);
+        props.push({
+          obj,
+          nx,
+          ny: Math.random() * 2.4 - 1.2,
+          z,
+          speed: 0.025 + Math.random() * 0.035, // view heights per second
+          spin: (Math.random() - 0.5) * 0.8,
+          phase: Math.random() * Math.PI * 2,
+          snip,
+        });
       }
+
+      // Gold dust rising and wrapping, in view units too.
+      const count = phone ? 350 : 700;
+      const dustView = new Float32Array(count * 3); // nx, ny, z
+      for (let i = 0; i < count; i++) {
+        dustView[i * 3] = Math.random() * 2 - 1;
+        dustView[i * 3 + 1] = Math.random() * 2 - 1;
+        dustView[i * 3 + 2] = -Math.random() * 14 + 2;
+      }
+      const positions = new Float32Array(count * 3);
       const dustGeo = new THREE.BufferGeometry();
-      dustGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const dustAttr = new THREE.BufferAttribute(positions, 3);
+      dustGeo.setAttribute("position", dustAttr);
       const dust = new THREE.Points(
         dustGeo,
-        new THREE.PointsMaterial({ color: 0xe8c27a, size: 0.04, transparent: true, opacity: 0.6, depthWrite: false }),
+        new THREE.PointsMaterial({ color: 0xe8c27a, size: 0.05, transparent: true, opacity: 0.75, depthWrite: false }),
       );
       scene.add(dust);
 
-      let halfWidth = 6; // half the visible width at z = 0, in scene units
-      let inset = 1.4; // how far in from the screen edge the props sit
+      // Half the visible height at a depth, in scene units.
+      let tanHalfFov = Math.tan((camera.fov * Math.PI) / 360);
+      const halfHeightAt = (z: number) => tanHalfFov * (camera.position.z - z);
       const resize = () => {
         const w = window.innerWidth;
         const h = window.innerHeight;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        halfWidth = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect;
-        // On a phone the props shrink and hug the edges more.
-        const phone = camera.aspect < 0.8;
-        const scale = phone ? 0.55 : 1;
-        inset = phone ? 0.15 : 1.4; // half out of the screen on a phone, clear of the text
-        for (const p of props) p.obj.scale.setScalar((p.obj.userData.base ??= p.obj.scale.x) * scale);
-        if (reduceMotion) render(0);
+        tanHalfFov = Math.tan((camera.fov * Math.PI) / 360);
+        if (reduceMotion) render(0, 0);
       };
 
       const pointer = { x: 0, y: 0 };
@@ -130,23 +158,33 @@ function Backdrop() {
         pointer.y = (e.clientY / window.innerHeight - 0.5) * 2;
       };
 
-      const render = (t: number) => {
+      const wrap = (v: number) => (v > 1.25 ? v - 2.5 : v);
+      const render = (t: number, dt: number) => {
         const scroll = window.scrollY / Math.max(window.innerHeight, 1);
+        const snip = (Math.sin(t * 2.4) + 1) * 0.16;
         for (const p of props) {
-          // Edge position with depth: farther props stay visible a little farther in.
-          const x = p.side * (halfWidth * (1 - 0.08 * p.z) - inset);
-          p.obj.position.set(x, p.y + Math.sin(t * 0.5 + p.phase) * 0.25 + scroll * (0.6 - p.z * 0.15), p.z);
-          p.obj.rotation.y += p.spin * 0.016;
-          p.obj.rotation.x = Math.sin(t * 0.3 + p.phase) * 0.3;
+          p.ny = wrap(p.ny + p.speed * dt);
+          const hh = halfHeightAt(p.z);
+          const y = (p.ny + scroll * 0.15) * hh;
+          p.obj.position.set(p.nx * hh * camera.aspect + Math.sin(t * 0.4 + p.phase) * 0.3, y, p.z);
+          p.obj.rotation.y += p.spin * dt;
+          p.obj.rotation.x += p.spin * 0.5 * dt;
+          if (p.snip) {
+            p.snip.left.rotation.z = snip;
+            p.snip.right.rotation.z = -snip;
+          }
         }
-        const snip = (Math.sin(t * 2) + 1) * 0.15;
-        scissorsA.left.rotation.z = snip;
-        scissorsA.right.rotation.z = -snip;
-        scissorsB.left.rotation.z = -snip;
-        scissorsB.right.rotation.z = snip;
+        for (let i = 0; i < count; i++) {
+          const z = dustView[i * 3 + 2]!;
+          const ny = wrap(dustView[i * 3 + 1]! + 0.03 * dt);
+          dustView[i * 3 + 1] = ny;
+          const hh = halfHeightAt(z);
+          positions[i * 3] = dustView[i * 3]! * hh * camera.aspect + Math.sin(t * 0.5 + i) * 0.08;
+          positions[i * 3 + 1] = ny * hh;
+          positions[i * 3 + 2] = z;
+        }
+        dustAttr.needsUpdate = true;
         stripeTex.offset.y = -t * 0.15;
-        dust.rotation.y = t * 0.015;
-        dust.position.y = scroll * 0.8;
         camera.position.x += (pointer.x * 0.6 - camera.position.x) * 0.04;
         camera.position.y += (-pointer.y * 0.4 - camera.position.y) * 0.04;
         camera.lookAt(0, 0, 0);
@@ -162,11 +200,12 @@ function Backdrop() {
       const loop = (now: number) => {
         frame = requestAnimationFrame(loop);
         if (document.hidden || now - last < 33) return; // ~30 fps is plenty for a background
+        const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
         last = now;
-        render(clock.getElapsedTime());
+        render(clock.getElapsedTime(), dt);
       };
       if (reduceMotion) {
-        render(0);
+        render(0, 0);
       } else {
         window.addEventListener("pointermove", onPointer, { passive: true });
         frame = requestAnimationFrame(loop);
@@ -199,7 +238,7 @@ function Backdrop() {
       ref={host}
       aria-hidden="true"
       data-testid="page-backdrop-3d"
-      className="pointer-events-none fixed inset-0 -z-1 opacity-45"
+      className="pointer-events-none fixed inset-0 -z-1 opacity-75"
     />
   );
 }
