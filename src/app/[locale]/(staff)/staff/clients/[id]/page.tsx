@@ -36,13 +36,13 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
   return (
     <main className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <Link href="/staff/clients" className="text-sm text-neutral-600 underline">
+        <Link href="/staff/clients" className="link text-sm">
           {t("back")}
         </Link>
         <h1 className="text-xl font-semibold">{client.fullName}</h1>
         <p className="text-sm text-neutral-600">
           {client.phone ? (
-            <a href={`tel:${client.phone}`} className="underline" dir="ltr">
+            <a href={`tel:${client.phone}`} className="link" dir="ltr">
               {client.phone}
             </a>
           ) : null}
@@ -83,7 +83,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
             <span className="text-sm font-medium">{t("newNote")}</span>
             <textarea name="body" required maxLength={2000} rows={3} className="rounded-md border border-neutral-300 px-3 py-2" />
           </label>
-          <button type="submit" className="self-start rounded-md bg-gold hover:bg-gold-light px-4 py-2 text-ink">
+          <button type="submit" className="btn btn-primary self-start">
             {t("addNote")}
           </button>
         </form>
@@ -103,7 +103,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
                       <input type="hidden" name="locale" value={locale} />
                       <input type="hidden" name="clientId" value={client.id} />
                       <input type="hidden" name="id" value={n.id} />
-                      <button type="submit" className="underline">
+                      <button type="submit" className="link-danger">
                         {t("deleteNote")}
                       </button>
                     </form>
@@ -143,7 +143,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
           <Field label={t("fullName")} name="fullName" required maxLength={120} defaultValue={client.fullName} />
           <Field label={t("phone")} name="phone" type="tel" dir="ltr" maxLength={30} defaultValue={client.phone ?? ""} />
           <Field label={t("email")} name="email" type="email" dir="ltr" maxLength={200} defaultValue={client.email ?? ""} />
-          <button type="submit" className="self-start rounded-md bg-gold hover:bg-gold-light px-4 py-2 text-ink">
+          <button type="submit" className="btn btn-primary self-start">
             {t("save")}
           </button>
         </form>

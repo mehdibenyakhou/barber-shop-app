@@ -34,7 +34,7 @@ export function ActionForm<S extends FormActionState>({
     <form ref={formRef} action={formAction} className={className ?? "flex flex-col gap-3"}>
       {children}
       <div className="flex items-center gap-3">
-        <button type="submit" disabled={pending} className="rounded-md bg-gold hover:bg-gold-light px-4 py-2 text-sm text-ink disabled:opacity-60">
+        <button type="submit" disabled={pending} className="btn btn-primary">
           {submitLabel}
         </button>
         {state.error ? (

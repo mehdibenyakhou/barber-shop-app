@@ -64,7 +64,7 @@ export default async function ServicesPage() {
                 <input type="hidden" name="locale" value={locale} />
                 <input type="hidden" name="id" value={service.id} />
                 <input type="hidden" name="active" value={service.active ? "false" : "true"} />
-                <button type="submit" className="text-sm underline">
+                <button type="submit" className="btn btn-secondary btn-sm">
                   {service.active ? t("deactivate") : t("activate")}
                 </button>
               </form>

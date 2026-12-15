@@ -13,7 +13,7 @@ export async function UserMenu() {
 
   if (!userId) {
     return (
-      <Link href="/login" className="text-sm underline">
+      <Link href="/login" className="btn btn-primary btn-sm">
         {t("signIn")}
       </Link>
     );
@@ -29,21 +29,21 @@ export async function UserMenu() {
       <input type="hidden" name="locale" value={locale} />
       <span data-testid="user-name">{profile?.full_name}</span>
       {profile?.role === "client" ? (
-        <Link href="/my-bookings" className="underline">
+        <Link href="/my-bookings" className="link">
           {tBookings("title")}
         </Link>
       ) : null}
       {profile?.role === "owner" || profile?.role === "barber" ? (
-        <Link href="/staff" className="underline">
+        <Link href="/staff" className="link">
           {tStaff("title")}
         </Link>
       ) : null}
       {profile?.role === "owner" ? (
-        <Link href="/owner" className="underline">
+        <Link href="/owner" className="link">
           {tOwner("title")}
         </Link>
       ) : null}
-      <button type="submit" className="underline">
+      <button type="submit" className="btn btn-secondary btn-sm">
         {t("signOut")}
       </button>
     </form>

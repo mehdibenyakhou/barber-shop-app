@@ -49,13 +49,13 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
       </p>
       <p>{a.service ? serviceName(a.service, locale) : ""}</p>
       <p>
-        <Link href={`/staff/clients/${a.clientId}`} className="underline" data-testid="client-link">
+        <Link href={`/staff/clients/${a.clientId}`} className="link" data-testid="client-link">
           {a.clientName}
         </Link>
         {a.clientPhone ? (
           <>
             {" · "}
-            <a href={`tel:${a.clientPhone}`} className="underline" dir="ltr">
+            <a href={`tel:${a.clientPhone}`} className="link" dir="ltr">
               {a.clientPhone}
             </a>
           </>
@@ -70,7 +70,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
               <input type="hidden" name="back" value={back} />
               <input type="hidden" name="id" value={a.id} />
               <input type="hidden" name="status" value={status} />
-              <button type="submit" className="rounded border border-neutral-300 bg-surface px-2 py-0.5 text-xs">
+              <button type="submit" className="btn btn-secondary btn-sm">
                 {status === "done" ? t("markDone") : status === "no_show" ? t("markNoShow") : status === "cancelled" ? t("cancel") : t("undo")}
               </button>
             </form>
@@ -83,20 +83,20 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
   return (
     <main className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Link href={query(addDays(day, -step))} className="rounded border border-neutral-300 px-2 py-1" aria-label={t("previous")}>
+        <Link href={query(addDays(day, -step))} className="chip" aria-label={t("previous")}>
           ‹
         </Link>
-        <Link href={query(today)} className="rounded border border-neutral-300 px-2 py-1">
+        <Link href={query(today)} className="chip">
           {t("today")}
         </Link>
-        <Link href={query(addDays(day, step))} className="rounded border border-neutral-300 px-2 py-1" aria-label={t("next")}>
+        <Link href={query(addDays(day, step))} className="chip" aria-label={t("next")}>
           ›
         </Link>
         <span className="mx-2 font-medium">{view === "week" ? `${dayTitle(days[0]!)} – ${dayTitle(days[6]!)}` : dayTitle(day)}</span>
-        <Link href={query(day, "day")} aria-current={view === "day" ? "page" : undefined} className={view === "day" ? "font-semibold underline" : ""}>
+        <Link href={query(day, "day")} aria-current={view === "day" ? "page" : undefined} className={`chip ${view === "day" ? "chip-active" : ""}`}>
           {t("dayView")}
         </Link>
-        <Link href={query(day, "week")} aria-current={view === "week" ? "page" : undefined} className={view === "week" ? "font-semibold underline" : ""}>
+        <Link href={query(day, "week")} aria-current={view === "week" ? "page" : undefined} className={`chip ${view === "week" ? "chip-active" : ""}`}>
           {t("weekView")}
         </Link>
       </div>

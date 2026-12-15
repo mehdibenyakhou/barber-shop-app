@@ -22,7 +22,7 @@ test("the owner edits the home page and chooses the services it shows", async ({
   await page.goto("/fr");
   await expect(page.getByText(eyebrow)).toBeVisible();
   const cards = page.getByTestId("home-service-card");
-  await expect(cards.filter({ hasText: /^Coupe\s/ }).first()).toBeVisible();
+  await expect(cards.filter({ has: page.getByText("Coupe", { exact: true }) })).toBeVisible();
   await expect(cards.filter({ hasText: "Coupe + barbe" })).toHaveCount(0);
 
   // Put everything back for the other tests.
