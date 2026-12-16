@@ -268,7 +268,10 @@
     "errorStatus": "Not possible: that time was given to another client.",
     "updated": "Appointment updated.",
     "clients": "Clients",
-    "queue": "Walk-ins"
+    "queue": "Walk-ins",
+    "checkout": "Check out",
+    "paid": "Paid",
+    "paidDone": "Payment recorded, visit done."
   },
   "Clients": {
     "title": "Clients",
@@ -331,6 +334,38 @@
       "phone": "Invalid phone number.",
       "taken": "This barber has a booking now. Choose another one.",
       "unexpected": "Something went wrong. Try again."
+    }
+  },
+  "Checkout": {
+    "title": "Check out the visit",
+    "back": "← Back to the schedule",
+    "method": "Payment method",
+    "methods": {
+      "cash": "Cash",
+      "card": "Card (terminal)",
+      "other": "Other"
+    },
+    "noCardData": "Only the payment method is recorded: no card details are entered or kept.",
+    "service": "Service ({currency})",
+    "tip": "Tip ({currency}, optional)",
+    "products": "Products sold",
+    "noProducts": "No active products.",
+    "inStock": "{count, plural, =0 {out of stock} one {1 in stock} other {# in stock}}",
+    "quantityOf": "Quantity of {name}",
+    "serviceLine": "Service",
+    "productsLine": "Products",
+    "tipLine": "Tip",
+    "toCollect": "To collect",
+    "submit": "Record payment",
+    "alreadyPaid": "Already paid: {total} ({method}), tip {tip}.",
+    "closed": "This visit can no longer be checked out (cancelled or no-show).",
+    "errors": {
+      "form": "Check the payment method and quantities.",
+      "amount": "Invalid amount.",
+      "stock": "Not enough stock for one of the products. Nothing was saved.",
+      "paid": "This visit is already paid.",
+      "closed": "This visit can no longer be checked out.",
+      "unexpected": "Something went wrong. Nothing was saved."
     }
   }
 }

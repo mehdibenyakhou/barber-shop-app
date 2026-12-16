@@ -268,7 +268,10 @@
     "errorStatus": "Impossible : cette heure a été donnée à un autre client.",
     "updated": "Rendez-vous mis à jour.",
     "clients": "Clients",
-    "queue": "File d'attente"
+    "queue": "File d'attente",
+    "checkout": "Encaisser",
+    "paid": "Payé",
+    "paidDone": "Paiement enregistré, visite terminée."
   },
   "Clients": {
     "title": "Clients",
@@ -331,6 +334,38 @@
       "phone": "Numéro de téléphone invalide.",
       "taken": "Ce barbier a un rendez-vous maintenant. Choisissez-en un autre.",
       "unexpected": "Une erreur est survenue. Réessayez."
+    }
+  },
+  "Checkout": {
+    "title": "Encaisser la visite",
+    "back": "← Retour au planning",
+    "method": "Mode de paiement",
+    "methods": {
+      "cash": "Espèces",
+      "card": "Carte (terminal)",
+      "other": "Autre"
+    },
+    "noCardData": "On enregistre seulement le mode de paiement : aucune donnée de carte n'est saisie ni conservée.",
+    "service": "Prestation ({currency})",
+    "tip": "Pourboire ({currency}, facultatif)",
+    "products": "Produits vendus",
+    "noProducts": "Aucun produit actif.",
+    "inStock": "{count, plural, =0 {rupture} one {1 en stock} other {# en stock}}",
+    "quantityOf": "Quantité de {name}",
+    "serviceLine": "Prestation",
+    "productsLine": "Produits",
+    "tipLine": "Pourboire",
+    "toCollect": "À encaisser",
+    "submit": "Enregistrer le paiement",
+    "alreadyPaid": "Déjà encaissé : {total} ({method}), pourboire {tip}.",
+    "closed": "Cette visite ne peut plus être encaissée (annulée ou absente).",
+    "errors": {
+      "form": "Vérifiez le mode de paiement et les quantités.",
+      "amount": "Montant invalide.",
+      "stock": "Stock insuffisant pour un des produits. Rien n'a été enregistré.",
+      "paid": "Cette visite est déjà encaissée.",
+      "closed": "Cette visite ne peut plus être encaissée.",
+      "unexpected": "Une erreur est survenue. Rien n'a été enregistré."
     }
   }
 }
