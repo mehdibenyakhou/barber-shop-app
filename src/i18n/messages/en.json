@@ -69,7 +69,8 @@
       "account_exists": "An account already exists with this phone or email.",
       "forbidden": "Only the owner can do this.",
       "unexpected": "Something went wrong. Please try again.",
-      "stock_below_zero": "Stock can't go below zero. Count the shelf and record an adjustment."
+      "stock_below_zero": "Stock can't go below zero. Count the shelf and record an adjustment.",
+      "invalid_timezone": "Unknown timezone."
     },
     "services": {
       "title": "Services and prices",
@@ -182,6 +183,29 @@
       "save": "Save",
       "add": "Add a product",
       "create": "Add"
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Name, currency, timezone, language, cancellation and reminders.",
+      "intro": "These settings apply to the whole shop: prices, hours, online bookings and reminders.",
+      "shop": "Shop",
+      "name": "Shop name",
+      "currency": "Currency",
+      "currencyHint": "Amounts are not converted: only how they display changes.",
+      "timezone": "Timezone",
+      "defaultLocale": "Default language",
+      "defaultLocaleHint": "Page language for a visitor who hasn't chosen one yet.",
+      "bookings": "Bookings",
+      "cutoff": "Cancellation by the client",
+      "cutoffHint": "How late a client may cancel their own booking. The shop can always cancel.",
+      "cutoffNone": "Until the appointment starts",
+      "cutoffHours": "{count, plural, one {Up to 1 hour before} other {Up to # hours before}}",
+      "cutoffMinutes": "Up to {count} minutes before",
+      "reminders": "Client reminders",
+      "reminderDayBefore": "The day before the appointment",
+      "reminderSameDay": "On the day",
+      "remindersHint": "Reminders show in the app (bell and banner).",
+      "save": "Save settings"
     }
   },
   "Weekdays": {

@@ -17,6 +17,14 @@ export default defineConfig({
       name: "mobile",
       // PW_CHANNEL=chrome uses an installed Google Chrome instead of the Playwright download.
       use: { ...devices["Pixel 7"], channel: process.env.PW_CHANNEL || undefined },
+      testIgnore: /settings\.spec\.ts/,
+    },
+    {
+      // Shop-wide settings (currency, default language): only after every other spec.
+      name: "settings",
+      use: { ...devices["Pixel 7"], channel: process.env.PW_CHANNEL || undefined },
+      testMatch: /settings\.spec\.ts/,
+      dependencies: ["mobile"],
     },
   ],
   webServer: {
