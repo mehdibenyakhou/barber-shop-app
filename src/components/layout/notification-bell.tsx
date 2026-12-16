@@ -80,7 +80,7 @@ export function NotificationBell({ userId, locale, timeZone, initial }: Props) {
         ) : null}
       </button>
       {open ? (
-        <div className="choice-card absolute start-0 z-30 mt-2 bg-neutral-950/95 shadow-2xl backdrop-blur flex w-80 max-w-[90vw] flex-col gap-2 p-3 text-sm" role="dialog" aria-label={t("title")}>
+        <div className="choice-card fixed inset-x-2 top-16 z-30 flex flex-col gap-2 bg-neutral-950/95 p-3 text-sm shadow-2xl backdrop-blur sm:absolute sm:inset-x-auto sm:start-0 sm:top-auto sm:mt-2 sm:w-80" role="dialog" aria-label={t("title")}>
           <div className="flex items-center justify-between">
             <span className="font-semibold">{t("title")}</span>
             {unread > 0 ? (
