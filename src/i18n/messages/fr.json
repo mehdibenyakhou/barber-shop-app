@@ -367,5 +367,18 @@
       "closed": "Cette visite ne peut plus être encaissée.",
       "unexpected": "Une erreur est survenue. Rien n'a été enregistré."
     }
+  },
+  "Notifications": {
+    "title": "Notifications",
+    "open": "{count, plural, =0 {Notifications} one {Notifications, 1 non lue} other {Notifications, # non lues}}",
+    "empty": "Aucune notification.",
+    "markAll": "Tout marquer comme lu",
+    "dismiss": "Compris",
+    "booking_new": "Nouveau rendez-vous : {client}, {service}, {when}.",
+    "booking_cancelled": "Rendez-vous annulé : {client}, {service}, {when}.",
+    "booking_moved": "Rendez-vous déplacé : {client}, {service}, maintenant {when} (avant {before}).",
+    "low_stock": "Stock bas : {product} ({quantity} restant(s)).",
+    "reminder_day_before": "Rappel : votre rendez-vous {service} avec {barber} est demain, {when}.",
+    "reminder_same_day": "Rappel : votre rendez-vous {service} avec {barber} est aujourd'hui à {time}."
   }
 }

@@ -367,5 +367,18 @@
       "closed": "This visit can no longer be checked out.",
       "unexpected": "Something went wrong. Nothing was saved."
     }
+  },
+  "Notifications": {
+    "title": "Notifications",
+    "open": "{count, plural, =0 {Notifications} one {Notifications, 1 unread} other {Notifications, # unread}}",
+    "empty": "No notifications.",
+    "markAll": "Mark all as read",
+    "dismiss": "Got it",
+    "booking_new": "New booking: {client}, {service}, {when}.",
+    "booking_cancelled": "Booking cancelled: {client}, {service}, {when}.",
+    "booking_moved": "Booking moved: {client}, {service}, now {when} (was {before}).",
+    "low_stock": "Low stock: {product} ({quantity} left).",
+    "reminder_day_before": "Reminder: your {service} appointment with {barber} is tomorrow, {when}.",
+    "reminder_same_day": "Reminder: your {service} appointment with {barber} is today at {time}."
   }
 }

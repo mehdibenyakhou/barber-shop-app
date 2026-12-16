@@ -171,6 +171,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"notifications": {
+                  Row: {
+                    "appointment_id": string | null,"created_at": string,"id": string,"kind": Database["public"]['Enums']["notification_kind"],"payload": NonNullable<Json>,"product_id": string | null,"read_at": string | null,"recipient_id": string,"shop_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "appointment_id"?: string | null,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["notification_kind"],"payload"?: NonNullable<Json>,"product_id"?: string | null,"read_at"?: string | null,"recipient_id": string,"shop_id": string
+                  }
+                  Update: {
+                    "appointment_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["notification_kind"],"payload"?: NonNullable<Json>,"product_id"?: string | null,"read_at"?: string | null,"recipient_id"?: string,"shop_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_appointment_id_fkey"
+      columns: ["appointment_id"]
+isOneToOne: false
+      referencedRelation: "appointments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"payment_items": {
                   Row: {
                     "id": string,"line_amount": number | null,"payment_id": string,"product_id": string,"quantity": number,"shop_id": string,"unit_price_amount": number
@@ -468,6 +506,9 @@ isOneToOne: false
 "reschedule_appointment":
 { Args: { "p_appointment_id": string,"p_starts_at": string }; Returns: undefined
                            },
+"run_reminders":
+{ Args: { "p_now"?: string }; Returns: number
+                           },
 "search_clients":
 { Args: { "p_query": string }; Returns: {
               "created_at": string,
@@ -496,7 +537,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "owner"|"barber"|"client","appointment_status": "booked"|"done"|"cancelled"|"no_show","payment_method": "cash"|"card"|"other","stock_movement_reason": "restock"|"adjustment"|"sale","walk_in_status": "waiting"|"started"|"left"
+            "app_role": "owner"|"barber"|"client","appointment_status": "booked"|"done"|"cancelled"|"no_show","notification_kind": "booking_new"|"booking_cancelled"|"booking_moved"|"low_stock"|"reminder_day_before"|"reminder_same_day","payment_method": "cash"|"card"|"other","stock_movement_reason": "restock"|"adjustment"|"sale","walk_in_status": "waiting"|"started"|"left"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -616,7 +657,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["owner", "barber", "client"],"appointment_status": ["booked", "done", "cancelled", "no_show"],"payment_method": ["cash", "card", "other"],"stock_movement_reason": ["restock", "adjustment", "sale"],"walk_in_status": ["waiting", "started", "left"]
+            "app_role": ["owner", "barber", "client"],"appointment_status": ["booked", "done", "cancelled", "no_show"],"notification_kind": ["booking_new", "booking_cancelled", "booking_moved", "low_stock", "reminder_day_before", "reminder_same_day"],"payment_method": ["cash", "card", "other"],"stock_movement_reason": ["restock", "adjustment", "sale"],"walk_in_status": ["waiting", "started", "left"]
           }
         }
 } as const
