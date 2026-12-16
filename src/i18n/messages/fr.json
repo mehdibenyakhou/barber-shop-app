@@ -68,7 +68,8 @@
       "invalid_hours": "Horaires invalides. Exemple : 09:00-13:00, 14:00-19:00",
       "account_exists": "Un compte existe déjà avec ce téléphone ou cet e-mail.",
       "forbidden": "Action réservée au propriétaire.",
-      "unexpected": "Une erreur est survenue. Réessayez."
+      "unexpected": "Une erreur est survenue. Réessayez.",
+      "stock_below_zero": "Le stock ne peut pas passer sous zéro. Comptez le rayon et faites un ajustement."
     },
     "services": {
       "title": "Services et prix",
@@ -147,6 +148,40 @@
       "inactive": "désactivé",
       "servicesSaved": "Services de l'accueil mis à jour.",
       "error": "Enregistrement impossible. Vérifiez les champs."
+    },
+    "products": {
+      "title": "Produits et stock",
+      "description": "Gel, shampooing… quantités, seuils d'alerte et prix.",
+      "intro": "La quantité vient des mouvements de stock : livraisons, ajustements après inventaire et, bientôt, ventes en caisse.",
+      "empty": "Aucun produit pour l'instant.",
+      "name": "Nom du produit",
+      "cost": "Prix d'achat ({currency})",
+      "price": "Prix de vente ({currency})",
+      "threshold": "Seuil d'alerte (unités)",
+      "initialQuantity": "Quantité en stock aujourd'hui",
+      "lowAlert": "{count, plural, one {Stock bas pour 1 produit} other {Stock bas pour # produits}} : {names}.",
+      "priceLine": "Vente {price} · achat {cost}",
+      "inStock": "{count, plural, =0 {Rupture} one {1 en stock} other {# en stock}}",
+      "low": "stock bas",
+      "inactive": "Désactivé",
+      "activate": "Réactiver",
+      "deactivate": "Désactiver",
+      "stockTitle": "Mouvement de stock",
+      "reason": "Type",
+      "reasons": {
+        "restock": "Livraison",
+        "adjustment": "Ajustement",
+        "sale": "Vente"
+      },
+      "delta": "Unités (+ ou −)",
+      "note": "Note (facultatif)",
+      "deltaHint": "Livraison : nombre d'unités reçues. Ajustement : écart constaté, par exemple -2 s'il manque deux produits.",
+      "record": "Enregistrer le mouvement",
+      "history": "Derniers mouvements",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "add": "Ajouter un produit",
+      "create": "Ajouter"
     }
   },
   "Weekdays": {

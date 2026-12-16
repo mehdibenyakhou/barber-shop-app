@@ -20,6 +20,12 @@ export default async function OwnerHomePage() {
           </Link>
         </li>
         <li>
+          <Link href="/owner/products" className="choice-card block">
+            <span className="font-medium">{t("products.title")}</span>
+            <p className="text-sm text-neutral-600">{t("products.description")}</p>
+          </Link>
+        </li>
+        <li>
           <Link href="/owner/home" className="choice-card block">
             <span className="font-medium">{t("home.title")}</span>
             <p className="text-sm text-neutral-600">{t("home.description")}</p>

@@ -171,6 +171,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"products": {
+                  Row: {
+                    "active": boolean,"cost_amount": number,"created_at": string,"id": string,"low_stock_threshold": number,"name": string,"price_amount": number,"quantity": number,"shop_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"cost_amount"?: number,"created_at"?: string,"id"?: string,"low_stock_threshold"?: number,"name": string,"price_amount": number,"quantity"?: number,"shop_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"cost_amount"?: number,"created_at"?: string,"id"?: string,"low_stock_threshold"?: number,"name"?: string,"price_amount"?: number,"quantity"?: number,"shop_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "products_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"email": string | null,"full_name": string,"id": string,"locale": string,"phone": string | null,"role": Database["public"]['Enums']["app_role"],"shop_id": string,"updated_at": string
@@ -224,6 +244,38 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"stock_movements": {
+                  Row: {
+                    "appointment_id": string | null,"created_at": string,"created_by": string | null,"delta": number,"id": string,"note": string | null,"product_id": string,"reason": Database["public"]['Enums']["stock_movement_reason"],"shop_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "appointment_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"delta": number,"id"?: string,"note"?: string | null,"product_id": string,"reason": Database["public"]['Enums']["stock_movement_reason"],"shop_id": string
+                  }
+                  Update: {
+                    "appointment_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"delta"?: number,"id"?: string,"note"?: string | null,"product_id"?: string,"reason"?: Database["public"]['Enums']["stock_movement_reason"],"shop_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_movements_appointment_id_fkey"
+      columns: ["appointment_id"]
+isOneToOne: false
+      referencedRelation: "appointments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_product_id_shop_id_fkey"
+      columns: ["product_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","shop_id"]
+    }
                   ]
                 },"time_off": {
                   Row: {
@@ -318,6 +370,9 @@ isOneToOne: false
             "add_walk_in":
 { Args: { "p_barber_id"?: string,"p_client_name": string,"p_client_phone"?: string,"p_service_id": string }; Returns: string
                            },
+"adjust_stock":
+{ Args: { "p_delta": number,"p_note"?: string,"p_product_id": string,"p_reason"?: Database["public"]['Enums']["stock_movement_reason"] }; Returns: number
+                           },
 "auth_email_for_phone":
 { Args: { "p_phone": string }; Returns: string
                            },
@@ -374,7 +429,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "owner"|"barber"|"client","appointment_status": "booked"|"done"|"cancelled"|"no_show","walk_in_status": "waiting"|"started"|"left"
+            "app_role": "owner"|"barber"|"client","appointment_status": "booked"|"done"|"cancelled"|"no_show","stock_movement_reason": "restock"|"adjustment"|"sale","walk_in_status": "waiting"|"started"|"left"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -494,7 +549,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["owner", "barber", "client"],"appointment_status": ["booked", "done", "cancelled", "no_show"],"walk_in_status": ["waiting", "started", "left"]
+            "app_role": ["owner", "barber", "client"],"appointment_status": ["booked", "done", "cancelled", "no_show"],"stock_movement_reason": ["restock", "adjustment", "sale"],"walk_in_status": ["waiting", "started", "left"]
           }
         }
 } as const

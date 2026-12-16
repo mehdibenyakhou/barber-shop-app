@@ -68,7 +68,8 @@
       "invalid_hours": "Invalid hours. Example: 09:00-13:00, 14:00-19:00",
       "account_exists": "An account already exists with this phone or email.",
       "forbidden": "Only the owner can do this.",
-      "unexpected": "Something went wrong. Please try again."
+      "unexpected": "Something went wrong. Please try again.",
+      "stock_below_zero": "Stock can't go below zero. Count the shelf and record an adjustment."
     },
     "services": {
       "title": "Services and prices",
@@ -147,6 +148,40 @@
       "inactive": "deactivated",
       "servicesSaved": "Home page services updated.",
       "error": "Could not save. Check the fields."
+    },
+    "products": {
+      "title": "Products and stock",
+      "description": "Gel, shampoo… quantities, alert thresholds and prices.",
+      "intro": "The quantity comes from stock movements: deliveries, adjustments after a count and, soon, sales at checkout.",
+      "empty": "No products yet.",
+      "name": "Product name",
+      "cost": "Cost price ({currency})",
+      "price": "Sale price ({currency})",
+      "threshold": "Alert threshold (units)",
+      "initialQuantity": "Quantity in stock today",
+      "lowAlert": "{count, plural, one {Low stock for 1 product} other {Low stock for # products}}: {names}.",
+      "priceLine": "Sells for {price} · costs {cost}",
+      "inStock": "{count, plural, =0 {Out of stock} one {1 in stock} other {# in stock}}",
+      "low": "low stock",
+      "inactive": "Inactive",
+      "activate": "Reactivate",
+      "deactivate": "Deactivate",
+      "stockTitle": "Stock movement",
+      "reason": "Type",
+      "reasons": {
+        "restock": "Delivery",
+        "adjustment": "Adjustment",
+        "sale": "Sale"
+      },
+      "delta": "Units (+ or −)",
+      "note": "Note (optional)",
+      "deltaHint": "Delivery: units received. Adjustment: the difference you counted, e.g. -2 if two are missing.",
+      "record": "Record movement",
+      "history": "Latest movements",
+      "edit": "Edit",
+      "save": "Save",
+      "add": "Add a product",
+      "create": "Add"
     }
   },
   "Weekdays": {
