@@ -65,23 +65,31 @@ describe("booking notifications", () => {
     const karim = await signedIn(SEED.barber.email);
     const { data: session } = await karim.auth.getSession();
     karim.realtime.setAuth(session.session!.access_token);
-    // The 5 s start when the booking is made, not while the channel connects.
+    // The 5 s start when the booking is made, once the database listener is really ready
+    // (Realtime sends a "system" ok for postgres_changes some time after SUBSCRIBED).
     const received = new Promise<number>((resolve, reject) => {
       let bookedAt = 0;
       let timer: ReturnType<typeof setTimeout> | undefined;
+      const book = async () => {
+        if (bookedAt) return;
+        bookedAt = Date.now();
+        const { client } = await newClient();
+        bookedAt = Date.now();
+        timer = setTimeout(() => reject(new Error("no realtime event within 5 s")), 5000);
+        await client.rpc("book_appointment", { p_service_id: HAIRCUT, p_barber_id: KARIM, p_starts_at: randomSlot() });
+      };
       karim
         .channel(`t16-${unique()}`)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `recipient_id=eq.${SEED.barber.id}` }, () => {
           clearTimeout(timer);
           resolve(Date.now() - bookedAt);
         })
-        .subscribe(async (status) => {
-          if (status !== "SUBSCRIBED") return;
-          const { client } = await newClient();
-          bookedAt = Date.now();
-          timer = setTimeout(() => reject(new Error("no realtime event within 5 s")), 5000);
-          await client.rpc("book_appointment", { p_service_id: HAIRCUT, p_barber_id: KARIM, p_starts_at: randomSlot() });
-        });
+        .on("system", {}, (msg: { extension?: string; status?: string }) => {
+          if (msg.extension === "postgres_changes" && msg.status === "ok") void book();
+        })
+        .subscribe();
+      // Never ready at all: fail clearly instead of hanging.
+      setTimeout(() => { if (!bookedAt) reject(new Error("realtime listener never became ready")); }, 15_000);
     });
     try {
       expect(await received).toBeLessThan(5000);
