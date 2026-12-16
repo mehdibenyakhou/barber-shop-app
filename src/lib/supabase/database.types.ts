@@ -245,6 +245,50 @@ isOneToOne: false
       referencedColumns: ["id","shop_id"]
     }
                   ]
+                },"walk_ins": {
+                  Row: {
+                    "appointment_id": string | null,"barber_id": string | null,"client_name": string,"client_phone": string | null,"created_at": string,"created_by": string | null,"id": string,"service_id": string,"shop_id": string,"status": Database["public"]['Enums']["walk_in_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "appointment_id"?: string | null,"barber_id"?: string | null,"client_name": string,"client_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"service_id": string,"shop_id": string,"status"?: Database["public"]['Enums']["walk_in_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "appointment_id"?: string | null,"barber_id"?: string | null,"client_name"?: string,"client_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"service_id"?: string,"shop_id"?: string,"status"?: Database["public"]['Enums']["walk_in_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "walk_ins_appointment_id_fkey"
+      columns: ["appointment_id"]
+isOneToOne: false
+      referencedRelation: "appointments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "walk_ins_barber_id_shop_id_fkey"
+      columns: ["barber_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "barbers"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "walk_ins_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "walk_ins_service_id_shop_id_fkey"
+      columns: ["service_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "walk_ins_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"working_hours": {
                   Row: {
                     "barber_id": string,"end_minute": number,"id": string,"shop_id": string,"start_minute": number,"weekday": number
@@ -271,7 +315,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "auth_email_for_phone":
+            "add_walk_in":
+{ Args: { "p_barber_id"?: string,"p_client_name": string,"p_client_phone"?: string,"p_service_id": string }; Returns: string
+                           },
+"auth_email_for_phone":
 { Args: { "p_phone": string }; Returns: string
                            },
 "book_appointment":
@@ -289,6 +336,9 @@ isOneToOne: false
 { Args: { "p_client_id": string }; Returns: {
               "appointment_id": string,"barber_name": string,"price_amount": number,"service_name_ar": string,"service_name_en": string,"service_name_fr": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"]
             }[]
+                           },
+"remove_walk_in":
+{ Args: { "p_walk_in_id": string }; Returns: undefined
                            },
 "replace_working_hours":
 { Args: { "p_barber_id": string,"p_periods": Json,"p_weekday": number }; Returns: undefined
@@ -318,10 +368,13 @@ isOneToOne: false
                            },
 "set_staff_role":
 { Args: { "p_profile_id": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
+                           },
+"start_walk_in":
+{ Args: { "p_barber_id"?: string,"p_walk_in_id": string }; Returns: string
                            }
           }
           Enums: {
-            "app_role": "owner"|"barber"|"client","appointment_status": "booked"|"done"|"cancelled"|"no_show"
+            "app_role": "owner"|"barber"|"client","appointment_status": "booked"|"done"|"cancelled"|"no_show","walk_in_status": "waiting"|"started"|"left"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -441,7 +494,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["owner", "barber", "client"],"appointment_status": ["booked", "done", "cancelled", "no_show"]
+            "app_role": ["owner", "barber", "client"],"appointment_status": ["booked", "done", "cancelled", "no_show"],"walk_in_status": ["waiting", "started", "left"]
           }
         }
 } as const

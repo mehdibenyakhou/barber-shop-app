@@ -23,6 +23,7 @@ export default async function StaffLayout({ children }: LayoutProps<"/[locale]/s
   const tabs = [
     { href: "/staff", label: t("title") },
     { href: "/staff/new", label: t("newBooking") },
+    { href: "/staff/queue", label: t("queue") },
     { href: "/staff/clients", label: t("clients") },
   ];
   return (
