@@ -47,5 +47,83 @@
       "invalid_form": "Vérifiez les champs du formulaire.",
       "unexpected": "Une erreur est survenue. Réessayez."
     }
+  },
+  "Owner": {
+    "title": "Gestion du salon",
+    "loading": "Chargement…",
+    "saved": "Enregistré.",
+    "errors": {
+      "invalid_form": "Vérifiez les champs.",
+      "invalid_price": "Prix invalide.",
+      "invalid_phone": "Numéro de téléphone invalide.",
+      "invalid_email": "Adresse e-mail invalide.",
+      "password_too_short": "Le mot de passe doit contenir au moins 8 caractères.",
+      "invalid_hours": "Horaires invalides. Exemple : 09:00-13:00, 14:00-19:00",
+      "account_exists": "Un compte existe déjà avec ce téléphone ou cet e-mail.",
+      "forbidden": "Action réservée au propriétaire.",
+      "unexpected": "Une erreur est survenue. Réessayez."
+    },
+    "services": {
+      "title": "Services et prix",
+      "description": "Coupes, barbe, durées et tarifs.",
+      "nameFr": "Nom (français)",
+      "nameAr": "Nom (arabe)",
+      "nameEn": "Nom (anglais)",
+      "duration": "Durée (minutes)",
+      "price": "Prix ({currency})",
+      "minutes": "{count} min",
+      "inactive": "Désactivé",
+      "activate": "Activer",
+      "deactivate": "Désactiver",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "add": "Ajouter un service",
+      "create": "Ajouter"
+    },
+    "barbers": {
+      "title": "Barbiers",
+      "description": "Équipe, horaires, congés et prix par barbier.",
+      "hasAccount": "Compte de connexion",
+      "noAccount": "Sans compte",
+      "inactive": "Inactif",
+      "activate": "Réactiver",
+      "deactivate": "Désactiver",
+      "add": "Ajouter un barbier",
+      "addHint": "Avec un téléphone ou un e-mail et un mot de passe, le barbier pourra se connecter. Communiquez-lui le mot de passe vous-même (aucun SMS ni e-mail n'est envoyé).",
+      "displayName": "Nom affiché",
+      "phone": "Téléphone (facultatif)",
+      "email": "E-mail (facultatif)",
+      "password": "Mot de passe",
+      "passwordHint": "8 caractères minimum, si compte",
+      "create": "Ajouter"
+    },
+    "barber": {
+      "hours": "Horaires de la semaine",
+      "hoursHint": "Une ou plusieurs plages par jour, séparées par une virgule. La pause est l'écart entre deux plages. Laissez vide pour un jour de repos.",
+      "save": "Enregistrer",
+      "dayOff": "Repos",
+      "timeOff": "Congés et absences",
+      "noTimeOff": "Aucun congé prévu.",
+      "remove": "Supprimer",
+      "addTimeOff": "Ajouter le congé",
+      "from": "Du",
+      "to": "Au (inclus)",
+      "note": "Note (facultatif)",
+      "prices": "Prix propres à ce barbier",
+      "pricesHint": "Laissez vide pour appliquer le prix du salon.",
+      "defaultPrice": "prix du salon : {price}",
+      "resetPassword": "Réinitialiser le mot de passe",
+      "resetPasswordHint": "Choisissez un nouveau mot de passe et communiquez-le au barbier.",
+      "newPassword": "Nouveau mot de passe"
+    }
+  },
+  "Weekdays": {
+    "1": "Lundi",
+    "2": "Mardi",
+    "3": "Mercredi",
+    "4": "Jeudi",
+    "5": "Vendredi",
+    "6": "Samedi",
+    "7": "Dimanche"
   }
 }

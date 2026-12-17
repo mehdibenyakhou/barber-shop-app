@@ -36,3 +36,25 @@ select pg_temp.seed_user('10000000-0000-0000-0000-000000000004', '213550000004@p
 update public.profiles set role = 'owner' where id = '10000000-0000-0000-0000-000000000001';
 update public.profiles set role = 'barber' where id in (
   '10000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000003');
+
+-- Barbers (Mehdi also cuts), services and weekly hours.
+insert into public.barbers (id, shop_id, profile_id, display_name, sort_order) values
+  ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Mehdi', 1),
+  ('20000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000002', 'Karim', 2),
+  ('20000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000003', 'Yacine', 3);
+
+insert into public.services (id, shop_id, name_fr, name_ar, name_en, duration_minutes, price_amount, sort_order) values
+  ('30000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Coupe', 'قصة شعر', 'Haircut', 30, 80000, 1),
+  ('30000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'Barbe', 'تهذيب اللحية', 'Beard trim', 20, 50000, 2),
+  ('30000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001', 'Coupe + barbe', 'قصة شعر + لحية', 'Haircut + beard', 45, 120000, 3);
+
+-- Mehdi charges more for a haircut.
+insert into public.barber_service_prices (shop_id, barber_id, service_id, price_amount) values
+  ('00000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', 100000);
+
+-- Saturday (6) to Thursday (4): 09:00-13:00 and 14:00-19:00. Friday (5) closed.
+insert into public.working_hours (shop_id, barber_id, weekday, start_minute, end_minute)
+select '00000000-0000-0000-0000-000000000001', b.id, d.weekday, p.start_minute, p.end_minute
+from (values ('20000000-0000-0000-0000-000000000001'::uuid), ('20000000-0000-0000-0000-000000000002'::uuid), ('20000000-0000-0000-0000-000000000003'::uuid)) as b(id)
+cross join (values (1), (2), (3), (4), (6), (7)) as d(weekday)
+cross join (values (540, 780), (840, 1140)) as p(start_minute, end_minute);

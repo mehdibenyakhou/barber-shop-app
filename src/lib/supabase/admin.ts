@@ -1,4 +1,5 @@
 import "server-only";
+import type { Database } from "./database.types";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { publicEnv } from "@/lib/env";
@@ -10,7 +11,7 @@ import { publicEnv } from "@/lib/env";
 export function createAdminClient() {
   const { NEXT_PUBLIC_SUPABASE_URL } = publicEnv();
   const secretKey = z.string().min(1).parse(process.env.SUPABASE_SECRET_KEY);
-  return createClient(NEXT_PUBLIC_SUPABASE_URL, secretKey, {
+  return createClient<Database>(NEXT_PUBLIC_SUPABASE_URL, secretKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }

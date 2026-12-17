@@ -38,7 +38,10 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             <Suspense fallback={<span />}>
               <UserMenu />
             </Suspense>
-            <LanguageSwitcher />
+            {/* usePathname() is request data on dynamic routes: stream it. */}
+            <Suspense fallback={<span />}>
+              <LanguageSwitcher />
+            </Suspense>
           </header>
           {children}
         </NextIntlClientProvider>

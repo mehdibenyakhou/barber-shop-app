@@ -47,5 +47,83 @@
       "invalid_form": "Check the form fields.",
       "unexpected": "Something went wrong. Please try again."
     }
+  },
+  "Owner": {
+    "title": "Shop management",
+    "loading": "Loading…",
+    "saved": "Saved.",
+    "errors": {
+      "invalid_form": "Check the fields.",
+      "invalid_price": "Invalid price.",
+      "invalid_phone": "Invalid phone number.",
+      "invalid_email": "Invalid email address.",
+      "password_too_short": "The password must be at least 8 characters.",
+      "invalid_hours": "Invalid hours. Example: 09:00-13:00, 14:00-19:00",
+      "account_exists": "An account already exists with this phone or email.",
+      "forbidden": "Only the owner can do this.",
+      "unexpected": "Something went wrong. Please try again."
+    },
+    "services": {
+      "title": "Services and prices",
+      "description": "Cuts, beard, durations and prices.",
+      "nameFr": "Name (French)",
+      "nameAr": "Name (Arabic)",
+      "nameEn": "Name (English)",
+      "duration": "Duration (minutes)",
+      "price": "Price ({currency})",
+      "minutes": "{count} min",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "edit": "Edit",
+      "save": "Save",
+      "add": "Add a service",
+      "create": "Add"
+    },
+    "barbers": {
+      "title": "Barbers",
+      "description": "Team, hours, days off and per-barber prices.",
+      "hasAccount": "Has a login",
+      "noAccount": "No login",
+      "inactive": "Inactive",
+      "activate": "Reactivate",
+      "deactivate": "Deactivate",
+      "add": "Add a barber",
+      "addHint": "With a phone or email and a password, the barber can sign in. Give them the password yourself (no SMS or email is sent).",
+      "displayName": "Display name",
+      "phone": "Phone (optional)",
+      "email": "Email (optional)",
+      "password": "Password",
+      "passwordHint": "At least 8 characters, if creating a login",
+      "create": "Add"
+    },
+    "barber": {
+      "hours": "Weekly hours",
+      "hoursHint": "One or more periods per day, separated by commas. The break is the gap between two periods. Leave empty for a day off.",
+      "save": "Save",
+      "dayOff": "Day off",
+      "timeOff": "Days off and absences",
+      "noTimeOff": "No days off planned.",
+      "remove": "Remove",
+      "addTimeOff": "Add day off",
+      "from": "From",
+      "to": "To (included)",
+      "note": "Note (optional)",
+      "prices": "Prices for this barber",
+      "pricesHint": "Leave empty to use the shop price.",
+      "defaultPrice": "shop price: {price}",
+      "resetPassword": "Reset password",
+      "resetPasswordHint": "Choose a new password and give it to the barber.",
+      "newPassword": "New password"
+    }
+  },
+  "Weekdays": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
   }
 }
