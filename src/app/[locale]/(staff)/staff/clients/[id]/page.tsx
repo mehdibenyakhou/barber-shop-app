@@ -83,7 +83,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
             <span className="text-sm font-medium">{t("newNote")}</span>
             <textarea name="body" required maxLength={2000} rows={3} className="rounded-md border border-neutral-300 px-3 py-2" />
           </label>
-          <button type="submit" className="self-start rounded-md bg-neutral-900 px-4 py-2 text-white">
+          <button type="submit" className="self-start rounded-md bg-gold hover:bg-gold-light px-4 py-2 text-ink">
             {t("addNote")}
           </button>
         </form>
@@ -143,7 +143,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
           <Field label={t("fullName")} name="fullName" required maxLength={120} defaultValue={client.fullName} />
           <Field label={t("phone")} name="phone" type="tel" dir="ltr" maxLength={30} defaultValue={client.phone ?? ""} />
           <Field label={t("email")} name="email" type="email" dir="ltr" maxLength={200} defaultValue={client.email ?? ""} />
-          <button type="submit" className="self-start rounded-md bg-neutral-900 px-4 py-2 text-white">
+          <button type="submit" className="self-start rounded-md bg-gold hover:bg-gold-light px-4 py-2 text-ink">
             {t("save")}
           </button>
         </form>

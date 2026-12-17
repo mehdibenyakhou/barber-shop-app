@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
+/*
+ * Dark and gold theme for the whole site (barber-shop look of the 3D home page).
+ * Components keep plain Tailwind names: the neutral scale is inverted here, so
+ * "text-neutral-600" stays "muted text" and "border-neutral-200" a subtle line,
+ * and status colours become dark tints with light text.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark; /* native date pickers, selects and scrollbars */
+  --background: #0c0b0a;
+  --foreground: #f4efe6;
 }
 
 @theme inline {
@@ -11,11 +18,35 @@
   --font-sans: var(--font-latin), var(--font-arabic), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-gold: #c9a25a;
+  --color-gold-light: #e0bd78;
+  --color-ink: #0c0b0a;
+  --color-surface: #16140f;
+  --color-surface-raised: #1f1c16;
+
+  --color-neutral-50: #1a1814;
+  --color-neutral-100: #221f1a;
+  --color-neutral-200: #2e2a23;
+  --color-neutral-300: #403a31;
+  --color-neutral-400: #6b6458;
+  --color-neutral-500: #9a9285;
+  --color-neutral-600: #b8b0a2;
+  --color-neutral-700: #d4cdc0;
+  --color-neutral-800: #e6e0d5;
+  --color-neutral-900: #f4efe6;
+
+  --color-green-50: #122219;
+  --color-green-300: #2c6b44;
+  --color-green-700: #8fdcaa;
+  --color-green-900: #b9ecca;
+
+  --color-amber-50: #2a1f0c;
+  --color-amber-300: #7a5a1e;
+  --color-amber-900: #f3d49a;
+
+  --color-red-300: #7a2b2b;
+  --color-red-700: #ff9c9c;
 }
 
 body {
@@ -26,4 +57,23 @@ body {
 
 :lang(ar) body {
   font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+}
+
+/* Form fields: dark surface, gold focus ring. */
+input,
+select,
+textarea {
+  background-color: var(--color-surface);
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 3px;
 }

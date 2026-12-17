@@ -20,3 +20,11 @@ test("language switcher changes every string", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome to the shop");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 });
+
+test("the home page shows the 3D barber pole and leads to booking", async ({ page }) => {
+  await page.goto("/fr");
+  // The scene needs a GPU; without one (CI) the gradient stays and no canvas is added.
+  await expect(page.getByTestId("hero-3d")).toBeVisible();
+  await page.getByRole("link", { name: "Prendre rendez-vous" }).click();
+  await expect(page).toHaveURL(/\/fr\/book/);
+});

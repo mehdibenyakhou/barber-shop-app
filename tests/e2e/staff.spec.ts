@@ -26,7 +26,7 @@ test("a barber books a client by phone, then marks a no-show", async ({ page }) 
     await chip.click();
     await expect(page.locator(`[data-testid="day"][data-day="${day}"]`)).toHaveAttribute("aria-current", "date");
     await expect(page.getByTestId("slot").first().or(page.getByTestId("no-slots"))).toBeVisible();
-    if ((await page.getByTestId("slot").count()) > 0) break;
+    if ((await page.getByTestId("slot").count()) > 1) break; // the test takes the 2nd slot
   }
   await page.getByTestId("slot").nth(1).click();
   await page.getByLabel("Nom du client").fill(client);
