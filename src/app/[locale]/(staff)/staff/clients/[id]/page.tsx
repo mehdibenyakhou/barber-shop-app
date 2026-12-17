@@ -1,0 +1,153 @@
+import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { z } from "zod";
+import { Field } from "@/components/ui/field";
+import { serviceName } from "@/features/catalogue/schemas";
+import { addNoteAction, deleteNoteAction, updateClientAction } from "@/features/clients/actions";
+import { loadClient, loadHistory, loadNotes, totalSpent } from "@/features/clients/queries";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { getCurrentProfile, getShop } from "@/lib/auth/session";
+import { formatShopDateTime } from "@/lib/dates";
+import { formatMoney, money } from "@/lib/money";
+
+type Search = { done?: string; error?: string };
+
+const doneKeys = ["saved", "note", "noteDeleted"] as const;
+const errorKeys = ["form", "phoneTaken", "note"] as const;
+
+export default async function ClientFilePage({ params, searchParams }: PageProps<"/[locale]/staff/clients/[id]">) {
+  const { id } = await params;
+  if (!z.guid().safeParse(id).success) notFound();
+  const search = (await searchParams) as Search;
+  const t = await getTranslations("Clients");
+  const tStaff = await getTranslations("Staff");
+  const locale = (await getLocale()) as Locale;
+  const profile = (await getCurrentProfile())!; // the layout lets staff only
+  const [client, shop] = await Promise.all([loadClient(id), getShop(profile.shopId)]);
+  if (!client) notFound();
+  const [notes, history] = await Promise.all([loadNotes(id), loadHistory(id)]);
+  const done = doneKeys.find((k) => k === search.done);
+  const error = errorKeys.find((k) => k === search.error);
+  const visits = history.filter((v) => v.status === "done").length;
+  const when = (d: Date) =>
+    formatShopDateTime(d, locale, shop.timezone, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+  return (
+    <main className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <Link href="/staff/clients" className="text-sm text-neutral-600 underline">
+          {t("back")}
+        </Link>
+        <h1 className="text-xl font-semibold">{client.fullName}</h1>
+        <p className="text-sm text-neutral-600">
+          {client.phone ? (
+            <a href={`tel:${client.phone}`} className="underline" dir="ltr">
+              {client.phone}
+            </a>
+          ) : null}
+          {client.hasAccount ? ` · ${t("hasAccount")}` : ""}
+        </p>
+      </div>
+
+      {done ? (
+        <p role="status" className="rounded-md bg-green-50 p-3 text-sm text-green-900">
+          {t(`done.${done}`)}
+        </p>
+      ) : null}
+      {error ? (
+        <p role="alert" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+          {t(`error.${error}`)}
+        </p>
+      ) : null}
+
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="rounded-md border border-neutral-200 p-3">
+          <dt className="text-xs text-neutral-600">{t("visits")}</dt>
+          <dd className="text-lg font-semibold" data-testid="visit-count">{visits}</dd>
+        </div>
+        <div className="rounded-md border border-neutral-200 p-3">
+          <dt className="text-xs text-neutral-600">{t("totalSpent")}</dt>
+          <dd className="text-lg font-semibold" data-testid="total-spent">
+            {formatMoney(money(totalSpent(history), shop.currency), locale)}
+          </dd>
+        </div>
+      </dl>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-medium">{t("notes")}</h2>
+        <form action={addNoteAction} className="flex flex-col gap-2">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="clientId" value={client.id} />
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-medium">{t("newNote")}</span>
+            <textarea name="body" required maxLength={2000} rows={3} className="rounded-md border border-neutral-300 px-3 py-2" />
+          </label>
+          <button type="submit" className="self-start rounded-md bg-neutral-900 px-4 py-2 text-white">
+            {t("addNote")}
+          </button>
+        </form>
+        {notes.length === 0 ? (
+          <p className="text-sm text-neutral-500">{t("noNotes")}</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {notes.map((n) => (
+              <li key={n.id} className="rounded-md border border-neutral-200 p-3 text-sm" data-testid="note">
+                <p className="whitespace-pre-line">{n.body}</p>
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500">
+                  <span>
+                    {n.authorName ?? ""} · {when(n.createdAt)}
+                  </span>
+                  {n.authorId === profile.id || profile.role === "owner" ? (
+                    <form action={deleteNoteAction}>
+                      <input type="hidden" name="locale" value={locale} />
+                      <input type="hidden" name="clientId" value={client.id} />
+                      <input type="hidden" name="id" value={n.id} />
+                      <button type="submit" className="underline">
+                        {t("deleteNote")}
+                      </button>
+                    </form>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-medium">{t("history")}</h2>
+        {history.length === 0 ? (
+          <p className="text-sm text-neutral-500">{t("noHistory")}</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-neutral-200 rounded-md border border-neutral-200 text-sm">
+            {history.map((v) => (
+              <li key={v.id} className="flex flex-wrap justify-between gap-2 p-3" data-testid="visit">
+                <span>
+                  {when(v.startsAt)} · {serviceName(v.service, locale)} · {v.barberName}
+                </span>
+                <span className="text-neutral-600">
+                  {tStaff(`status.${v.status}`)} · {formatMoney(money(v.priceAmount, shop.currency), locale)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-medium">{t("edit")}</h2>
+        <form action={updateClientAction} className="flex max-w-md flex-col gap-3">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="id" value={client.id} />
+          <Field label={t("fullName")} name="fullName" required maxLength={120} defaultValue={client.fullName} />
+          <Field label={t("phone")} name="phone" type="tel" dir="ltr" maxLength={30} defaultValue={client.phone ?? ""} />
+          <Field label={t("email")} name="email" type="email" dir="ltr" maxLength={200} defaultValue={client.email ?? ""} />
+          <button type="submit" className="self-start rounded-md bg-neutral-900 px-4 py-2 text-white">
+            {t("save")}
+          </button>
+        </form>
+      </section>
+    </main>
+  );
+}

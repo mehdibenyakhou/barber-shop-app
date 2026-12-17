@@ -26,6 +26,7 @@ export default async function StaffLayout({ children }: LayoutProps<"/[locale]/s
           {t("title")}
         </Link>
         <Link href="/staff/new">{t("newBooking")}</Link>
+        <Link href="/staff/clients">{t("clients")}</Link>
       </nav>
       <Suspense fallback={<p className="text-sm text-neutral-500">{tBooking("loading")}</p>}>
         <StaffOnly>{children}</StaffOnly>

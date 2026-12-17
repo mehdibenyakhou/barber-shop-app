@@ -198,6 +198,41 @@
     "errorUnavailable": "Cette heure n'est pas disponible.",
     "errorForm": "Vérifiez le nom, le téléphone et l'heure.",
     "errorStatus": "Impossible : cette heure a été donnée à un autre client.",
-    "updated": "Rendez-vous mis à jour."
+    "updated": "Rendez-vous mis à jour.",
+    "clients": "Clients"
+  },
+  "Clients": {
+    "title": "Clients",
+    "search": "Rechercher",
+    "searchPlaceholder": "Nom ou téléphone",
+    "results": "{count, plural, =0 {Aucun résultat} one {# client trouvé} other {# clients trouvés}}",
+    "recent": "Derniers clients ajoutés",
+    "none": "Aucun client.",
+    "back": "← Tous les clients",
+    "hasAccount": "a un compte en ligne",
+    "visits": "Visites",
+    "totalSpent": "Total dépensé",
+    "notes": "Notes",
+    "newNote": "Nouvelle note (visible par l'équipe seulement)",
+    "addNote": "Ajouter la note",
+    "noNotes": "Aucune note.",
+    "deleteNote": "Supprimer",
+    "history": "Historique",
+    "noHistory": "Aucun rendez-vous.",
+    "edit": "Modifier la fiche",
+    "fullName": "Nom",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "save": "Enregistrer",
+    "done": {
+      "saved": "Fiche enregistrée.",
+      "note": "Note ajoutée.",
+      "noteDeleted": "Note supprimée."
+    },
+    "error": {
+      "form": "Vérifiez le nom, le téléphone et l'e-mail.",
+      "phoneTaken": "Ce numéro appartient déjà à une autre fiche.",
+      "note": "Impossible d'enregistrer la note."
+    }
   }
 }

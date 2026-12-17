@@ -1,11 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 
 /** Goes through the day chips until one has free slots. */
-export async function openDayWithSlots(page: Page) {
+/** Opens the first day with a free slot; `skipDays` skips today etc. (cancel cutoff). */
+export async function openDayWithSlots(page: Page, skipDays = 0) {
   const days = page.getByTestId("day");
   await expect(days.first()).toBeVisible();
   const count = await days.count();
-  for (let i = 0; i < count; i++) {
+  for (let i = skipDays; i < count; i++) {
     const chip = days.nth(i);
     const day = await chip.getAttribute("data-day");
     await chip.click();
