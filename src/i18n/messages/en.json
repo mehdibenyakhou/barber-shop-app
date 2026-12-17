@@ -1,0 +1,22 @@
+{
+  "Metadata": {
+    "title": "Barber Shop",
+    "description": "Book your haircut online and run the shop."
+  },
+  "Home": {
+    "title": "Welcome to the shop",
+    "subtitle": "Book your haircut in seconds.",
+    "bookCta": "Book an appointment",
+    "comingSoon": "Online booking is coming soon."
+  },
+  "LanguageSwitcher": {
+    "label": "Language",
+    "fr": "Français",
+    "ar": "العربية",
+    "en": "English"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "backHome": "Back to home"
+  }
+}
