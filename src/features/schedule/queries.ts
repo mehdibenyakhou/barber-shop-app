@@ -14,6 +14,8 @@ export type ScheduleAppointment = {
   clientName: string;
   clientPhone: string | null;
   online: boolean;
+  /** A payment was recorded at checkout (T15). */
+  paid: boolean;
 };
 
 /**
@@ -27,7 +29,7 @@ export async function loadSchedule(params: { timeZone: string; firstDay: string;
   const { data, error } = await supabase
     .from("appointments")
     .select(
-      "id, client_id, barber_id, starts_at, ends_at, status, price_amount, client_name, client_phone, client_profile_id, services(name_fr, name_ar, name_en), client:profiles!appointments_client_profile_id_fkey(full_name, phone)",
+      "id, client_id, barber_id, starts_at, ends_at, status, price_amount, client_name, client_phone, client_profile_id, services(name_fr, name_ar, name_en), client:profiles!appointments_client_profile_id_fkey(full_name, phone), payments(id)",
     )
     .in("barber_id", params.barberIds)
     .gte("starts_at", from.toISOString())
@@ -47,6 +49,7 @@ export async function loadSchedule(params: { timeZone: string; firstDay: string;
       clientName: a.client?.full_name ?? a.client_name ?? "",
       clientPhone: a.client?.phone ?? a.client_phone,
       online: a.client_profile_id !== null && a.client_name === null,
+      paid: Array.isArray(a.payments) ? a.payments.length > 0 : a.payments !== null,
     }),
   );
 }

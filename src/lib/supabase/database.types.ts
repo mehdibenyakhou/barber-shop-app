@@ -171,6 +171,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"payment_items": {
+                  Row: {
+                    "id": string,"line_amount": number | null,"payment_id": string,"product_id": string,"quantity": number,"shop_id": string,"unit_price_amount": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"line_amount"?: never,"payment_id": string,"product_id": string,"quantity": number,"shop_id": string,"unit_price_amount": number
+                  }
+                  Update: {
+                    "id"?: string,"line_amount"?: never,"payment_id"?: string,"product_id"?: string,"quantity"?: number,"shop_id"?: string,"unit_price_amount"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_items_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_items_product_id_shop_id_fkey"
+      columns: ["product_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","shop_id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "appointment_id": string,"barber_id": string,"created_at": string,"created_by": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"],"products_amount": number,"service_amount": number,"shop_id": string,"tip_amount": number,"total_amount": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "appointment_id": string,"barber_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"method": Database["public"]['Enums']["payment_method"],"products_amount"?: number,"service_amount": number,"shop_id": string,"tip_amount"?: number,"total_amount"?: never
+                  }
+                  Update: {
+                    "appointment_id"?: string,"barber_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"products_amount"?: number,"service_amount"?: number,"shop_id"?: string,"tip_amount"?: number,"total_amount"?: never
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_appointment_id_fkey"
+      columns: ["appointment_id"]
+isOneToOne: true
+      referencedRelation: "appointments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_barber_id_shop_id_fkey"
+      columns: ["barber_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "barbers"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "payments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"products": {
                   Row: {
                     "active": boolean,"cost_amount": number,"created_at": string,"id": string,"low_stock_threshold": number,"name": string,"price_amount": number,"quantity": number,"shop_id": string,"updated_at": string
@@ -387,6 +451,9 @@ isOneToOne: false
 "cancel_appointment":
 { Args: { "p_appointment_id": string }; Returns: undefined
                            },
+"checkout_visit":
+{ Args: { "p_appointment_id": string,"p_items"?: Json,"p_method": Database["public"]['Enums']["payment_method"],"p_service_amount": number,"p_tip_amount"?: number }; Returns: string
+                           },
 "client_history":
 { Args: { "p_client_id": string }; Returns: {
               "appointment_id": string,"barber_name": string,"price_amount": number,"service_name_ar": string,"service_name_en": string,"service_name_fr": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"]
@@ -429,7 +496,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "owner"|"barber"|"client","appointment_status": "booked"|"done"|"cancelled"|"no_show","stock_movement_reason": "restock"|"adjustment"|"sale","walk_in_status": "waiting"|"started"|"left"
+            "app_role": "owner"|"barber"|"client","appointment_status": "booked"|"done"|"cancelled"|"no_show","payment_method": "cash"|"card"|"other","stock_movement_reason": "restock"|"adjustment"|"sale","walk_in_status": "waiting"|"started"|"left"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -549,7 +616,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["owner", "barber", "client"],"appointment_status": ["booked", "done", "cancelled", "no_show"],"stock_movement_reason": ["restock", "adjustment", "sale"],"walk_in_status": ["waiting", "started", "left"]
+            "app_role": ["owner", "barber", "client"],"appointment_status": ["booked", "done", "cancelled", "no_show"],"payment_method": ["cash", "card", "other"],"stock_movement_reason": ["restock", "adjustment", "sale"],"walk_in_status": ["waiting", "started", "left"]
           }
         }
 } as const

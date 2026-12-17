@@ -63,9 +63,22 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
         {a.online ? <span className="text-xs text-neutral-500"> · {t("online")}</span> : null}
       </p>
       <p className="text-xs text-neutral-600" data-testid="appointment-status">{t(`status.${a.status}`)}</p>
+      {a.paid ? (
+        <p className="text-xs text-gold-light" data-testid="paid">
+          {t("paid")}
+        </p>
+      ) : null}
       {a.status === "cancelled" ? null : (
         <div className="flex flex-wrap gap-2">
-          {(a.status === "booked" ? (["done", "no_show", "cancelled"] as const) : (["booked"] as const)).map((status) => (
+          {!a.paid && (a.status === "booked" || a.status === "done") ? (
+            <Link
+              href={`/staff/checkout/${a.id}?back=${encodeURIComponent(back)}`}
+              className="btn btn-primary btn-sm"
+            >
+              {t("checkout")}
+            </Link>
+          ) : null}
+          {(a.paid ? [] : a.status === "booked" ? (["done", "no_show", "cancelled"] as const) : (["booked"] as const)).map((status) => (
             <form key={status} action={setStatusAction}>
               <input type="hidden" name="back" value={back} />
               <input type="hidden" name="id" value={a.id} />
@@ -103,7 +116,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
 
       {search.done ? (
         <p role="status" className="rounded-md bg-green-50 p-3 text-sm text-green-900">
-          {search.done === "saved" ? t("saved") : t("updated")}
+          {search.done === "saved" ? t("saved") : search.done === "paid" ? t("paidDone") : t("updated")}
         </p>
       ) : null}
       {search.error ? (
