@@ -86,7 +86,7 @@ export default async function BarberPage({ params }: PageProps<"/[locale]/owner/
                 <input type="hidden" name="locale" value={locale} />
                 <input type="hidden" name="barberId" value={barber.id} />
                 <input type="hidden" name="id" value={off.id} />
-                <button type="submit" className="underline">
+                <button type="submit" className="link-danger">
                   {t("remove")}
                 </button>
               </form>

@@ -41,10 +41,10 @@ export default async function ConfirmedPage({ searchParams }: PageProps<"/[local
       <Suspense fallback={<p className="text-sm text-neutral-500">{t("loading")}</p>}>
         <Confirmation searchParams={searchParams as Promise<{ id?: string }>} />
       </Suspense>
-      <Link href="/my-bookings" className="text-sm underline">
+      <Link href="/my-bookings" className="link text-sm">
         {t("myBookings")}
       </Link>
-      <Link href="/" className="text-sm underline">
+      <Link href="/" className="link text-sm">
         {t("home")}
       </Link>
     </main>

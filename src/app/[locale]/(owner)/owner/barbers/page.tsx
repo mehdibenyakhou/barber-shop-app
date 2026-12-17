@@ -25,7 +25,7 @@ export default async function BarbersPage() {
       <ul className="flex flex-col gap-2">
         {(barbers ?? []).map((barber) => (
           <li key={barber.id} className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 p-3" data-testid="barber-row">
-            <Link href={`/owner/barbers/${barber.id}`} className="font-medium underline">
+            <Link href={`/owner/barbers/${barber.id}`} className="link font-medium">
               {barber.display_name}
             </Link>
             <div className="flex items-center gap-3 text-sm">
@@ -35,7 +35,7 @@ export default async function BarbersPage() {
                 <input type="hidden" name="locale" value={locale} />
                 <input type="hidden" name="barberId" value={barber.id} />
                 <input type="hidden" name="active" value={barber.active ? "false" : "true"} />
-                <button type="submit" className="underline">
+                <button type="submit" className="btn btn-secondary btn-sm">
                   {barber.active ? t("deactivate") : t("activate")}
                 </button>
               </form>

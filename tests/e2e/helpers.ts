@@ -27,9 +27,12 @@ export function chooseService(page: Page, id: string) {
 export async function newClient(page: Page, locale: "fr" | "ar") {
   const phone = `07${Math.floor(Math.random() * 1e8).toString().padStart(8, "0")}`;
   await page.goto(`/${locale}/signup`);
+  // Pages from browser.newPage() skip the fixture: wait for hydration here too.
+  await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
   await page.locator('input[name="fullName"]').fill("Client E2E");
   await page.locator('input[name="phone"]').fill(phone);
   await page.locator('input[name="password"]').fill("Password123!");
   await page.locator('button[type="submit"]').click();
-  await expect(page.getByTestId("user-name")).toBeVisible();
+  // Creating the account is slower than a sign-in when several tests run at once.
+  await expect(page.getByTestId("user-name")).toBeVisible({ timeout: 15_000 });
 }

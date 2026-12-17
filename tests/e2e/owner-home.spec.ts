@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("the owner edits the home page and chooses the services it shows", async ({ page }) => {
+  test.slow(); // several page loads, including the 3D home page
   const eyebrow = `Salon ${Date.now()}`;
   await page.goto("/fr/login");
   await page.getByLabel("E-mail ou numéro de téléphone").fill("owner@salon.test");
@@ -22,7 +23,7 @@ test("the owner edits the home page and chooses the services it shows", async ({
   await page.goto("/fr");
   await expect(page.getByText(eyebrow)).toBeVisible();
   const cards = page.getByTestId("home-service-card");
-  await expect(cards.filter({ hasText: /^Coupe\s/ }).first()).toBeVisible();
+  await expect(cards.filter({ has: page.getByText("Coupe", { exact: true }) })).toBeVisible();
   await expect(cards.filter({ hasText: "Coupe + barbe" })).toHaveCount(0);
 
   // Put everything back for the other tests.

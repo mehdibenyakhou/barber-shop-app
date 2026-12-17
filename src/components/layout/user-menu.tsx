@@ -13,7 +13,7 @@ export async function UserMenu() {
 
   if (!userId) {
     return (
-      <Link href="/login" className="text-sm underline">
+      <Link href="/login" className="btn btn-primary btn-sm">
         {t("signIn")}
       </Link>
     );
@@ -25,25 +25,27 @@ export async function UserMenu() {
   const tStaff = await getTranslations("Staff");
 
   return (
-    <form action={signOutAction} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+    <form action={signOutAction} className="flex flex-wrap items-center gap-2 text-sm">
       <input type="hidden" name="locale" value={locale} />
-      <span data-testid="user-name">{profile?.full_name}</span>
+      <span data-testid="user-name" className="px-1 font-medium text-gold-light">
+        {profile?.full_name}
+      </span>
       {profile?.role === "client" ? (
-        <Link href="/my-bookings" className="underline">
+        <Link href="/my-bookings" className="btn btn-secondary btn-sm">
           {tBookings("title")}
         </Link>
       ) : null}
       {profile?.role === "owner" || profile?.role === "barber" ? (
-        <Link href="/staff" className="underline">
+        <Link href="/staff" className="btn btn-secondary btn-sm">
           {tStaff("title")}
         </Link>
       ) : null}
       {profile?.role === "owner" ? (
-        <Link href="/owner" className="underline">
+        <Link href="/owner" className="btn btn-secondary btn-sm">
           {tOwner("title")}
         </Link>
       ) : null}
-      <button type="submit" className="underline">
+      <button type="submit" className="btn btn-ghost btn-sm">
         {t("signOut")}
       </button>
     </form>

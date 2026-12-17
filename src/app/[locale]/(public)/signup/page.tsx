@@ -13,7 +13,7 @@ export default async function SignUpPage() {
       </Suspense>
       <p className="text-sm">
         {t("haveAccount")}{" "}
-        <Link href="/login" className="underline">
+        <Link href="/login" className="link">
           {t("signIn")}
         </Link>
       </p>

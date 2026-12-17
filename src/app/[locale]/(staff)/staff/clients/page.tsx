@@ -24,7 +24,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/[locale]
           placeholder={t("searchPlaceholder")}
           className="min-w-0 flex-1 rounded-md border border-neutral-300 px-3 py-2"
         />
-        <button type="submit" className="rounded-md bg-gold hover:bg-gold-light px-4 py-2 text-ink">
+        <button type="submit" className="btn btn-primary">
           {t("search")}
         </button>
       </form>

@@ -36,7 +36,7 @@ export default async function OwnerHomeContentPage({ searchParams }: PageProps<"
     <main className="flex flex-col gap-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
-        <Link href="/" className="text-sm underline">
+        <Link href="/" className="link text-sm">
           {t("view")}
         </Link>
       </div>
@@ -93,7 +93,7 @@ export default async function OwnerHomeContentPage({ searchParams }: PageProps<"
           );
         })}
         <p className="text-xs text-neutral-500">{t("emptyHint")}</p>
-        <button type="submit" className="self-start rounded-md bg-gold hover:bg-gold-light px-4 py-2 text-ink">
+        <button type="submit" className="btn btn-primary self-start">
           {t("save")}
         </button>
       </form>
@@ -113,7 +113,7 @@ export default async function OwnerHomeContentPage({ searchParams }: PageProps<"
                   <input type="hidden" name="locale" value={locale} />
                   <input type="hidden" name="id" value={s.id} />
                   <input type="hidden" name="show" value={s.show_on_home ? "false" : "true"} />
-                  <button type="submit" className="rounded border border-neutral-300 px-2 py-0.5 text-sm">
+                  <button type="submit" className="btn btn-secondary btn-sm">
                     {s.show_on_home ? t("hide") : t("show")}
                   </button>
                 </form>

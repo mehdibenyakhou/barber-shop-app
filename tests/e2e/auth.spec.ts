@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 // Uses the seed data from supabase/seed.sql (password: Password123!).
 

@@ -62,7 +62,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<Search> }) {
         {upcoming.length === 0 ? (
           <p className="text-sm text-neutral-600">
             {t("none")}{" "}
-            <Link href="/book" className="underline">
+            <Link href="/book" className="link">
               {t("book")}
             </Link>
           </p>
@@ -84,7 +84,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<Search> }) {
                   <form action={cancelBookingAction}>
                     <input type="hidden" name="locale" value={locale} />
                     <input type="hidden" name="id" value={b.id} />
-                    <button type="submit" className="rounded-md border border-red-300 px-3 py-1 text-sm text-red-700" data-testid="cancel">
+                    <button type="submit" className="btn btn-danger btn-sm" data-testid="cancel">
                       {t("cancel")}
                     </button>
                   </form>

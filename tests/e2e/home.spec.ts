@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("root redirects to the French home page", async ({ page }) => {
   await page.goto("/");
@@ -27,4 +27,12 @@ test("the home page shows the 3D barber pole and leads to booking", async ({ pag
   await expect(page.getByTestId("hero-3d")).toBeVisible();
   await page.getByRole("link", { name: "Prendre rendez-vous" }).click();
   await expect(page).toHaveURL(/\/fr\/book/);
+});
+
+test("inner pages get the 3D backdrop, the home page keeps its own scene", async ({ page }) => {
+  await page.goto("/fr/login");
+  await expect(page.getByTestId("page-backdrop-3d")).toBeAttached();
+  await page.goto("/fr");
+  await expect(page.getByTestId("hero-3d")).toBeVisible();
+  await expect(page.getByTestId("page-backdrop-3d")).toHaveCount(0);
 });
