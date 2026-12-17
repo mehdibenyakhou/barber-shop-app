@@ -86,3 +86,32 @@ export function nextDays(now: Date, timeZone: string, count: number): string[] {
   }
   return days;
 }
+
+/** One active appointment of the signed-in client, to move it. Undefined if not theirs or not active. */
+export async function loadOwnBooking(id: string) {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims.sub;
+  if (!userId || !/^[0-9a-f-]{36}$/i.test(id)) return undefined;
+  const { data } = await supabase
+    .from("appointments")
+    .select("id, service_id, barber_id")
+    .eq("id", id)
+    .eq("client_profile_id", userId)
+    .eq("status", "booked")
+    .maybeSingle();
+  return data ?? undefined;
+}
+
+/** The signed-in client's appointments, newest first, with what the list needs. */
+export async function loadMyBookings(userId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("appointments")
+    .select("id, shop_id, starts_at, status, price_amount, service_id, barber_id, services(name_fr, name_ar, name_en), barbers(display_name)")
+    .eq("client_profile_id", userId)
+    .order("starts_at", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return data;
+}

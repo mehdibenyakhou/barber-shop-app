@@ -141,6 +141,31 @@
     "errorUnavailable": "Ce créneau n'est plus disponible. Choisissez-en un autre.",
     "confirmed": "Rendez-vous confirmé !",
     "notFound": "Rendez-vous introuvable.",
-    "home": "Retour à l'accueil"
+    "home": "Retour à l'accueil",
+    "rescheduleTitle": "Déplacer le rendez-vous",
+    "rescheduleHint": "Touchez la nouvelle heure. Le barbier et le prix restent les mêmes.",
+    "myBookings": "Voir mes rendez-vous"
+  },
+  "MyBookings": {
+    "title": "Mes rendez-vous",
+    "upcoming": "À venir",
+    "past": "Passés et annulés",
+    "none": "Aucun rendez-vous à venir.",
+    "book": "Prendre rendez-vous",
+    "cancel": "Annuler",
+    "reschedule": "Déplacer",
+    "tooLateHint": "Moins de {hours} avant le rendez-vous : appelez le salon pour le modifier.",
+    "status": {
+      "booked": "Réservé",
+      "done": "Terminé",
+      "cancelled": "Annulé",
+      "no_show": "Absent"
+    },
+    "cancelled": "Rendez-vous annulé.",
+    "rescheduled": "Rendez-vous déplacé.",
+    "errorTooLate": "Trop tard pour le modifier en ligne. Appelez le salon.",
+    "errorFailed": "L'opération a échoué. Réessayez.",
+    "hours": "{count, plural, one {# heure} other {# heures}}",
+    "minutesShort": "{count} min"
   }
 }
