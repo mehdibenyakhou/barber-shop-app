@@ -41,11 +41,16 @@ jobs:
       - name: Start local Supabase (migrations + seed)
         run: npm run db:start
       - run: npm run env:local
+      - name: Supabase security advisors (0 warnings)
+        run: npx supabase db advisors --type security --level warn --fail-on warn
       - name: Integration tests (RLS, auth)
         run: npm run test:integration
       - run: npx playwright install --with-deps chromium
       - name: End-to-end tests
         run: npm run test:e2e
+      - name: Auth rate-limit check (on failure)
+        if: failure()
+        run: docker logs $(docker ps -qf name=supabase_auth) 2>&1 | grep -c '"status":429' || true
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

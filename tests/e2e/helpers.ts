@@ -36,3 +36,24 @@ export async function newClient(page: Page, locale: "fr" | "ar") {
   // Creating the account is slower than a sign-in when several tests run at once.
   await expect(page.getByTestId("user-name")).toBeVisible({ timeout: 15_000 });
 }
+
+/**
+ * Clicks a random free slot of the open day; if another test took it meanwhile
+ * ("slot taken"), tries again with the fresh slots. Returns the day booked.
+ */
+export async function bookAFreeSlot(page: Page): Promise<string> {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const day = (await page.locator('[data-testid="day"][aria-current="date"]').getAttribute("data-day"))!;
+    const slots = page.getByTestId("slot");
+    const count = await slots.count();
+    if (count === 0) {
+      await openDayWithSlots(page, 1);
+      continue;
+    }
+    await slots.nth(Math.floor(Math.random() * count)).click();
+    // Inside <main>: Next.js's route announcer also has role="alert".
+    await expect(page.getByTestId("confirmation").or(page.getByRole("main").getByRole("alert"))).toBeVisible({ timeout: 15_000 });
+    if (await page.getByTestId("confirmation").isVisible()) return day;
+  }
+  throw new Error("could not book a free slot");
+}
