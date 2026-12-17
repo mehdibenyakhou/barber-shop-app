@@ -10,7 +10,11 @@
     "eyebrow": "Barber shop",
     "feature1": "Haircut",
     "feature2": "Beard",
-    "feature3": "Book online 24/7"
+    "feature3": "Book online 24/7",
+    "servicesTitle": "Our services",
+    "servicesSubtitle": "Indicative prices, book online in seconds.",
+    "bookService": "Book",
+    "minutes": "{count} min"
   },
   "LanguageSwitcher": {
     "label": "Language",
@@ -118,6 +122,31 @@
       "resetPassword": "Reset password",
       "resetPasswordHint": "Choose a new password and give it to the barber.",
       "newPassword": "New password"
+    },
+    "home": {
+      "title": "Home page",
+      "description": "Home page texts and the services it shows.",
+      "view": "View home page",
+      "intro": "What clients see when they open the site. Empty fields keep the default text.",
+      "language": {
+        "fr": "French",
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "eyebrow": "Small heading",
+      "heading": "Title",
+      "subtitle": "Tagline",
+      "feature": "Highlight {n}",
+      "emptyHint": "Leave a field empty to keep the default text.",
+      "save": "Save home page",
+      "saved": "Home page saved.",
+      "services": "Services shown on the home page",
+      "servicesHint": "A hidden service can still be booked. A deactivated service appears nowhere.",
+      "show": "Show",
+      "hide": "Hide",
+      "inactive": "deactivated",
+      "servicesSaved": "Home page services updated.",
+      "error": "Could not save. Check the fields."
     }
   },
   "Weekdays": {

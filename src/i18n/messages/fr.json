@@ -10,7 +10,11 @@
     "eyebrow": "Salon de barbier",
     "feature1": "Coupe",
     "feature2": "Barbe",
-    "feature3": "Réservation en ligne 24h/24"
+    "feature3": "Réservation en ligne 24h/24",
+    "servicesTitle": "Nos services",
+    "servicesSubtitle": "Prix indicatifs, réservation en ligne en quelques secondes.",
+    "bookService": "Réserver",
+    "minutes": "{count} min"
   },
   "LanguageSwitcher": {
     "label": "Langue",
@@ -118,6 +122,31 @@
       "resetPassword": "Réinitialiser le mot de passe",
       "resetPasswordHint": "Choisissez un nouveau mot de passe et communiquez-le au barbier.",
       "newPassword": "Nouveau mot de passe"
+    },
+    "home": {
+      "title": "Page d'accueil",
+      "description": "Textes de l'accueil et services affichés.",
+      "view": "Voir l'accueil",
+      "intro": "Ce que voient les clients en ouvrant le site. Les champs vides gardent le texte par défaut.",
+      "language": {
+        "fr": "Français",
+        "ar": "Arabe",
+        "en": "Anglais"
+      },
+      "eyebrow": "Petit titre",
+      "heading": "Titre",
+      "subtitle": "Phrase d'accroche",
+      "feature": "Point fort {n}",
+      "emptyHint": "Laissez un champ vide pour garder le texte par défaut.",
+      "save": "Enregistrer l'accueil",
+      "saved": "Accueil enregistré.",
+      "services": "Services affichés sur l'accueil",
+      "servicesHint": "Un service masqué reste réservable. Un service désactivé n'apparaît nulle part.",
+      "show": "Afficher",
+      "hide": "Masquer",
+      "inactive": "désactivé",
+      "servicesSaved": "Services de l'accueil mis à jour.",
+      "error": "Enregistrement impossible. Vérifiez les champs."
     }
   },
   "Weekdays": {
