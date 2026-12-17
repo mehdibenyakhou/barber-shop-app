@@ -31,6 +31,12 @@ export default async function OwnerHomePage() {
             <p className="text-sm text-neutral-600">{t("home.description")}</p>
           </Link>
         </li>
+        <li>
+          <Link href="/owner/settings" className="choice-card block">
+            <span className="font-medium">{t("settings.title")}</span>
+            <p className="text-sm text-neutral-600">{t("settings.description")}</p>
+          </Link>
+        </li>
       </ul>
     </main>
   );

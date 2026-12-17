@@ -69,7 +69,8 @@
       "account_exists": "Un compte existe déjà avec ce téléphone ou cet e-mail.",
       "forbidden": "Action réservée au propriétaire.",
       "unexpected": "Une erreur est survenue. Réessayez.",
-      "stock_below_zero": "Le stock ne peut pas passer sous zéro. Comptez le rayon et faites un ajustement."
+      "stock_below_zero": "Le stock ne peut pas passer sous zéro. Comptez le rayon et faites un ajustement.",
+      "invalid_timezone": "Fuseau horaire inconnu."
     },
     "services": {
       "title": "Services et prix",
@@ -182,6 +183,29 @@
       "save": "Enregistrer",
       "add": "Ajouter un produit",
       "create": "Ajouter"
+    },
+    "settings": {
+      "title": "Réglages",
+      "description": "Nom, devise, fuseau horaire, langue, annulation et rappels.",
+      "intro": "Ces réglages s'appliquent à tout le salon : prix, horaires, réservations en ligne et rappels.",
+      "shop": "Salon",
+      "name": "Nom du salon",
+      "currency": "Devise",
+      "currencyHint": "Les montants ne sont pas convertis : seul l'affichage change.",
+      "timezone": "Fuseau horaire",
+      "defaultLocale": "Langue par défaut",
+      "defaultLocaleHint": "Langue de la page pour un visiteur qui n'a pas encore choisi.",
+      "bookings": "Réservations",
+      "cutoff": "Annulation par le client",
+      "cutoffHint": "Jusqu'à quand un client peut annuler sa réservation lui-même. Le salon peut toujours annuler.",
+      "cutoffNone": "Jusqu'au début du rendez-vous",
+      "cutoffHours": "{count, plural, one {Jusqu'à 1 heure avant} other {Jusqu'à # heures avant}}",
+      "cutoffMinutes": "Jusqu'à {count} minutes avant",
+      "reminders": "Rappels aux clients",
+      "reminderDayBefore": "La veille du rendez-vous",
+      "reminderSameDay": "Le jour même",
+      "remindersHint": "Les rappels apparaissent dans l'application (cloche et bandeau).",
+      "save": "Enregistrer les réglages"
     }
   },
   "Weekdays": {

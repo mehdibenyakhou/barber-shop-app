@@ -335,14 +335,14 @@ isOneToOne: false
                   ]
                 },"shops": {
                   Row: {
-                    "cancel_cutoff_minutes": number,"created_at": string,"currency": string,"default_locale": string,"home_content": NonNullable<Json>,"id": string,"name": string,"slug": string,"timezone": string,"updated_at": string
+                    "cancel_cutoff_minutes": number,"created_at": string,"currency": string,"default_locale": string,"home_content": NonNullable<Json>,"id": string,"name": string,"reminder_day_before": boolean,"reminder_same_day": boolean,"slug": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"name": string,"slug": string,"timezone"?: string,"updated_at"?: string
+                    "cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"name": string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug": string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"name"?: string,"slug"?: string,"timezone"?: string,"updated_at"?: string
+                    "cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"name"?: string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
