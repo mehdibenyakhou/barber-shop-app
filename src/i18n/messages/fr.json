@@ -18,5 +18,34 @@
   "NotFound": {
     "title": "Page introuvable",
     "backHome": "Retour à l'accueil"
+  },
+  "Auth": {
+    "signInTitle": "Connexion",
+    "signUpTitle": "Créer un compte",
+    "signIn": "Se connecter",
+    "signUp": "Créer un compte",
+    "signOut": "Se déconnecter",
+    "identifier": "E-mail ou numéro de téléphone",
+    "identifierHint": "Exemple : 0555 12 34 56 ou nom@exemple.com",
+    "password": "Mot de passe",
+    "passwordHint": "8 caractères minimum",
+    "fullName": "Nom complet",
+    "phone": "Numéro de téléphone",
+    "phoneHint": "Exemple : 0555 12 34 56",
+    "emailOptional": "E-mail (facultatif)",
+    "noAccount": "Pas encore de compte ?",
+    "haveAccount": "Déjà un compte ?",
+    "errors": {
+      "invalid_credentials": "Identifiant ou mot de passe incorrect.",
+      "invalid_identifier": "Entrez un e-mail ou un numéro de téléphone valide.",
+      "invalid_phone": "Numéro de téléphone invalide.",
+      "invalid_email": "Adresse e-mail invalide.",
+      "password_too_short": "Le mot de passe doit contenir au moins 8 caractères.",
+      "phone_taken": "Ce numéro est déjà utilisé par un compte.",
+      "email_taken": "Cet e-mail est déjà utilisé par un compte.",
+      "forbidden": "Action non autorisée.",
+      "invalid_form": "Vérifiez les champs du formulaire.",
+      "unexpected": "Une erreur est survenue. Réessayez."
+    }
   }
 }

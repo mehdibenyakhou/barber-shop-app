@@ -1,0 +1,33 @@
+import { getLocale, getTranslations } from "next-intl/server";
+import { signOutAction } from "@/features/auth/actions";
+import { Link } from "@/i18n/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+/** Reads the session (runtime data): render inside <Suspense>. */
+export async function UserMenu() {
+  const t = await getTranslations("Auth");
+  const locale = await getLocale();
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims.sub;
+
+  if (!userId) {
+    return (
+      <Link href="/login" className="text-sm underline">
+        {t("signIn")}
+      </Link>
+    );
+  }
+
+  const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", userId).single();
+
+  return (
+    <form action={signOutAction} className="flex items-center gap-3 text-sm">
+      <input type="hidden" name="locale" value={locale} />
+      <span data-testid="user-name">{profile?.full_name}</span>
+      <button type="submit" className="underline">
+        {t("signOut")}
+      </button>
+    </form>
+  );
+}

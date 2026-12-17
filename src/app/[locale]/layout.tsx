@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Geist, Noto_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { locale as rootLocale } from "next/root-params";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { UserMenu } from "@/components/layout/user-menu";
 import { routing, textDirection } from "@/i18n/routing";
 import "../globals.css";
 
@@ -32,7 +34,10 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
-          <header className="flex justify-end p-4">
+          <header className="flex items-center justify-between gap-4 p-4">
+            <Suspense fallback={<span />}>
+              <UserMenu />
+            </Suspense>
             <LanguageSwitcher />
           </header>
           {children}

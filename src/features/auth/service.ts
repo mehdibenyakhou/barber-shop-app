@@ -1,0 +1,110 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { parseIdentifier, phoneAuthEmail } from "@/lib/auth/identifier";
+import type { SignUpInput } from "./schemas";
+
+export type AuthError =
+  | "invalid_credentials"
+  | "invalid_identifier"
+  | "phone_taken"
+  | "email_taken"
+  | "forbidden"
+  | "unexpected";
+
+export type AuthResult = { ok: true } | { ok: false; error: AuthError };
+
+/** Auth email of the account that owns this phone number (server-side lookup, secret key). */
+async function authEmailForPhone(admin: SupabaseClient, phone: string): Promise<string | null> {
+  const { data, error } = await admin.rpc("auth_email_for_phone", { p_phone: phone });
+  if (error) throw error;
+  return typeof data === "string" ? data : null;
+}
+
+/** Signs in with an email or a phone number + password. No SMS or email is sent. */
+export async function signInWithIdentifier(params: {
+  supabase: SupabaseClient;
+  admin: SupabaseClient;
+  identifier: string;
+  password: string;
+}): Promise<AuthResult> {
+  const parsed = parseIdentifier(params.identifier);
+  if (!parsed) return { ok: false, error: "invalid_identifier" };
+
+  const email =
+    parsed.kind === "email" ? parsed.email : await authEmailForPhone(params.admin, parsed.phone);
+  // Same answer for an unknown phone and a wrong password: no account enumeration.
+  if (!email) return { ok: false, error: "invalid_credentials" };
+
+  const { error } = await params.supabase.auth.signInWithPassword({
+    email,
+    password: params.password,
+  });
+  return error ? { ok: false, error: "invalid_credentials" } : { ok: true };
+}
+
+/** Creates a *client* account. The database trigger ignores any role in metadata. */
+export async function signUpClient(params: {
+  supabase: SupabaseClient;
+  admin: SupabaseClient;
+  shopSlug: string;
+  input: SignUpInput;
+}): Promise<AuthResult> {
+  const { input } = params;
+
+  if (await authEmailForPhone(params.admin, input.phone)) {
+    return { ok: false, error: "phone_taken" };
+  }
+
+  const { error } = await params.supabase.auth.signUp({
+    email: input.email ?? phoneAuthEmail(input.phone),
+    password: input.password,
+    options: {
+      data: {
+        shop_slug: params.shopSlug,
+        full_name: input.fullName,
+        phone: input.phone,
+        locale: input.locale,
+      },
+    },
+  });
+
+  if (!error) return { ok: true };
+  if (error.code === "user_already_exists" || error.code === "email_exists") {
+    return { ok: false, error: "email_taken" };
+  }
+  return { ok: false, error: "unexpected" };
+}
+
+/**
+ * Owner resets the password of a barber or client of the same shop
+ * (needed while there is no SMS provider for self-service resets).
+ */
+export async function resetPasswordForShopUser(params: {
+  supabase: SupabaseClient;
+  admin: SupabaseClient;
+  targetUserId: string;
+  newPassword: string;
+}): Promise<AuthResult> {
+  const { data: userData } = await params.supabase.auth.getUser();
+  const callerId = userData.user?.id;
+  if (!callerId) return { ok: false, error: "forbidden" };
+
+  const { data: caller } = await params.supabase
+    .from("profiles")
+    .select("role, shop_id")
+    .eq("id", callerId)
+    .single();
+  if (!caller || caller.role !== "owner") return { ok: false, error: "forbidden" };
+
+  // RLS only returns profiles of the caller's own shop.
+  const { data: target } = await params.supabase
+    .from("profiles")
+    .select("id, shop_id")
+    .eq("id", params.targetUserId)
+    .maybeSingle();
+  if (!target || target.shop_id !== caller.shop_id) return { ok: false, error: "forbidden" };
+
+  const { error } = await params.admin.auth.admin.updateUserById(params.targetUserId, {
+    password: params.newPassword,
+  });
+  return error ? { ok: false, error: "unexpected" } : { ok: true };
+}
