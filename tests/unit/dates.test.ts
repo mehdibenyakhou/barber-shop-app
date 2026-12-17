@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  addDays,
+  isDayKey,
+  weekStart,
   addMinutes,
   formatShopTime,
   parseShopDateTime,
@@ -56,5 +59,26 @@ describe("a zone with daylight saving time (Paris)", () => {
 describe("addMinutes", () => {
   it("adds real elapsed minutes", () => {
     expect(addMinutes(new Date("2026-12-14T08:00:00Z"), 45).toISOString()).toBe("2026-12-14T08:45:00.000Z");
+  });
+});
+
+describe("day keys", () => {
+  it("validates real calendar days only", () => {
+    expect(isDayKey("2026-12-14")).toBe(true);
+    expect(isDayKey("2026-02-30")).toBe(false);
+    expect(isDayKey("14/12/2026")).toBe(false);
+    expect(isDayKey(undefined)).toBe(false);
+  });
+
+  it("adds days across months and years", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+  });
+
+  it("weeks start on Saturday", () => {
+    expect(weekStart("2026-12-12")).toBe("2026-12-12"); // Saturday
+    expect(weekStart("2026-12-13")).toBe("2026-12-12"); // Sunday
+    expect(weekStart("2026-12-18")).toBe("2026-12-12"); // Friday
+    expect(weekStart("2026-12-19")).toBe("2026-12-19"); // next Saturday
   });
 });

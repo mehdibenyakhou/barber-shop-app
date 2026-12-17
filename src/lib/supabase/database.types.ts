@@ -233,6 +233,9 @@ isOneToOne: false
 "reschedule_appointment":
 { Args: { "p_appointment_id": string,"p_starts_at": string }; Returns: undefined
                            },
+"set_appointment_status":
+{ Args: { "p_appointment_id": string,"p_status": Database["public"]['Enums']["appointment_status"] }; Returns: undefined
+                           },
 "set_staff_role":
 { Args: { "p_profile_id": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
                            }

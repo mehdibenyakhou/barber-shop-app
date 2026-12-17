@@ -122,3 +122,26 @@ export function formatShopTime(instant: Date, locale: Locale, timeZone: string):
     timeZone,
   }).format(instant);
 }
+
+const DAY_KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** True for a real calendar day written "YYYY-MM-DD". */
+export function isDayKey(value: string | undefined): value is string {
+  const m = value ? DAY_KEY.exec(value) : null;
+  if (!m) return false;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.toISOString().slice(0, 10) === value;
+}
+
+/** Calendar arithmetic on "YYYY-MM-DD" keys (no time zone involved). */
+export function addDays(day: string, days: number): string {
+  const [y, m, d] = day.split("-").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** First day of the week containing `day`. Weeks start on Saturday, as in Algeria. */
+export function weekStart(day: string): string {
+  const [y, m, d] = day.split("-").map(Number) as [number, number, number];
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = Sunday ... 6 = Saturday
+  return addDays(day, -((weekday + 1) % 7));
+}

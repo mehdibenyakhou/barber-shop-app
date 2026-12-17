@@ -7,12 +7,15 @@ const HAIRCUT = "30000000-0000-0000-0000-000000000001";
 const KARIM = "20000000-0000-0000-0000-000000000002";
 const admin = adminClient();
 
-/** A random Monday 10:00 or 15:00 (Algiers) between 2036 and 2043: no clash with other test files. */
+/** A random Monday half-hour (Algiers) between 2036 and 2043: no clash with other test files. */
 function randomMondaySlot(): string {
-  const base = Date.UTC(2036, 0, 7, 9, 0); // Monday 7 Jan 2036, 10:00 Algiers
+  const base = Date.UTC(2036, 0, 7, 8, 0); // Monday, 09:00 Algiers
   const week = Math.floor(Math.random() * 400);
-  const afternoon = Math.random() < 0.5 ? 0 : 5 * 60;
-  return new Date(base + week * 7 * 86_400_000 + afternoon * 60_000).toISOString();
+  // One of 14 half-hours (10:00-12:30, 14:00-17:30), inside the seed hours and the hours the
+  // owner e2e test sets for Karim, so collisions between tests stay negligible.
+  const halfHour = Math.floor(Math.random() * 14);
+  const minutes = halfHour < 6 ? 60 + halfHour * 30 : 5 * 60 + (halfHour - 6) * 30;
+  return new Date(base + week * 7 * 86_400_000 + minutes * 60_000).toISOString();
 }
 
 async function newClient() {

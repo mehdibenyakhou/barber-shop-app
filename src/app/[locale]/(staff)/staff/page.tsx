@@ -1,0 +1,147 @@
+import { connection } from "next/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { serviceName } from "@/features/catalogue/schemas";
+import { setStatusAction } from "@/features/schedule/actions";
+import { loadSchedule, loadVisibleBarbers, type ScheduleAppointment } from "@/features/schedule/queries";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { getCurrentProfile, getShop } from "@/lib/auth/session";
+import { addDays, formatShopDateTime, formatShopTime, isDayKey, parseShopDateTime, shopDayKey, weekStart } from "@/lib/dates";
+
+type Search = { day?: string; view?: string; done?: string; error?: string };
+
+const statusStyle: Record<ScheduleAppointment["status"], string> = {
+  booked: "border-neutral-300 bg-white",
+  done: "border-green-300 bg-green-50",
+  cancelled: "border-neutral-200 bg-neutral-50 text-neutral-400 line-through",
+  no_show: "border-amber-300 bg-amber-50",
+};
+
+export default async function SchedulePage({ searchParams }: PageProps<"/[locale]/staff">) {
+  const search = (await searchParams) as Search;
+  await connection(); // "today" is per request
+  const t = await getTranslations("Staff");
+  const locale = (await getLocale()) as Locale;
+  const profile = (await getCurrentProfile())!; // the layout lets staff only
+  const shop = await getShop(profile.shopId);
+  const barbers = await loadVisibleBarbers(profile);
+  if (barbers.length === 0) return <p className="text-sm text-neutral-600">{t("noBarber")}</p>;
+
+  const today = shopDayKey(new Date(), shop.timezone);
+  const day = isDayKey(search.day) ? search.day : today;
+  const view = search.view === "week" ? "week" : "day";
+  const firstDay = view === "week" ? weekStart(day) : day;
+  const days = view === "week" ? Array.from({ length: 7 }, (_, i) => addDays(firstDay, i)) : [day];
+  const appointments = await loadSchedule({ timeZone: shop.timezone, firstDay, days: days.length, barberIds: barbers.map((b) => b.id) });
+
+  const step = view === "week" ? 7 : 1;
+  const query = (d: string, v = view) => `/staff?day=${d}${v === "week" ? "&view=week" : ""}`;
+  const back = `/${locale}${query(day)}`;
+  const dayTitle = (d: string) =>
+    formatShopDateTime(parseShopDateTime(d, "12:00", shop.timezone), locale, shop.timezone, { weekday: "long", day: "numeric", month: "long" });
+  const barberName = (id: string) => barbers.find((b) => b.id === id)?.display_name ?? "";
+
+  const card = (a: ScheduleAppointment, showBarber: boolean) => (
+    <article key={a.id} className={`flex flex-col gap-1 rounded-md border p-2 text-sm ${statusStyle[a.status]}`} data-testid="appointment">
+      <p className="font-medium">
+        {formatShopTime(a.startsAt, locale, shop.timezone)}–{formatShopTime(a.endsAt, locale, shop.timezone)}
+        {showBarber ? ` · ${barberName(a.barberId)}` : ""}
+      </p>
+      <p>{a.service ? serviceName(a.service, locale) : ""}</p>
+      <p>
+        {a.clientName}
+        {a.clientPhone ? (
+          <>
+            {" · "}
+            <a href={`tel:${a.clientPhone}`} className="underline" dir="ltr">
+              {a.clientPhone}
+            </a>
+          </>
+        ) : null}
+        {a.online ? <span className="text-xs text-neutral-500"> · {t("online")}</span> : null}
+      </p>
+      <p className="text-xs text-neutral-600" data-testid="appointment-status">{t(`status.${a.status}`)}</p>
+      {a.status === "cancelled" ? null : (
+        <div className="flex flex-wrap gap-2">
+          {(a.status === "booked" ? (["done", "no_show", "cancelled"] as const) : (["booked"] as const)).map((status) => (
+            <form key={status} action={setStatusAction}>
+              <input type="hidden" name="back" value={back} />
+              <input type="hidden" name="id" value={a.id} />
+              <input type="hidden" name="status" value={status} />
+              <button type="submit" className="rounded border border-neutral-300 bg-white px-2 py-0.5 text-xs">
+                {status === "done" ? t("markDone") : status === "no_show" ? t("markNoShow") : status === "cancelled" ? t("cancel") : t("undo")}
+              </button>
+            </form>
+          ))}
+        </div>
+      )}
+    </article>
+  );
+
+  return (
+    <main className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <Link href={query(addDays(day, -step))} className="rounded border border-neutral-300 px-2 py-1" aria-label={t("previous")}>
+          ‹
+        </Link>
+        <Link href={query(today)} className="rounded border border-neutral-300 px-2 py-1">
+          {t("today")}
+        </Link>
+        <Link href={query(addDays(day, step))} className="rounded border border-neutral-300 px-2 py-1" aria-label={t("next")}>
+          ›
+        </Link>
+        <span className="mx-2 font-medium">{view === "week" ? `${dayTitle(days[0]!)} – ${dayTitle(days[6]!)}` : dayTitle(day)}</span>
+        <Link href={query(day, "day")} aria-current={view === "day" ? "page" : undefined} className={view === "day" ? "font-semibold underline" : ""}>
+          {t("dayView")}
+        </Link>
+        <Link href={query(day, "week")} aria-current={view === "week" ? "page" : undefined} className={view === "week" ? "font-semibold underline" : ""}>
+          {t("weekView")}
+        </Link>
+      </div>
+
+      {search.done ? (
+        <p role="status" className="rounded-md bg-green-50 p-3 text-sm text-green-900">
+          {search.done === "saved" ? t("saved") : t("updated")}
+        </p>
+      ) : null}
+      {search.error ? (
+        <p role="alert" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+          {t("errorStatus")}
+        </p>
+      ) : null}
+
+      {view === "day" ? (
+        // One column per barber, side by side (scrolls sideways on a phone).
+        <div className="flex gap-3 overflow-x-auto pb-2">
+          {barbers.map((b) => {
+            const own = appointments.filter((a) => a.barberId === b.id);
+            return (
+              <section key={b.id} className="flex w-64 shrink-0 flex-col gap-2" data-testid="barber-column">
+                <h2 className="font-medium">{b.display_name}</h2>
+                {own.length === 0 ? <p className="text-sm text-neutral-500">{t("empty")}</p> : own.map((a) => card(a, false))}
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {days.map((d) => {
+            const ofDay = appointments.filter((a) => shopDayKey(a.startsAt, shop.timezone) === d);
+            return (
+              <section key={d} className="flex flex-col gap-2" data-testid="week-day">
+                <h2 className="font-medium">
+                  <Link href={query(d, "day")}>{dayTitle(d)}</Link>
+                </h2>
+                {ofDay.length === 0 ? (
+                  <p className="text-sm text-neutral-500">{t("empty")}</p>
+                ) : (
+                  <div className="grid gap-2 sm:grid-cols-3">{ofDay.map((a) => card(a, barbers.length > 1))}</div>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      )}
+    </main>
+  );
+}
