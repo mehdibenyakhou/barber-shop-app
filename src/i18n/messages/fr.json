@@ -6,8 +6,7 @@
   "Home": {
     "title": "Bienvenue au salon",
     "subtitle": "Réservez votre coupe en quelques secondes.",
-    "bookCta": "Prendre rendez-vous",
-    "comingSoon": "La réservation en ligne arrive bientôt."
+    "bookCta": "Prendre rendez-vous"
   },
   "LanguageSwitcher": {
     "label": "Langue",
@@ -125,5 +124,23 @@
     "5": "Vendredi",
     "6": "Samedi",
     "7": "Dimanche"
+  },
+  "Booking": {
+    "title": "Prendre rendez-vous",
+    "loading": "Chargement…",
+    "step1": "1. Choisissez un service",
+    "step2": "2. Choisissez un barbier",
+    "step3": "3. Choisissez le jour et l'heure",
+    "anyBarber": "N'importe quel barbier",
+    "minutes": "{count} min",
+    "back": "Retour",
+    "chooseDay": "Choisir le jour",
+    "noSlots": "Aucun créneau libre ce jour-là. Essayez un autre jour.",
+    "tapToConfirm": "Touchez une heure pour confirmer. Vous devrez être connecté.",
+    "errorTaken": "Ce créneau vient d'être pris. Voici les créneaux encore libres.",
+    "errorUnavailable": "Ce créneau n'est plus disponible. Choisissez-en un autre.",
+    "confirmed": "Rendez-vous confirmé !",
+    "notFound": "Rendez-vous introuvable.",
+    "home": "Retour à l'accueil"
   }
 }
