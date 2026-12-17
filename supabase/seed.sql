@@ -58,3 +58,13 @@ select '00000000-0000-0000-0000-000000000001', b.id, d.weekday, p.start_minute, 
 from (values ('20000000-0000-0000-0000-000000000001'::uuid), ('20000000-0000-0000-0000-000000000002'::uuid), ('20000000-0000-0000-0000-000000000003'::uuid)) as b(id)
 cross join (values (1), (2), (3), (4), (6), (7)) as d(weekday)
 cross join (values (540, 780), (840, 1140)) as p(start_minute, end_minute);
+
+-- Products (T14); stock comes from movements, as in the app.
+insert into public.products (id, shop_id, name, cost_amount, price_amount, low_stock_threshold) values
+  ('40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Gel coiffant', 40000, 70000, 5),
+  ('40000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'Huile à barbe', 90000, 150000, 3),
+  ('40000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001', 'Shampooing', 50000, 90000, 4);
+insert into public.stock_movements (shop_id, product_id, delta, reason, note) values
+  ('00000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', 12, 'restock', 'Stock initial'),
+  ('00000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000002', 2, 'restock', 'Stock initial'),
+  ('00000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000003', 8, 'restock', 'Stock initial');
