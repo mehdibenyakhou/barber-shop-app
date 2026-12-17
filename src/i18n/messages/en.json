@@ -232,7 +232,8 @@
     "errorForm": "Check the name, phone and time.",
     "errorStatus": "Not possible: that time was given to another client.",
     "updated": "Appointment updated.",
-    "clients": "Clients"
+    "clients": "Clients",
+    "queue": "Walk-ins"
   },
   "Clients": {
     "title": "Clients",
@@ -266,6 +267,35 @@
       "form": "Check the name, phone and email.",
       "phoneTaken": "This number already belongs to another file.",
       "note": "Could not save the note."
+    }
+  },
+  "Queue": {
+    "title": "Walk-in queue",
+    "intro": "Clients without an appointment, in order of arrival. The wait is estimated with the bookings in the schedule.",
+    "addTitle": "Add a client",
+    "clientName": "Client name",
+    "clientPhone": "Phone (optional)",
+    "service": "Service",
+    "barber": "Barber",
+    "anyBarber": "First one free",
+    "add": "Add to the queue",
+    "empty": "Nobody is waiting.",
+    "waitNow": "Now",
+    "wait": "≈ {minutes} min",
+    "with": "with {name}",
+    "noEstimate": "Barber not available",
+    "start": "Start",
+    "left": "Left",
+    "done": {
+      "added": "Client added to the queue.",
+      "started": "Visit started: it is in the schedule.",
+      "removed": "Client removed from the queue."
+    },
+    "error": {
+      "form": "Check the name and the service.",
+      "phone": "Invalid phone number.",
+      "taken": "This barber has a booking now. Choose another one.",
+      "unexpected": "Something went wrong. Try again."
     }
   }
 }

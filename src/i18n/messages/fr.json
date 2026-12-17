@@ -232,7 +232,8 @@
     "errorForm": "Vérifiez le nom, le téléphone et l'heure.",
     "errorStatus": "Impossible : cette heure a été donnée à un autre client.",
     "updated": "Rendez-vous mis à jour.",
-    "clients": "Clients"
+    "clients": "Clients",
+    "queue": "File d'attente"
   },
   "Clients": {
     "title": "Clients",
@@ -266,6 +267,35 @@
       "form": "Vérifiez le nom, le téléphone et l'e-mail.",
       "phoneTaken": "Ce numéro appartient déjà à une autre fiche.",
       "note": "Impossible d'enregistrer la note."
+    }
+  },
+  "Queue": {
+    "title": "File d'attente",
+    "intro": "Clients sans rendez-vous, dans l'ordre d'arrivée. L'attente est estimée avec les rendez-vous du planning.",
+    "addTitle": "Ajouter un client",
+    "clientName": "Nom du client",
+    "clientPhone": "Téléphone (facultatif)",
+    "service": "Prestation",
+    "barber": "Barbier",
+    "anyBarber": "Le premier libre",
+    "add": "Ajouter à la file",
+    "empty": "Personne n'attend.",
+    "waitNow": "Maintenant",
+    "wait": "≈ {minutes} min",
+    "with": "avec {name}",
+    "noEstimate": "Barbier indisponible",
+    "start": "Commencer",
+    "left": "Parti",
+    "done": {
+      "added": "Client ajouté à la file.",
+      "started": "Visite commencée : elle est dans le planning.",
+      "removed": "Client retiré de la file."
+    },
+    "error": {
+      "form": "Vérifiez le nom et la prestation.",
+      "phone": "Numéro de téléphone invalide.",
+      "taken": "Ce barbier a un rendez-vous maintenant. Choisissez-en un autre.",
+      "unexpected": "Une erreur est survenue. Réessayez."
     }
   }
 }
