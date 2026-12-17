@@ -6,6 +6,7 @@ import { locale as rootLocale } from "next/root-params";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { NotificationsSlot, ReminderBanner } from "@/components/layout/notifications";
 import { PageBackdrop3D } from "@/components/layout/page-backdrop-3d";
 import { UserMenu } from "@/components/layout/user-menu";
 import { routing, textDirection } from "@/i18n/routing";
@@ -36,14 +37,22 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
           <header className="flex flex-wrap items-center justify-between gap-4 p-4">
-            <Suspense fallback={<span />}>
-              <UserMenu />
-            </Suspense>
+            <div className="flex flex-wrap items-center gap-2">
+              <Suspense fallback={<span />}>
+                <UserMenu />
+              </Suspense>
+              <Suspense fallback={null}>
+                <NotificationsSlot />
+              </Suspense>
+            </div>
             {/* usePathname() is request data on dynamic routes: stream it. */}
             <Suspense fallback={<span />}>
               <LanguageSwitcher />
             </Suspense>
           </header>
+          <Suspense fallback={null}>
+            <ReminderBanner />
+          </Suspense>
           {children}
           {/* usePathname() again: streamed, so the page never waits for it. */}
           <Suspense fallback={null}>

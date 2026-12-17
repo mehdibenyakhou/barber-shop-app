@@ -367,5 +367,18 @@
       "closed": "لم يعد من الممكن تحصيل هذه الزيارة.",
       "unexpected": "حدث خطأ. لم يُحفظ شيء."
     }
+  },
+  "Notifications": {
+    "title": "الإشعارات",
+    "open": "{count, plural, =0 {الإشعارات} one {الإشعارات، 1 غير مقروء} other {الإشعارات، # غير مقروءة}}",
+    "empty": "لا توجد إشعارات.",
+    "markAll": "تعليم الكل كمقروء",
+    "dismiss": "حسنًا",
+    "booking_new": "موعد جديد: {client}، {service}، {when}.",
+    "booking_cancelled": "موعد ملغى: {client}، {service}، {when}.",
+    "booking_moved": "تم تغيير الموعد: {client}، {service}، الآن {when} (بدلًا من {before}).",
+    "low_stock": "مخزون منخفض: {product} (المتبقي {quantity}).",
+    "reminder_day_before": "تذكير: موعدك ({service}) مع {barber} غدًا، {when}.",
+    "reminder_same_day": "تذكير: موعدك ({service}) مع {barber} اليوم على الساعة {time}."
   }
 }
