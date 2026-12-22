@@ -205,7 +205,17 @@
       "reminderDayBefore": "La veille du rendez-vous",
       "reminderSameDay": "Le jour même",
       "remindersHint": "Les rappels apparaissent dans l'application (cloche et bandeau).",
-      "save": "Enregistrer les réglages"
+      "save": "Enregistrer les réglages",
+      "loyalty": "Carte de fidélité et clients absents",
+      "loyaltyEnabled": "Proposer la carte de fidélité",
+      "loyaltyHint": "Un tampon s'ajoute tout seul à chaque visite encaissée. Une visite à 0 n'en donne pas.",
+      "loyaltyStamps": "Tampons pour une carte pleine",
+      "rewardFr": "Récompense (français)",
+      "rewardAr": "Récompense (arabe)",
+      "rewardEn": "Récompense (anglais)",
+      "rewardHint": "Laissez vide pour garder le texte proposé.",
+      "absentAfter": "Client absent après (jours)",
+      "absentAfterHint": "Sans visite depuis ce délai, il apparaît dans Planning, Clients, Clients absents."
     }
   },
   "Weekdays": {
@@ -323,13 +333,16 @@
     "done": {
       "saved": "Fiche enregistrée.",
       "note": "Note ajoutée.",
-      "noteDeleted": "Note supprimée."
+      "noteDeleted": "Note supprimée.",
+      "reward": "Récompense donnée. Les tampons ont été retirés de la carte."
     },
     "error": {
       "form": "Vérifiez le nom, le téléphone et l'e-mail.",
       "phoneTaken": "Ce numéro appartient déjà à une autre fiche.",
-      "note": "Impossible d'enregistrer la note."
-    }
+      "note": "Impossible d'enregistrer la note.",
+      "reward": "La carte n'est pas pleine."
+    },
+    "absent": "Clients absents"
   },
   "Queue": {
     "title": "File d'attente",
@@ -403,6 +416,43 @@
     "booking_moved": "Rendez-vous déplacé : {client}, {service}, maintenant {when} (avant {before}).",
     "low_stock": "Stock bas : {product} ({quantity} restant(s)).",
     "reminder_day_before": "Rappel : votre rendez-vous {service} avec {barber} est demain, {when}.",
-    "reminder_same_day": "Rappel : votre rendez-vous {service} avec {barber} est aujourd'hui à {time}."
+    "reminder_same_day": "Rappel : votre rendez-vous {service} avec {barber} est aujourd'hui à {time}.",
+    "absent_client": "Ça fait un moment ! {shop} serait content de vous revoir.",
+    "bookAgain": "Prendre rendez-vous"
+  },
+  "Loyalty": {
+    "title": "Ma carte de fidélité",
+    "stamps": "Tampons",
+    "reward": "Récompense",
+    "client": "Client",
+    "defaultReward": "Une coupe offerte",
+    "cardLabel": "Carte de fidélité : {stamps} tampons sur {required}",
+    "missing": "{count, plural, one {Plus qu'un tampon avant votre récompense.} other {Encore # tampons avant votre récompense.}}",
+    "full": "Carte pleine ! Demandez votre récompense au salon.",
+    "extra": "{count, plural, one {# tampon compte déjà pour la prochaine carte.} other {# tampons comptent déjà pour la prochaine carte.}}",
+    "how": "Un tampon s'ajoute à chaque visite payée au salon.",
+    "off": "Le salon ne propose pas encore de carte de fidélité.",
+    "book": "Prendre rendez-vous",
+    "addGoogle": "Ajouter à Google Wallet",
+    "addApple": "Ajouter à Apple Wallet",
+    "appleHint": "Sur iPhone, ajoutez de nouveau la carte pour voir vos derniers tampons.",
+    "walletError": "La carte n'a pas pu être ajoutée. Réessayez dans quelques minutes.",
+    "staffFull": "Carte pleine. Récompense : {reward}.",
+    "staffProgress": "Carte de fidélité : {stamps} tampons sur {required}.",
+    "redeem": "Donner la récompense",
+    "openFile": "Ouvrir la fiche"
+  },
+  "Absent": {
+    "title": "Clients absents",
+    "back": "← Tous les clients",
+    "intro": "Clients sans visite depuis plus de {days} jours et sans rendez-vous à venir.",
+    "none": "Aucun client absent.",
+    "lastVisit": "Dernière visite il y a {days} jours ({date})",
+    "stamps": "{count, plural, one {# tampon} other {# tampons}}",
+    "noAccount": "Sans compte : à appeler",
+    "remind": "Envoyer un rappel",
+    "remindedOn": "Rappel envoyé le {date}",
+    "reminded": "Rappel envoyé. Le client le verra dans l'application.",
+    "remindError": "Rappel impossible : client revenu ou déjà relancé cette semaine."
   }
 }

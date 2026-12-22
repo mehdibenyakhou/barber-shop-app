@@ -5,6 +5,8 @@ import { Field } from "@/components/ui/field";
 import { serviceName } from "@/features/catalogue/schemas";
 import { addNoteAction, deleteNoteAction, updateClientAction } from "@/features/clients/actions";
 import { loadClient, loadHistory, loadNotes, totalSpent } from "@/features/clients/queries";
+import { redeemRewardAction } from "@/features/loyalty/actions";
+import { loadCard } from "@/features/loyalty/queries";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCurrentProfile, getShop } from "@/lib/auth/session";
@@ -13,8 +15,8 @@ import { formatMoney, money } from "@/lib/money";
 
 type Search = { done?: string; error?: string };
 
-const doneKeys = ["saved", "note", "noteDeleted"] as const;
-const errorKeys = ["form", "phoneTaken", "note"] as const;
+const doneKeys = ["saved", "note", "noteDeleted", "reward"] as const;
+const errorKeys = ["form", "phoneTaken", "note", "reward"] as const;
 
 export default async function ClientFilePage({ params, searchParams }: PageProps<"/[locale]/staff/clients/[id]">) {
   const { id } = await params;
@@ -22,11 +24,12 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
   const search = (await searchParams) as Search;
   const t = await getTranslations("Clients");
   const tStaff = await getTranslations("Staff");
+  const tLoyalty = await getTranslations("Loyalty");
   const locale = (await getLocale()) as Locale;
   const profile = (await getCurrentProfile())!; // the layout lets staff only
   const [client, shop] = await Promise.all([loadClient(id), getShop(profile.shopId)]);
   if (!client) notFound();
-  const [notes, history] = await Promise.all([loadNotes(id), loadHistory(id)]);
+  const [notes, history, card] = await Promise.all([loadNotes(id), loadHistory(id), loadCard(id)]);
   const done = doneKeys.find((k) => k === search.done);
   const error = errorKeys.find((k) => k === search.error);
   const visits = history.filter((v) => v.status === "done").length;
@@ -72,7 +75,27 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
             {formatMoney(money(totalSpent(history), shop.currency), locale)}
           </dd>
         </div>
+        {card?.rules.enabled ? (
+          <div className="rounded-md border border-neutral-200 p-3">
+            <dt className="text-xs text-neutral-600">{tLoyalty("title")}</dt>
+            <dd className="text-lg font-semibold" dir="ltr" data-testid="client-stamps">
+              {card.progress.stamps}/{card.progress.required}
+              {card.progress.extra > 0 ? ` +${card.progress.extra}` : ""}
+            </dd>
+          </div>
+        ) : null}
       </dl>
+
+      {card?.rules.enabled && card.progress.full ? (
+        <form action={redeemRewardAction} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold/50 bg-gold/10 p-3 text-sm">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="clientId" value={client.id} />
+          <span>{tLoyalty("staffFull", { reward: card.rules.reward[locale] ?? tLoyalty("defaultReward") })}</span>
+          <button type="submit" className="btn btn-primary btn-sm">
+            {tLoyalty("redeem")}
+          </button>
+        </form>
+      ) : null}
 
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">{t("notes")}</h2>

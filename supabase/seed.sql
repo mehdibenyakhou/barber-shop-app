@@ -68,3 +68,6 @@ insert into public.stock_movements (shop_id, product_id, delta, reason, note) va
   ('00000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', 12, 'restock', 'Stock initial'),
   ('00000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000002', 2, 'restock', 'Stock initial'),
   ('00000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000003', 8, 'restock', 'Stock initial');
+
+-- Loyalty card on for local development (off by default for a real shop).
+update public.shops set loyalty_enabled = true where id = '00000000-0000-0000-0000-000000000001';

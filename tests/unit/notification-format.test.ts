@@ -31,5 +31,6 @@ describe("notification text", () => {
     expect(notificationHref("low_stock")).toBe("/owner/products");
     expect(notificationHref("reminder_day_before")).toBe("/my-bookings");
     expect(notificationHref("booking_cancelled")).toBe("/staff");
+    expect(notificationHref("absent_client")).toBe("/book");
   });
 });

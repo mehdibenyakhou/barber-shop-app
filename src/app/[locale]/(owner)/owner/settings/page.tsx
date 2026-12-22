@@ -8,17 +8,24 @@ import { getCurrentProfile } from "@/lib/auth/session";
 import { formatMoney, SUPPORTED_CURRENCIES } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 
+type LoyaltyT = Awaited<ReturnType<typeof getTranslations<"Loyalty">>>;
+
 const selectClass = "rounded-md border border-neutral-300 px-3 py-2";
 
 export default async function SettingsPage() {
   const t = await getTranslations("Owner.settings");
   const locale = (await getLocale()) as Locale;
+  const [tFr, tAr, tEn] = await Promise.all(
+    (["fr", "ar", "en"] as const).map((l) => getTranslations({ locale: l, namespace: "Loyalty" })),
+  ) as [LoyaltyT, LoyaltyT, LoyaltyT];
   const profile = await getCurrentProfile();
   if (!profile) return null;
   const supabase = await createClient();
   const { data: shop } = await supabase
     .from("shops")
-    .select("name, currency, timezone, default_locale, cancel_cutoff_minutes, reminder_day_before, reminder_same_day")
+    .select(
+      "name, currency, timezone, default_locale, cancel_cutoff_minutes, reminder_day_before, reminder_same_day, loyalty_enabled, loyalty_stamps_required, loyalty_reward_fr, loyalty_reward_ar, loyalty_reward_en, absent_after_days",
+    )
     .eq("id", profile.shopId)
     .single();
   if (!shop) return null;
@@ -101,6 +108,40 @@ export default async function SettingsPage() {
             <span className="text-sm">{t("reminderSameDay")}</span>
           </label>
           <span className="text-xs text-neutral-500">{t("remindersHint")}</span>
+        </fieldset>
+
+        <fieldset className="choice-card flex flex-col gap-3">
+          <legend className="px-1 font-medium">{t("loyalty")}</legend>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="loyaltyEnabled" defaultChecked={shop.loyalty_enabled} className="size-4" />
+            <span className="text-sm">{t("loyaltyEnabled")}</span>
+          </label>
+          <span className="text-xs text-neutral-500">{t("loyaltyHint")}</span>
+          <Field
+            label={t("loyaltyStamps")}
+            name="loyaltyStampsRequired"
+            type="number"
+            min={2}
+            max={20}
+            required
+            defaultValue={shop.loyalty_stamps_required}
+          />
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label={t("rewardFr")} name="loyaltyRewardFr" maxLength={80} defaultValue={shop.loyalty_reward_fr ?? ""} placeholder={tFr("defaultReward")} dir="ltr" />
+            <Field label={t("rewardAr")} name="loyaltyRewardAr" maxLength={80} defaultValue={shop.loyalty_reward_ar ?? ""} placeholder={tAr("defaultReward")} dir="rtl" />
+            <Field label={t("rewardEn")} name="loyaltyRewardEn" maxLength={80} defaultValue={shop.loyalty_reward_en ?? ""} placeholder={tEn("defaultReward")} dir="ltr" />
+          </div>
+          <span className="text-xs text-neutral-500">{t("rewardHint")}</span>
+          <Field
+            label={t("absentAfter")}
+            hint={t("absentAfterHint")}
+            name="absentAfterDays"
+            type="number"
+            min={7}
+            max={365}
+            required
+            defaultValue={shop.absent_after_days}
+          />
         </fieldset>
       </ActionForm>
     </main>

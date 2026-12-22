@@ -171,16 +171,48 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"notifications": {
+                },"loyalty_movements": {
                   Row: {
-                    "appointment_id": string | null,"created_at": string,"id": string,"kind": Database["public"]['Enums']["notification_kind"],"payload": NonNullable<Json>,"product_id": string | null,"read_at": string | null,"recipient_id": string,"shop_id": string
+                    "appointment_id": string | null,"client_id": string,"created_at": string,"created_by": string | null,"delta": number,"id": string,"reason": Database["public"]['Enums']["loyalty_reason"],"shop_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "appointment_id"?: string | null,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["notification_kind"],"payload"?: NonNullable<Json>,"product_id"?: string | null,"read_at"?: string | null,"recipient_id": string,"shop_id": string
+                    "appointment_id"?: string | null,"client_id": string,"created_at"?: string,"created_by"?: string | null,"delta": number,"id"?: string,"reason": Database["public"]['Enums']["loyalty_reason"],"shop_id": string
                   }
                   Update: {
-                    "appointment_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["notification_kind"],"payload"?: NonNullable<Json>,"product_id"?: string | null,"read_at"?: string | null,"recipient_id"?: string,"shop_id"?: string
+                    "appointment_id"?: string | null,"client_id"?: string,"created_at"?: string,"created_by"?: string | null,"delta"?: number,"id"?: string,"reason"?: Database["public"]['Enums']["loyalty_reason"],"shop_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "loyalty_movements_appointment_id_fkey"
+      columns: ["appointment_id"]
+isOneToOne: true
+      referencedRelation: "appointments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "loyalty_movements_client_id_shop_id_fkey"
+      columns: ["client_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id","shop_id"]
+    },{
+      foreignKeyName: "loyalty_movements_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "appointment_id": string | null,"client_id": string | null,"created_at": string,"id": string,"kind": Database["public"]['Enums']["notification_kind"],"payload": NonNullable<Json>,"product_id": string | null,"read_at": string | null,"recipient_id": string,"shop_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "appointment_id"?: string | null,"client_id"?: string | null,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["notification_kind"],"payload"?: NonNullable<Json>,"product_id"?: string | null,"read_at"?: string | null,"recipient_id": string,"shop_id": string
+                  }
+                  Update: {
+                    "appointment_id"?: string | null,"client_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["notification_kind"],"payload"?: NonNullable<Json>,"product_id"?: string | null,"read_at"?: string | null,"recipient_id"?: string,"shop_id"?: string
                   }
                   Relationships: [
                     {
@@ -188,6 +220,12 @@ isOneToOne: false
       columns: ["appointment_id"]
 isOneToOne: false
       referencedRelation: "appointments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "notifications_product_id_fkey"
@@ -335,14 +373,14 @@ isOneToOne: false
                   ]
                 },"shops": {
                   Row: {
-                    "cancel_cutoff_minutes": number,"created_at": string,"currency": string,"default_locale": string,"home_content": NonNullable<Json>,"id": string,"name": string,"reminder_day_before": boolean,"reminder_same_day": boolean,"slug": string,"timezone": string,"updated_at": string
+                    "absent_after_days": number,"cancel_cutoff_minutes": number,"created_at": string,"currency": string,"default_locale": string,"home_content": NonNullable<Json>,"id": string,"loyalty_enabled": boolean,"loyalty_reward_ar": string | null,"loyalty_reward_en": string | null,"loyalty_reward_fr": string | null,"loyalty_stamps_required": number,"name": string,"reminder_day_before": boolean,"reminder_same_day": boolean,"slug": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"name": string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug": string,"timezone"?: string,"updated_at"?: string
+                    "absent_after_days"?: number,"cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"loyalty_enabled"?: boolean,"loyalty_reward_ar"?: string | null,"loyalty_reward_en"?: string | null,"loyalty_reward_fr"?: string | null,"loyalty_stamps_required"?: number,"name": string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug": string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"name"?: string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug"?: string,"timezone"?: string,"updated_at"?: string
+                    "absent_after_days"?: number,"cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"loyalty_enabled"?: boolean,"loyalty_reward_ar"?: string | null,"loyalty_reward_en"?: string | null,"loyalty_reward_fr"?: string | null,"loyalty_stamps_required"?: number,"name"?: string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -469,7 +507,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "add_walk_in":
+            "absent_clients":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "client_id": string,"full_name": string,"has_account": boolean,"last_reminder_at": string,"last_visit_at": string,"phone": string,"stamps": number
+            }[]
+                           },
+"add_walk_in":
 { Args: { "p_barber_id"?: string,"p_client_name": string,"p_client_phone"?: string,"p_service_id": string }; Returns: string
                            },
 "adjust_stock":
@@ -496,6 +539,15 @@ isOneToOne: false
 { Args: { "p_client_id": string }; Returns: {
               "appointment_id": string,"barber_name": string,"price_amount": number,"service_name_ar": string,"service_name_en": string,"service_name_fr": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"]
             }[]
+                           },
+"loyalty_balance":
+{ Args: { "p_client_id": string }; Returns: number
+                           },
+"redeem_loyalty_reward":
+{ Args: { "p_client_id": string }; Returns: number
+                           },
+"remind_absent_client":
+{ Args: { "p_client_id": string }; Returns: undefined
                            },
 "remove_walk_in":
 { Args: { "p_walk_in_id": string }; Returns: undefined
@@ -537,7 +589,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "owner"|"barber"|"client","appointment_status": "booked"|"done"|"cancelled"|"no_show","notification_kind": "booking_new"|"booking_cancelled"|"booking_moved"|"low_stock"|"reminder_day_before"|"reminder_same_day","payment_method": "cash"|"card"|"other","stock_movement_reason": "restock"|"adjustment"|"sale","walk_in_status": "waiting"|"started"|"left"
+            "app_role": "owner"|"barber"|"client","appointment_status": "booked"|"done"|"cancelled"|"no_show","loyalty_reason": "visit"|"reward","notification_kind": "booking_new"|"booking_cancelled"|"booking_moved"|"low_stock"|"reminder_day_before"|"reminder_same_day"|"absent_client","payment_method": "cash"|"card"|"other","stock_movement_reason": "restock"|"adjustment"|"sale","walk_in_status": "waiting"|"started"|"left"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -657,7 +709,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["owner", "barber", "client"],"appointment_status": ["booked", "done", "cancelled", "no_show"],"notification_kind": ["booking_new", "booking_cancelled", "booking_moved", "low_stock", "reminder_day_before", "reminder_same_day"],"payment_method": ["cash", "card", "other"],"stock_movement_reason": ["restock", "adjustment", "sale"],"walk_in_status": ["waiting", "started", "left"]
+            "app_role": ["owner", "barber", "client"],"appointment_status": ["booked", "done", "cancelled", "no_show"],"loyalty_reason": ["visit", "reward"],"notification_kind": ["booking_new", "booking_cancelled", "booking_moved", "low_stock", "reminder_day_before", "reminder_same_day", "absent_client"],"payment_method": ["cash", "card", "other"],"stock_movement_reason": ["restock", "adjustment", "sale"],"walk_in_status": ["waiting", "started", "left"]
           }
         }
 } as const

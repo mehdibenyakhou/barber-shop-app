@@ -15,6 +15,7 @@ export type ShopSettings = {
   name: string;
   currency: string;
   timezone: string;
+  absent_after_days: number;
 };
 
 /** Profile of the signed-in user, or null. Reads cookies: call inside <Suspense>. */
@@ -36,7 +37,7 @@ export async function getShop(shopId: string): Promise<ShopSettings> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("shops")
-    .select("id, name, currency, timezone")
+    .select("id, name, currency, timezone, absent_after_days")
     .eq("id", shopId)
     .single();
   if (error) throw error;
