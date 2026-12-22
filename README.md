@@ -71,6 +71,7 @@ Next.js 16 (App Router, Cache Components) · React 19 · TypeScript strict · Ta
 
 - Spécification : [SPEC.md](SPEC.md)
 - Plan d'implémentation : [docs/PLAN.md](docs/PLAN.md)
+- Carte de fidélité dans Google Wallet et Apple Wallet : [docs/WALLET.md](docs/WALLET.md)
 
 ## Démarrer en local
 

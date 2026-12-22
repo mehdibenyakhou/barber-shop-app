@@ -11,7 +11,12 @@ export default async function ClientsPage({ searchParams }: PageProps<"/[locale]
 
   return (
     <main className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t("title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-semibold">{t("title")}</h1>
+        <Link href="/staff/clients/absent" className="btn btn-secondary btn-sm">
+          {t("absent")}
+        </Link>
+      </div>
       <form action={`/${locale}/staff/clients`} className="flex gap-2" role="search">
         <label className="sr-only" htmlFor="client-search">
           {t("search")}

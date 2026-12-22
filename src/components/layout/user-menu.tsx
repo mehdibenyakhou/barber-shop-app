@@ -20,10 +20,11 @@ export async function UserMenu() {
     );
   }
 
-  const { data: profile } = await supabase.from("profiles").select("full_name, role").eq("id", userId).single();
+  const { data: profile } = await supabase.from("profiles").select("full_name, role, shops(loyalty_enabled)").eq("id", userId).single();
   const tOwner = await getTranslations("Owner");
   const tBookings = await getTranslations("MyBookings");
   const tStaff = await getTranslations("Staff");
+  const tLoyalty = await getTranslations("Loyalty");
 
   return (
     <>
@@ -34,6 +35,11 @@ export async function UserMenu() {
         {profile?.role === "client" ? (
           <Link href="/my-bookings" className="btn btn-secondary btn-sm">
             {tBookings("title")}
+          </Link>
+        ) : null}
+        {profile?.role === "client" && profile.shops.loyalty_enabled ? (
+          <Link href="/loyalty" className="btn btn-secondary btn-sm">
+            {tLoyalty("title")}
           </Link>
         ) : null}
         {profile?.role === "owner" || profile?.role === "barber" ? (

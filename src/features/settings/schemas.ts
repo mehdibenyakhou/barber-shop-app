@@ -26,6 +26,13 @@ const checkbox = z
   .optional()
   .transform((v) => v === "on");
 
+/** Empty = null: the app then shows its default reward text. */
+const rewardText = z
+  .string()
+  .trim()
+  .max(80)
+  .transform((v) => v || null);
+
 export const settingsFormSchema = z.object({
   locale: z.enum(["fr", "ar", "en"]),
   name: z.string().trim().min(1).max(120),
@@ -34,6 +41,13 @@ export const settingsFormSchema = z.object({
   defaultLocale: z.enum(["fr", "ar", "en"]),
   // Same bounds as the database check (0 to 7 days).
   cancelCutoffMinutes: z.coerce.number().int().min(0).max(10_080),
+  loyaltyEnabled: checkbox,
+  // Same bounds as the database checks.
+  loyaltyStampsRequired: z.coerce.number().int().min(2).max(20),
+  loyaltyRewardFr: rewardText,
+  loyaltyRewardAr: rewardText,
+  loyaltyRewardEn: rewardText,
+  absentAfterDays: z.coerce.number().int().min(7).max(365),
   reminderDayBefore: checkbox,
   reminderSameDay: checkbox,
 });

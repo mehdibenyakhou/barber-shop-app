@@ -20,6 +20,7 @@ export async function saveSettingsAction(_prev: SettingsActionState, formData: F
     ...raw,
     reminderDayBefore: raw.reminderDayBefore ?? "",
     reminderSameDay: raw.reminderSameDay ?? "",
+    loyaltyEnabled: raw.loyaltyEnabled ?? "",
   });
   if (!parsed.success) {
     const tzIssue = parsed.error.issues.some((i) => i.path[0] === "timezone");
@@ -37,6 +38,12 @@ export async function saveSettingsAction(_prev: SettingsActionState, formData: F
       cancel_cutoff_minutes: s.cancelCutoffMinutes,
       reminder_day_before: s.reminderDayBefore,
       reminder_same_day: s.reminderSameDay,
+      loyalty_enabled: s.loyaltyEnabled,
+      loyalty_stamps_required: s.loyaltyStampsRequired,
+      loyalty_reward_fr: s.loyaltyRewardFr,
+      loyalty_reward_ar: s.loyaltyRewardAr,
+      loyalty_reward_en: s.loyaltyRewardEn,
+      absent_after_days: s.absentAfterDays,
     })
     .eq("id", profile.shopId)
     .select("id");
