@@ -246,6 +246,8 @@
     "none": "Aucun rendez-vous à venir.",
     "book": "Prendre rendez-vous",
     "cancel": "Annuler",
+    "cancelConfirm": "Confirmer l'annulation",
+    "cancelWarning": "Un rendez-vous annulé ne peut pas être rétabli.",
     "reschedule": "Déplacer",
     "tooLateHint": "Moins de {hours} avant le rendez-vous : appelez le salon pour le modifier.",
     "status": {

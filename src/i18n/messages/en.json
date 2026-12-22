@@ -246,6 +246,8 @@
     "none": "No upcoming appointments.",
     "book": "Book an appointment",
     "cancel": "Cancel",
+    "cancelConfirm": "Confirm cancellation",
+    "cancelWarning": "A cancelled appointment cannot be restored.",
     "reschedule": "Move",
     "tooLateHint": "Less than {hours} before the appointment: call the shop to change it.",
     "status": {
