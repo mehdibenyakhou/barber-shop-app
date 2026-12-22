@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { chooseService, HAIRCUT, newClient, openDayWithSlots } from "./helpers";
+import { chooseService, HAIRCUT, newClient, openDayWithSlots, openHeaderMenu } from "./helpers";
 
 test("a client moves then cancels a booking from 'My appointments'", async ({ page }) => {
   await newClient(page, "fr");
@@ -10,6 +10,7 @@ test("a client moves then cancels a booking from 'My appointments'", async ({ pa
   await page.getByTestId("slot").first().click();
   await expect(page.getByTestId("confirmation")).toBeVisible();
 
+  await openHeaderMenu(page);
   await page.getByRole("link", { name: "Mes rendez-vous" }).first().click();
   const booking = page.getByTestId("upcoming-booking");
   await expect(booking).toHaveCount(1);

@@ -20,8 +20,8 @@ export function LanguageSwitcher() {
   }
 
   return (
-    <label className="flex items-center gap-2 text-sm">
-      <span>{t("label")}</span>
+    <label className="flex shrink-0 items-center gap-2 text-sm">
+      <span className="sr-only sm:not-sr-only">{t("label")}</span>
       <select
         value={locale}
         onChange={onChange}

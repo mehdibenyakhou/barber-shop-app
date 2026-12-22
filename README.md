@@ -22,7 +22,7 @@ Interface sombre et dorée en 3D, en français, arabe (de droite à gauche) et a
 
 ## Le design
 
-Toutes les pages partagent le même univers : fond noir profond, accents dorés et une scène three.js en plein écran. On y voit des enseignes de barbier, des ciseaux et des peignes qui flottent lentement. Sur les appareils sans accélération 3D, la scène est remplacée par un fond fixe : le site reste rapide partout.
+Toutes les pages partagent le même univers : fond noir profond et accents dorés. Côté client, une scène three.js occupe tout l'écran ; on y voit des enseignes de barbier, des ciseaux et des peignes qui flottent lentement. Les écrans de travail (planning, caisse, gestion) gardent un fond calme pour rester lisibles. Sur les appareils sans accélération 3D, la scène est remplacée par un fond fixe : le site reste rapide partout.
 
 <div align="center">
 <img src="docs/images/book-3d.gif" alt="Réservation : choix du service, avec le fond 3D animé" width="720" />

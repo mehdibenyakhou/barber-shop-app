@@ -13,7 +13,7 @@ type Search = { day?: string; view?: string; done?: string; error?: string };
 const statusStyle: Record<ScheduleAppointment["status"], string> = {
   booked: "border-neutral-300 bg-surface",
   done: "border-green-300 bg-green-50",
-  cancelled: "border-neutral-200 bg-neutral-50 text-neutral-400 line-through",
+  cancelled: "border-neutral-200 bg-neutral-50 text-neutral-500 line-through",
   no_show: "border-amber-300 bg-amber-50",
 };
 
@@ -78,16 +78,31 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
               {t("checkout")}
             </Link>
           ) : null}
-          {(a.paid ? [] : a.status === "booked" ? (["done", "no_show", "cancelled"] as const) : (["booked"] as const)).map((status) => (
+          {(a.paid ? [] : a.status === "booked" ? (["done", "no_show"] as const) : (["booked"] as const)).map((status) => (
             <form key={status} action={setStatusAction}>
               <input type="hidden" name="back" value={back} />
               <input type="hidden" name="id" value={a.id} />
               <input type="hidden" name="status" value={status} />
               <button type="submit" className="btn btn-secondary btn-sm">
-                {status === "done" ? t("markDone") : status === "no_show" ? t("markNoShow") : status === "cancelled" ? t("cancel") : t("undo")}
+                {status === "done" ? t("markDone") : status === "no_show" ? t("markNoShow") : t("undo")}
               </button>
             </form>
           ))}
+          {a.status === "booked" && !a.paid ? (
+            // A cancelled visit cannot be restored: ask before sending. One panel open at a time.
+            <details name="cancel-visit" className="open:basis-full">
+              <summary className="btn btn-ghost btn-sm">{t("cancel")}</summary>
+              <form action={setStatusAction} className="mt-2 flex flex-col items-start gap-2">
+                <input type="hidden" name="back" value={back} />
+                <input type="hidden" name="id" value={a.id} />
+                <input type="hidden" name="status" value="cancelled" />
+                <p className="text-xs text-neutral-600">{t("cancelWarning")}</p>
+                <button type="submit" className="btn btn-danger btn-sm">
+                  {t("cancelConfirm")}
+                </button>
+              </form>
+            </details>
+          ) : null}
         </div>
       )}
     </article>

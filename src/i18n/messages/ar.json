@@ -32,6 +32,7 @@
     "signIn": "تسجيل الدخول",
     "signUp": "إنشاء حساب",
     "signOut": "تسجيل الخروج",
+    "menu": "القائمة",
     "identifier": "البريد الإلكتروني أو رقم الهاتف",
     "identifierHint": "مثال: 0555 12 34 56 أو name@example.com",
     "password": "كلمة المرور",
@@ -273,6 +274,8 @@
     "markNoShow": "غائب",
     "undo": "التراجع عن الحالة",
     "cancel": "إلغاء الموعد",
+    "cancelConfirm": "تأكيد الإلغاء",
+    "cancelWarning": "لا يمكن استعادة موعد ملغى.",
     "status": {
       "booked": "محجوز",
       "done": "منتهٍ",

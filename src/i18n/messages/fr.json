@@ -32,6 +32,7 @@
     "signIn": "Se connecter",
     "signUp": "Créer un compte",
     "signOut": "Se déconnecter",
+    "menu": "Menu",
     "identifier": "E-mail ou numéro de téléphone",
     "identifierHint": "Exemple : 0555 12 34 56 ou nom@exemple.com",
     "password": "Mot de passe",
@@ -273,6 +274,8 @@
     "markNoShow": "Absent",
     "undo": "Annuler le statut",
     "cancel": "Annuler le RDV",
+    "cancelConfirm": "Confirmer l'annulation",
+    "cancelWarning": "Un rendez-vous annulé ne peut pas être rétabli.",
     "status": {
       "booked": "Réservé",
       "done": "Terminé",

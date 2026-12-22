@@ -36,6 +36,9 @@
   --color-neutral-800: #e6e0d5;
   --color-neutral-900: #f4efe6;
 
+  /* Edge of form fields: at least 3:1 on the page and card backgrounds (WCAG 1.4.11). */
+  --color-field: #7a7265;
+
   --color-green-50: #122219;
   --color-green-300: #2c6b44;
   --color-green-700: #8fdcaa;
@@ -59,17 +62,20 @@ body {
   font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
 }
 
-/* Form fields: dark surface, gold focus ring. */
+/* Form fields: dark surface, visible edge, gold focus ring. */
 input,
 select,
 textarea {
   background-color: var(--color-surface);
+  border-color: var(--color-field);
 }
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 button:focus-visible,
-a:focus-visible {
+a:focus-visible,
+summary:focus-visible,
+.chip:has(:focus-visible) {
   outline: 2px solid var(--color-gold);
   outline-offset: 2px;
 }

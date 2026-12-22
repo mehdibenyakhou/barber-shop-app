@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { HeaderMenu } from "@/components/layout/header-menu";
 import { signOutAction } from "@/features/auth/actions";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -25,29 +26,33 @@ export async function UserMenu() {
   const tStaff = await getTranslations("Staff");
 
   return (
-    <form action={signOutAction} className="flex flex-wrap items-center gap-2 text-sm">
-      <input type="hidden" name="locale" value={locale} />
-      <span data-testid="user-name" className="px-1 font-medium text-gold-light">
+    <>
+      <span data-testid="user-name" dir="auto" className="min-w-0 truncate px-1 text-sm font-medium text-gold-light">
         {profile?.full_name}
       </span>
-      {profile?.role === "client" ? (
-        <Link href="/my-bookings" className="btn btn-secondary btn-sm">
-          {tBookings("title")}
-        </Link>
-      ) : null}
-      {profile?.role === "owner" || profile?.role === "barber" ? (
-        <Link href="/staff" className="btn btn-secondary btn-sm">
-          {tStaff("title")}
-        </Link>
-      ) : null}
-      {profile?.role === "owner" ? (
-        <Link href="/owner" className="btn btn-secondary btn-sm">
-          {tOwner("title")}
-        </Link>
-      ) : null}
-      <button type="submit" className="btn btn-ghost btn-sm">
-        {t("signOut")}
-      </button>
-    </form>
+      <HeaderMenu label={t("menu")}>
+        {profile?.role === "client" ? (
+          <Link href="/my-bookings" className="btn btn-secondary btn-sm">
+            {tBookings("title")}
+          </Link>
+        ) : null}
+        {profile?.role === "owner" || profile?.role === "barber" ? (
+          <Link href="/staff" className="btn btn-secondary btn-sm">
+            {tStaff("title")}
+          </Link>
+        ) : null}
+        {profile?.role === "owner" ? (
+          <Link href="/owner" className="btn btn-secondary btn-sm">
+            {tOwner("title")}
+          </Link>
+        ) : null}
+        <form action={signOutAction} className="flex flex-col">
+          <input type="hidden" name="locale" value={locale} />
+          <button type="submit" className="btn btn-ghost btn-sm">
+            {t("signOut")}
+          </button>
+        </form>
+      </HeaderMenu>
+    </>
   );
 }

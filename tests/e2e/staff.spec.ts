@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { HAIRCUT } from "./helpers";
+import { HAIRCUT, openHeaderMenu } from "./helpers";
 
 async function signIn(page: Page, email: string) {
   await page.goto("/fr/login");
@@ -9,9 +9,10 @@ async function signIn(page: Page, email: string) {
   await expect(page.getByTestId("user-name")).toBeVisible();
 }
 
-test("a barber books a client by phone, then marks a no-show", async ({ page }) => {
+test("a barber books a client by phone, marks a no-show, then cancels after confirming", async ({ page }) => {
   const client = `Client tel ${Date.now()}`;
   await signIn(page, "karim@salon.test");
+  await openHeaderMenu(page);
   await page.getByRole("link", { name: "Planning" }).click();
   await expect(page.getByTestId("barber-column")).toHaveCount(1); // own column only
 
@@ -39,6 +40,26 @@ test("a barber books a client by phone, then marks a no-show", async ({ page }) 
   await expect(card.getByTestId("appointment-status")).toHaveText("Réservé");
   await card.getByRole("button", { name: "Absent" }).click();
   await expect(page.getByTestId("appointment").filter({ hasText: client }).getByTestId("appointment-status")).toHaveText("Absent");
+
+  // Back to "booked", then cancel: nothing happens until the second, explicit click.
+  await card.getByRole("button", { name: "Annuler le statut" }).click();
+  await expect(card.getByTestId("appointment-status")).toHaveText("Réservé");
+  const confirm = card.getByRole("button", { name: "Confirmer l'annulation" });
+  await expect(confirm).toBeHidden();
+  await card.getByText("Annuler le RDV").click();
+  await expect(card.getByTestId("appointment-status")).toHaveText("Réservé");
+  await confirm.click();
+  await expect(card.getByTestId("appointment-status")).toHaveText("Annulé");
+});
+
+test("work screens have no 3D backdrop", async ({ page }) => {
+  await signIn(page, "owner@salon.test");
+  await expect(page).toHaveURL(/\/fr$/);
+  for (const path of ["/fr/staff", "/fr/owner/products"]) {
+    await page.goto(path);
+    await expect(page.getByRole("navigation").first()).toBeVisible();
+    await expect(page.getByTestId("page-backdrop-3d")).toHaveCount(0);
+  }
 });
 
 test("the owner sees every barber side by side, and the week view", async ({ page }) => {
