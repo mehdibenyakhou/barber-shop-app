@@ -1,8 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { getCurrentProfile, getShop } from "@/lib/auth/session";
+import { syncGoogleCard } from "@/features/wallet/sync";
 import { createClient } from "@/lib/supabase/server";
 import { parseCheckoutForm } from "./form";
 
@@ -33,5 +35,10 @@ export async function checkoutAction(formData: FormData): Promise<void> {
   if (error) {
     retry(error.code === "23514" ? "stock" : error.code === "23505" ? "paid" : error.code === "22023" ? "closed" : "unexpected");
   }
+  // The payment added a stamp: show it on the client's Google Wallet card too.
+  after(async () => {
+    const { data: visit } = await supabase.from("appointments").select("client_id").eq("id", input.appointmentId).maybeSingle();
+    if (visit) await syncGoogleCard(visit.client_id);
+  });
   redirect(`${url.data}${url.data.includes("?") ? "&" : "?"}done=paid`);
 }

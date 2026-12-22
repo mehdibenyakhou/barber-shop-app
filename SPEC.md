@@ -71,6 +71,12 @@ A web app that runs Mehdi's own barber shop day to day, built so it can later be
 - Owner chooses the shop currency in settings (e.g. USD, EUR, DZD, MAD, TND). All prices and reports show in that currency with correct formatting.
 - Reading taken: one currency per shop (set by the owner), not a different currency per client.
 
+**F11. Loyalty card** *(added at Mehdi's request, 2026-12-22)*
+- Off by default; the owner turns it on in settings and chooses the number of stamps (default 10) and the reward text (FR/AR/EN).
+- Every paid visit adds one stamp by itself; a visit charged 0 adds none. Staff give the reward from the client file, which takes the stamps of a full card.
+- Clients see their card in the app and can add it to Google Wallet or Apple Wallet. Each button shows only when its keys are configured (see `docs/WALLET.md`).
+- Staff see the clients who stopped coming (default 30 days, nothing booked) and can send an in-app reminder, at most once a week.
+
 ### Planned for phase 2: "you're near the shop" reminder
 - When a client who opted in passes near the shop (e.g. within 150 to 300 m), the phone shows a notification such as "It's been 3 weeks since your last cut. Book now?".
 - Needs a native mobile app (Expo / React Native with `expo-location` geofencing + `expo-task-manager` + local notifications). Browsers and PWAs cannot watch location in the background.
@@ -82,7 +88,7 @@ A web app that runs Mehdi's own barber shop day to day, built so it can later be
 - Online card payments
 - Selling to other shops: sign-up flow for new shops, subscriptions, billing
 - Native iOS/Android apps (the web app is mobile-first and installable as a PWA)
-- Loyalty points, gift cards, marketing campaigns
+- Gift cards, marketing campaigns
 
 ---
 

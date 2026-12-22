@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { markReadAction } from "@/features/notifications/actions";
 import { notificationText, type AppNotification } from "@/features/notifications/format";
+import { Link } from "@/i18n/navigation";
 import { getCurrentProfile, getShop } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { NotificationBell } from "./notification-bell";
@@ -39,11 +40,33 @@ async function loadUpcomingReminder(userId: string) {
   return (data ?? [])[0] as AppNotification | undefined;
 }
 
-/** Clients: banner for an unread reminder of an upcoming visit. Render inside <Suspense>. */
+/** The latest unread "we miss you" reminder, unless the client has booked since. */
+async function loadAbsentReminder(userId: string) {
+  const supabase = await createClient();
+  const [{ data }, { count }] = await Promise.all([
+    supabase
+      .from("notifications")
+      .select("id, kind, payload, read_at, created_at")
+      .eq("recipient_id", userId)
+      .eq("kind", "absent_client")
+      .is("read_at", null)
+      .order("created_at", { ascending: false })
+      .limit(1),
+    supabase
+      .from("appointments")
+      .select("id", { count: "exact", head: true })
+      .eq("client_profile_id", userId)
+      .eq("status", "booked")
+      .gt("starts_at", new Date().toISOString()),
+  ]);
+  return count ? undefined : ((data ?? [])[0] as AppNotification | undefined);
+}
+
+/** Clients: banner for an unread reminder (upcoming visit, or long absence). Render inside <Suspense>. */
 export async function ReminderBanner() {
   const profile = await getCurrentProfile();
   if (!profile || profile.role !== "client") return null;
-  const reminder = await loadUpcomingReminder(profile.id);
+  const reminder = (await loadUpcomingReminder(profile.id)) ?? (await loadAbsentReminder(profile.id));
   if (!reminder) return null;
 
   const [shop, locale, t] = await Promise.all([getShop(profile.shopId), getLocale(), getTranslations("Notifications")]);
@@ -52,11 +75,18 @@ export async function ReminderBanner() {
   return (
     <div className="mx-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold/50 bg-gold/10 p-3 text-sm" role="status" data-testid="reminder-banner">
       <span>{t(text.key, text.values)}</span>
-      <form action={dismiss}>
-        <button type="submit" className="btn btn-secondary btn-sm">
-          {t("dismiss")}
-        </button>
-      </form>
+      <div className="flex gap-2">
+        {reminder.kind === "absent_client" ? (
+          <Link href="/book" className="btn btn-primary btn-sm">
+            {t("bookAgain")}
+          </Link>
+        ) : null}
+        <form action={dismiss}>
+          <button type="submit" className="btn btn-secondary btn-sm">
+            {t("dismiss")}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

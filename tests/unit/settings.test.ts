@@ -10,6 +10,12 @@ const valid = {
   cancelCutoffMinutes: "240",
   reminderDayBefore: "on",
   reminderSameDay: "",
+  loyaltyEnabled: "on",
+  loyaltyStampsRequired: "8",
+  loyaltyRewardFr: " Barbe offerte ",
+  loyaltyRewardAr: "",
+  loyaltyRewardEn: "",
+  absentAfterDays: "45",
 };
 
 describe("settings form", () => {
@@ -24,6 +30,15 @@ describe("settings form", () => {
     expect(settingsFormSchema.safeParse({ ...valid, cancelCutoffMinutes: "-5" }).success).toBe(false);
     expect(settingsFormSchema.safeParse({ ...valid, cancelCutoffMinutes: "20000" }).success).toBe(false);
     expect(settingsFormSchema.safeParse({ ...valid, name: "  " }).success).toBe(false);
+  });
+
+  it("reads the loyalty rules; an empty reward means the default text", () => {
+    expect(settingsFormSchema.parse(valid)).toMatchObject({
+      loyaltyEnabled: true, loyaltyStampsRequired: 8, loyaltyRewardFr: "Barbe offerte", loyaltyRewardAr: null, absentAfterDays: 45,
+    });
+    for (const bad of [{ loyaltyStampsRequired: "1" }, { loyaltyStampsRequired: "21" }, { absentAfterDays: "0" }, { loyaltyRewardFr: "x".repeat(81) }]) {
+      expect(settingsFormSchema.safeParse({ ...valid, ...bad }).success).toBe(false);
+    }
   });
 
   it("knows real timezones", () => {

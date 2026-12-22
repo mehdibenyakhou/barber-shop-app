@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
 import { serviceName } from "@/features/catalogue/schemas";
 import type { PaymentMethod } from "@/features/checkout/form";
+import { loadCard } from "@/features/loyalty/queries";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCurrentProfile, getShop } from "@/lib/auth/session";
@@ -17,6 +18,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
   const { id } = await params;
   const search = (await searchParams) as { back?: string; error?: string };
   const t = await getTranslations("Checkout");
+  const tLoyalty = await getTranslations("Loyalty");
   const locale = (await getLocale()) as Locale;
   const profile = (await getCurrentProfile())!; // the layout lets staff only
   const shop = await getShop(profile.shopId);
@@ -25,11 +27,12 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
   const supabase = await createClient();
   const { data: visit } = await supabase
     .from("appointments")
-    .select("id, status, starts_at, price_amount, client_name, services(name_fr, name_ar, name_en), barbers(display_name), client:profiles!appointments_client_profile_id_fkey(full_name), payments(total_amount, tip_amount, method)")
+    .select("id, client_id, status, starts_at, price_amount, client_name, services(name_fr, name_ar, name_en), barbers(display_name), client:profiles!appointments_client_profile_id_fkey(full_name), payments(total_amount, tip_amount, method)")
     .eq("id", id)
     .maybeSingle();
   if (!visit) notFound();
 
+  const card = await loadCard(visit.client_id);
   const { data: products } = await supabase
     .from("products")
     .select("id, name, price_amount, quantity")
@@ -55,6 +58,17 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
           {visit.barbers?.display_name} · {formatShopDateTime(new Date(visit.starts_at), locale, shop.timezone, { weekday: "short", hour: "2-digit", minute: "2-digit" })}
         </p>
       </div>
+
+      {card?.rules.enabled ? (
+        <p className="choice-card text-sm" data-testid="checkout-loyalty">
+          {card.progress.full
+            ? tLoyalty("staffFull", { reward: card.rules.reward[locale] ?? tLoyalty("defaultReward") })
+            : tLoyalty("staffProgress", { stamps: card.progress.stamps, required: card.progress.required })}{" "}
+          <Link href={`/staff/clients/${visit.client_id}`} className="link">
+            {tLoyalty("openFile")}
+          </Link>
+        </p>
+      ) : null}
 
       {error ? (
         <p role="alert" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">

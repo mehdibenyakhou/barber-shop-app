@@ -4,7 +4,8 @@ export type NotificationKind =
   | "booking_moved"
   | "low_stock"
   | "reminder_day_before"
-  | "reminder_same_day";
+  | "reminder_same_day"
+  | "absent_client";
 
 export type AppNotification = {
   id: string;
@@ -36,6 +37,8 @@ export function notificationText(n: Pick<AppNotification, "kind" | "payload">, l
   switch (n.kind) {
     case "low_stock":
       return { key: n.kind, values: { product: str(p.product_name), quantity: Number(p.quantity ?? 0) } };
+    case "absent_client":
+      return { key: n.kind, values: { shop: str(p.shop_name) } };
     case "booking_moved":
       return { key: n.kind, values: { client: str(p.client_name), service, when: when(p.starts_at), before: when(p.previous_starts_at) } };
     case "reminder_same_day":
@@ -51,5 +54,6 @@ export function notificationText(n: Pick<AppNotification, "kind" | "payload">, l
 export function notificationHref(kind: NotificationKind): string {
   if (kind === "low_stock") return "/owner/products";
   if (kind === "reminder_day_before" || kind === "reminder_same_day") return "/my-bookings";
+  if (kind === "absent_client") return "/book";
   return "/staff";
 }
