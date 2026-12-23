@@ -146,14 +146,14 @@ async function Barbers({ barbers }: { barbers: HomeBarber[] }) {
         <SectionHead id="home-barbers" title={t("barbersTitle")} text={t("barbersSubtitle")} />
         <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-6 lg:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
           {barbers.map((b) => (
-            <li key={b.id} className="reveal group flex max-w-xl flex-col" data-testid="home-barber-card">
+            <li key={b.id} className="reveal group flex max-w-xl min-w-0 flex-col" data-testid="home-barber-card">
               <BarberPortrait id={b.id} name={b.name} sizes="(min-width: 1024px) 33vw, 50vw" className="aspect-4/5 rounded-xl" />
-              <h3 className="section-title mt-5" dir="auto">
+              <h3 className="section-title mt-5 wrap-anywhere" dir="auto">
                 {b.name}
               </h3>
               <p className="mt-1 text-neutral-600">{b.specialty[locale] ?? t("barberRole")}</p>
               {b.years ? <p className="text-sm text-neutral-600">{t("years", { count: b.years })}</p> : null}
-              <Link href={`/book?barber=${b.id}`} className="btn btn-secondary mt-5 w-full px-3 text-center sm:w-auto sm:self-start sm:px-5">
+              <Link href={`/book?barber=${b.id}`} className="btn btn-secondary mt-5 w-full px-2 text-center whitespace-normal wrap-anywhere sm:w-auto sm:self-start sm:px-5">
                 {t("bookWith", { name: b.name })}
               </Link>
             </li>

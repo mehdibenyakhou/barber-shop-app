@@ -4,51 +4,60 @@ import { useLocale, useTranslations } from "next-intl";
 import { useActionState } from "react";
 import type { FormState } from "../../actions";
 import { FormField } from "../../components/form-field";
-import { googleLinkAction, googleSignUpAction } from "../actions";
+import { googleLinkAction, googlePasswordAction } from "../actions";
 
-function ErrorText({ state }: { state: FormState }) {
+function PasswordForm(props: {
+  action: (state: FormState, data: FormData) => Promise<FormState>;
+  testId: string;
+  label: string;
+  hint?: string;
+  autoComplete: string;
+  submit: string;
+}) {
+  const t = useTranslations("Auth");
+  const locale = useLocale();
+  const [state, action, pending] = useActionState<FormState, FormData>(props.action, {});
+  return (
+    <form action={action} className="flex flex-col gap-4" data-testid={props.testId}>
+      <input type="hidden" name="locale" value={locale} />
+      <FormField label={props.label} name="password" type="password" autoComplete={props.autoComplete} required hint={props.hint} />
+      {state.error ? (
+        <p role="alert" className="text-sm text-red-700">
+          {t(`errors.${state.error}`)}
+        </p>
+      ) : null}
+      <button type="submit" disabled={pending} className="btn btn-primary btn-lg">
+        {props.submit}
+      </button>
+    </form>
+  );
+}
+
+/** Existing account on an address Google does not run: its password once, then Google is enough. */
+export function GoogleLinkForm() {
   const t = useTranslations();
-  if (!state.error) return null;
   return (
-    <p role="alert" className="text-sm text-red-700">
-      {state.error === "phone_taken" ? t("Google.phoneTaken") : t(`Auth.errors.${state.error}`)}
-    </p>
+    <PasswordForm
+      action={googleLinkAction}
+      testId="google-link"
+      label={t("Auth.password")}
+      autoComplete="current-password"
+      submit={t("Google.link")}
+    />
   );
 }
 
-/** New client: the name comes from Google, the phone number does not. */
-export function GoogleSignUpForm({ name }: { name: string }) {
-  const t = useTranslations("Auth");
-  const locale = useLocale();
-  const [state, action, pending] = useActionState<FormState, FormData>(googleSignUpAction, {});
+/** Google replaced the old password: the person may choose a new one. */
+export function GooglePasswordForm() {
+  const t = useTranslations();
   return (
-    <form action={action} className="flex flex-col gap-4" data-testid="google-signup">
-      <input type="hidden" name="locale" value={locale} />
-      <FormField label={t("fullName")} name="fullName" autoComplete="name" required defaultValue={name} />
-      <FormField label={t("phone")} name="phone" type="tel" autoComplete="tel" required dir="ltr" hint={t("phoneHint")} />
-      <ErrorText state={state} />
-      <button type="submit" disabled={pending} className="btn btn-primary btn-lg">
-        {t("signUp")}
-      </button>
-    </form>
-  );
-}
-
-/** Existing account: its password once, then Google is enough. */
-export function GoogleLinkForm({ identifier }: { identifier: string }) {
-  const t = useTranslations("Auth");
-  const tGoogle = useTranslations("Google");
-  const locale = useLocale();
-  const [state, action, pending] = useActionState<FormState, FormData>(googleLinkAction, {});
-  return (
-    <form action={action} className="flex flex-col gap-4" data-testid="google-link">
-      <input type="hidden" name="locale" value={locale} />
-      <FormField label={t("identifier")} name="identifier" autoComplete="username" required dir="ltr" hint={t("identifierHint")} defaultValue={identifier} />
-      <FormField label={t("password")} name="password" type="password" autoComplete="current-password" required />
-      <ErrorText state={state} />
-      <button type="submit" disabled={pending} className="btn btn-primary btn-lg">
-        {tGoogle("link")}
-      </button>
-    </form>
+    <PasswordForm
+      action={googlePasswordAction}
+      testId="google-password"
+      label={t("Google.newPassword")}
+      hint={t("Auth.passwordHint")}
+      autoComplete="new-password"
+      submit={t("Google.savePassword")}
+    />
   );
 }

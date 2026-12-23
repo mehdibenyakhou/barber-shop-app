@@ -81,16 +81,11 @@
     "password": "Password",
     "passwordHint": "At least 8 characters",
     "fullName": "Full name",
-    "phone": "Phone number",
-    "phoneHint": "Example: 0555 12 34 56",
-    "emailOptional": "Email (optional)",
     "noAccount": "No account yet?",
     "haveAccount": "Already have an account?",
     "errors": {
       "invalid_credentials": "Wrong identifier or password.",
       "invalid_identifier": "Enter a valid email or phone number.",
-      "invalid_phone": "Invalid phone number.",
-      "invalid_email": "Invalid email address.",
       "password_too_short": "The password must be at least 8 characters.",
       "phone_taken": "This number is already used by an account.",
       "email_taken": "This email is already used by an account.",
@@ -105,15 +100,16 @@
     "or": "or",
     "button": "Continue with Google",
     "inApp": "To use Google, open this page in Chrome or Safari: tap the menu at the top of the screen, then “Open in browser”.",
-    "finishTitle": "Finish my account",
+    "linkTitle": "Link my account",
+    "passwordTitle": "You are signed in",
     "signedInAs": "Signed in to Google as",
     "emailKnown": "An account already uses this email. Enter its password once: after that, Google is enough.",
-    "haveAccount": "I already have an account at the shop",
-    "linkIntro": "Enter your email or phone and your password once: after that, Google is enough.",
     "link": "Link and sign in",
-    "phoneTaken": "This number already has an account. Sign in to it with its password, on this same page.",
-    "notMine": "This account is not mine",
-    "notMineIntro": "Create your own account with your phone number.",
+    "passwordRemoved": "Your account now opens with Google. To protect it, we turned off its old password.",
+    "continue": "Continue",
+    "choosePassword": "Choose a new password (optional)",
+    "newPassword": "New password",
+    "savePassword": "Save and continue",
     "errors": {
       "google_cancelled": "Sign-in with Google was cancelled.",
       "google_expired": "The sign-in with Google expired. Please try again.",
@@ -124,7 +120,7 @@
     "title": "Privacy",
     "data": {
       "title": "What we keep",
-      "text": "Your name, your phone number, your email if you give it, your visits, your payments at the shop, your loyalty stamps and the shop's notes about your haircuts. Your password is encrypted: nobody can read it. No bank card data is stored."
+      "text": "Your name, your email or phone number, your visits, your payments at the shop, your loyalty stamps and the shop's notes about your haircuts. Your password is encrypted: nobody can read it. No bank card data is stored."
     },
     "google": {
       "title": "If you use Google",

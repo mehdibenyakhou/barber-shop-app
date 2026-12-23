@@ -81,16 +81,11 @@
     "password": "Mot de passe",
     "passwordHint": "8 caractères minimum",
     "fullName": "Nom complet",
-    "phone": "Numéro de téléphone",
-    "phoneHint": "Exemple : 0555 12 34 56",
-    "emailOptional": "E-mail (facultatif)",
     "noAccount": "Pas encore de compte ?",
     "haveAccount": "Déjà un compte ?",
     "errors": {
       "invalid_credentials": "Identifiant ou mot de passe incorrect.",
       "invalid_identifier": "Entrez un e-mail ou un numéro de téléphone valide.",
-      "invalid_phone": "Numéro de téléphone invalide.",
-      "invalid_email": "Adresse e-mail invalide.",
       "password_too_short": "Le mot de passe doit contenir au moins 8 caractères.",
       "phone_taken": "Ce numéro est déjà utilisé par un compte.",
       "email_taken": "Cet e-mail est déjà utilisé par un compte.",
@@ -105,15 +100,16 @@
     "or": "ou",
     "button": "Continuer avec Google",
     "inApp": "Pour utiliser Google, ouvrez cette page dans Chrome ou Safari : touchez le menu en haut de l'écran, puis « Ouvrir dans le navigateur ».",
-    "finishTitle": "Terminer mon compte",
+    "linkTitle": "Relier mon compte",
+    "passwordTitle": "Vous êtes connecté",
     "signedInAs": "Connecté à Google avec",
     "emailKnown": "Un compte utilise déjà cet e-mail. Entrez son mot de passe une seule fois : ensuite, Google suffira.",
-    "haveAccount": "J'ai déjà un compte au salon",
-    "linkIntro": "Entrez votre identifiant et votre mot de passe une seule fois : ensuite, Google suffira.",
     "link": "Relier et se connecter",
-    "phoneTaken": "Ce numéro a déjà un compte. Connectez-vous à ce compte avec son mot de passe, sur cette même page.",
-    "notMine": "Ce compte n'est pas le mien",
-    "notMineIntro": "Créez votre propre compte avec votre numéro de téléphone.",
+    "passwordRemoved": "Votre compte s'ouvre maintenant avec Google. Pour le protéger, nous avons désactivé son ancien mot de passe.",
+    "continue": "Continuer",
+    "choosePassword": "Choisir un nouveau mot de passe (facultatif)",
+    "newPassword": "Nouveau mot de passe",
+    "savePassword": "Enregistrer et continuer",
     "errors": {
       "google_cancelled": "Connexion avec Google annulée.",
       "google_expired": "La connexion avec Google a expiré. Réessayez.",
@@ -124,7 +120,7 @@
     "title": "Confidentialité",
     "data": {
       "title": "Ce que nous gardons",
-      "text": "Votre nom, votre numéro de téléphone, votre e-mail si vous le donnez, vos rendez-vous, vos paiements au salon, vos tampons de fidélité et les notes du salon sur vos coupes. Votre mot de passe est chiffré : personne ne peut le lire. Aucune donnée de carte bancaire n'est enregistrée."
+      "text": "Votre nom, votre e-mail ou votre numéro de téléphone, vos rendez-vous, vos paiements au salon, vos tampons de fidélité et les notes du salon sur vos coupes. Votre mot de passe est chiffré : personne ne peut le lire. Aucune donnée de carte bancaire n'est enregistrée."
     },
     "google": {
       "title": "Si vous utilisez Google",

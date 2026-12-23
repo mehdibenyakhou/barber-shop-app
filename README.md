@@ -30,20 +30,16 @@ Un salon de nuit : fond noir (`#090909`), titres en Bodoni Moda, filets bronze e
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/planning.jpg" alt="Planning des barbiers" /><br/><sub><b>Planning</b> : tous les barbiers côte à côte, vue jour ou semaine</sub></td>
-    <td width="50%"><img src="docs/images/caisse.jpg" alt="Encaissement" /><br/><sub><b>Caisse</b> : prestation, produits, pourboire, total en direct</sub></td>
+    <td width="50%"><img src="docs/images/home-ar.jpg" alt="Accueil en arabe" /><br/><sub><b>Arabe</b> : toute l'interface de droite à gauche</sub></td>
+    <td width="50%"><img src="docs/images/produits-stock.jpg" alt="Produits et stock" /><br/><sub><b>Stock</b> : mouvements, seuils d'alerte, jamais sous zéro</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/images/file-attente.jpg" alt="File d'attente" /><br/><sub><b>File d'attente</b> : clients sans rendez-vous et attente estimée</sub></td>
-    <td><img src="docs/images/produits-stock.jpg" alt="Produits et stock" /><br/><sub><b>Stock</b> : mouvements, seuils d'alerte, jamais sous zéro</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/notifications-barbier.jpg" alt="Notifications" /><br/><sub><b>Notifications en direct</b> : la cloche s'allume dès qu'un client réserve</sub></td>
+    <td align="center"><img src="docs/images/home-mobile.jpg" alt="Accueil sur mobile" width="220" /><br/><sub><b>Mobile d'abord</b></sub></td>
     <td><img src="docs/images/reglages.jpg" alt="Réglages du salon" /><br/><sub><b>Réglages</b> : devise, fuseau, langue, annulation, rappels</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/images/home-ar.jpg" alt="Accueil en arabe" /><br/><sub><b>Arabe</b> : toute l'interface de droite à gauche</sub></td>
-    <td align="center"><img src="docs/images/home-mobile.jpg" alt="Accueil sur mobile" width="220" /><br/><sub><b>Mobile d'abord</b></sub></td>
+    <td align="center"><img src="docs/images/compte.jpg" alt="Compte client" width="220" /><br/><sub><b>Compte client</b> : rendez-vous, profil, fidélité</sub></td>
+    <td align="center"><img src="docs/images/fidelite.jpg" alt="Carte de fidélité" width="220" /><br/><sub><b>Fidélité</b> : un tampon par visite payée</sub></td>
   </tr>
 </table>
 

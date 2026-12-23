@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { Photo } from "@/components/ui/photo";
 import { photos } from "@/features/home/photos";
 
-/** Frame of the sign-in pages: the form, beside a photograph on a wide screen. */
-export async function AuthShell({ title, children }: { title: string; children: ReactNode }) {
+/** Frame of the sign-in pages: the form, beside a photograph on a wide screen. Without `title`, the content brings its own. */
+export async function AuthShell({ title, children }: { title?: string; children: ReactNode }) {
   const t = await getTranslations("Auth");
   return (
     <main className="grid flex-1 lg:-mt-(--header-h) lg:min-h-svh lg:grid-cols-2">
@@ -18,7 +18,7 @@ export async function AuthShell({ title, children }: { title: string; children: 
       </div>
       <div className="flex flex-col justify-center px-(--gutter) py-12 lg:py-28">
         <div className="mx-auto flex w-full max-w-sm flex-col gap-7">
-          <h1 className="page-title">{title}</h1>
+          {title ? <h1 className="page-title">{title}</h1> : null}
           {children}
         </div>
       </div>

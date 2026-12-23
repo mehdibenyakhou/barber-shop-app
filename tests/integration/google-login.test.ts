@@ -1,30 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { linkGoogle, openSession, profileForGoogle, signUpWithGoogle } from "@/features/auth/google/service";
-import { resetPasswordForShopUser, signUpClient } from "@/features/auth/service";
+import { enterWithGoogle, linkGoogle, openSession, profileForGoogle } from "@/features/auth/google/service";
+import { resetPasswordForShopUser, signInWithIdentifier, signUpClient } from "@/features/auth/service";
 import { adminClient, anonClient, randomPhone, SEED, SEED_PASSWORD, signedIn, unique } from "./helpers";
 
 const admin = adminClient();
-const person = (name = "Client Google") => {
+const person = (email?: string) => {
   const id = unique();
-  return { sub: `sub-${id}`, email: `${id}@gmail.com`, name };
+  return { sub: `sub-${id}`, email: email ?? `${id}@gmail.com`, name: "Client Google", ownsEmail: true };
 };
-const newClient = (google = person(), phone = randomPhone()) =>
-  signUpWithGoogle({ admin, shopSlug: SEED.shopSlug, google, input: { fullName: google.name, phone, locale: "fr" } });
+const enter = (google = person()) => enterWithGoogle({ admin, shopSlug: SEED.shopSlug, google, locale: "fr" });
+const signIn = (identifier: string, password: string, supabase = anonClient()) =>
+  signInWithIdentifier({ supabase, admin, identifier, password });
+const signUp = (input: { phone?: string; email?: string }) =>
+  signUpClient({
+    supabase: anonClient(), admin, shopSlug: SEED.shopSlug,
+    input: { locale: "fr", fullName: "Compte normal", password: SEED_PASSWORD, ...input },
+  });
 
 describe("login with Google", () => {
-  it("creates a client with a phone number, a client file and a session", async () => {
+  it("creates a client at once, without a phone number, then opens the same account", async () => {
     const google = person();
-    const phone = randomPhone();
-    const result = await newClient(google, phone);
-    if (!result.ok) throw new Error(result.error);
-    expect(await profileForGoogle(admin, google.sub)).toBe(result.profileId);
+    const first = await enter(google);
+    if (first.kind !== "open") throw new Error(first.kind);
+    expect(first.passwordRemoved).toBe(false);
 
     const client = anonClient();
-    await openSession(client, admin, result.profileId);
+    await openSession(client, admin, first.profileId);
     const { data } = await client.from("profiles").select("role, phone, email, full_name").single();
-    expect(data).toEqual({ role: "client", phone, email: google.email, full_name: google.name });
-    const { data: file } = await admin.from("clients").select("phone").eq("profile_id", result.profileId).single();
-    expect(file?.phone).toBe(phone);
+    expect(data).toEqual({ role: "client", phone: null, email: google.email, full_name: google.name });
+    const { data: file } = await admin.from("clients").select("full_name").eq("profile_id", first.profileId).single();
+    expect(file?.full_name).toBe(google.name);
+
+    // Even after the person changes the address of their Google account.
+    expect(await enter({ ...google, email: person().email })).toEqual({ ...first });
   });
 
   it("opens a phone-only account and a staff account", async () => {
@@ -35,59 +43,61 @@ describe("login with Google", () => {
     }
   });
 
-  it("refuses a phone number that already has an account, and creates nothing", async () => {
+  it("opens a client's account by its Gmail address, and shuts out whoever chose the password", async () => {
     const google = person();
-    expect(await newClient(google, SEED.client.phone)).toEqual({ ok: false, error: "phone_taken" });
-    expect(await profileForGoogle(admin, google.sub)).toBeNull();
-  });
-
-  it("leaves no half-made account when the link fails", async () => {
-    const google = person();
-    expect((await newClient(google)).ok).toBe(true);
     const phone = randomPhone();
-    const again = await newClient({ ...person(), sub: google.sub }, phone);
-    expect(again).toEqual({ ok: false, error: "unexpected" });
-    const { data } = await admin.from("profiles").select("id").eq("phone", phone);
-    expect(data).toEqual([]);
+    expect(await signUp({ email: google.email, phone })).toEqual({ ok: true });
+    const stranger = anonClient();
+    expect(await signIn(google.email, SEED_PASSWORD, stranger)).toEqual({ ok: true });
+
+    const entry = await enter(google);
+    expect(entry).toMatchObject({ kind: "open", passwordRemoved: true });
+    for (const identifier of [google.email, phone]) {
+      expect(await signIn(identifier, SEED_PASSWORD)).toEqual({ ok: false, error: "invalid_credentials" });
+    }
+    expect((await stranger.auth.getUser()).data.user).toBeNull();
+    expect((await stranger.auth.refreshSession()).error).not.toBeNull();
+
+    // Only once: the password chosen afterwards stays.
+    expect(await enter(google)).toMatchObject({ kind: "open", passwordRemoved: false });
   });
 
-  it("a stranger's account made with someone's Gmail address is never opened or linked by e-mail", async () => {
-    const victim = person("Victime");
-    await signUpClient({
-      supabase: anonClient(),
-      admin,
-      shopSlug: SEED.shopSlug,
-      input: { locale: "fr", fullName: "Voleur", phone: randomPhone(), password: "Password123!", email: victim.email },
-    });
-    expect(await profileForGoogle(admin, victim.sub)).toBeNull();
-    const supabase = anonClient();
-    const guess = await linkGoogle({ supabase, admin, google: victim, identifier: victim.email, password: "wrong-password" });
-    expect(guess).toEqual({ ok: false, error: "invalid_credentials" });
-    expect((await supabase.auth.getSession()).data.session).toBeNull();
-    expect(await profileForGoogle(admin, victim.sub)).toBeNull();
-
-    // The real owner of the address still gets an account of their own.
-    const own = await newClient(victim);
-    if (!own.ok) throw new Error(own.error);
-    const session = anonClient();
-    await openSession(session, admin, own.profileId);
-    const { data: profile } = await session.from("profiles").select("full_name, email").single();
-    expect(profile).toEqual({ full_name: "Victime", email: null });
-  });
-
-  it("links a barber with their password; a password reset by the owner removes the link", async () => {
-    const google = person();
-    const result = await linkGoogle({
-      supabase: anonClient(), admin, google, identifier: SEED.barber2.email, password: SEED_PASSWORD,
-    });
-    expect(result).toEqual({ ok: true });
-    expect(await profileForGoogle(admin, google.sub)).toBe(SEED.barber2.id);
+  it("keeps the password of a staff account; a reset by the owner removes the link", async () => {
+    const google = person(SEED.barber2.email);
+    expect(await enter(google)).toEqual({ kind: "open", profileId: SEED.barber2.id, passwordRemoved: false });
+    expect(await signIn(SEED.barber2.email, SEED_PASSWORD)).toEqual({ ok: true });
 
     const owner = await signedIn(SEED.owner.email);
     expect(
       await resetPasswordForShopUser({ supabase: owner, admin, targetUserId: SEED.barber2.id, newPassword: SEED_PASSWORD }),
     ).toEqual({ ok: true });
     expect(await profileForGoogle(admin, google.sub)).toBeNull();
+  });
+
+  it("asks for the password when Google does not run the mailbox", async () => {
+    const google = { ...person(`${unique()}@yahoo.example`), ownsEmail: false };
+    await signUp({ email: google.email });
+    expect(await enter(google)).toEqual({ kind: "ask_password" });
+    expect(await profileForGoogle(admin, google.sub)).toBeNull();
+
+    const supabase = anonClient();
+    expect(await linkGoogle({ supabase, admin, google, password: "wrong-password" })).toEqual({ ok: false, error: "invalid_credentials" });
+    expect((await supabase.auth.getSession()).data.session).toBeNull();
+    expect(await profileForGoogle(admin, google.sub)).toBeNull();
+
+    expect(await linkGoogle({ supabase, admin, google, password: SEED_PASSWORD })).toEqual({ ok: true });
+    expect(await enter(google)).toMatchObject({ kind: "open", passwordRemoved: false });
+    expect(await signIn(google.email, SEED_PASSWORD)).toEqual({ ok: true });
+  });
+
+  it("a normal sign-up needs an e-mail or a phone number, not both", async () => {
+    const { email } = person();
+    const phone = randomPhone();
+    expect(await signUp({ email })).toEqual({ ok: true });
+    expect(await signUp({ phone })).toEqual({ ok: true });
+    for (const identifier of [email, phone]) expect(await signIn(identifier, SEED_PASSWORD)).toEqual({ ok: true });
+    expect(await signUp({})).toEqual({ ok: false, error: "invalid_identifier" });
+    expect(await signUp({ email })).toEqual({ ok: false, error: "email_taken" });
   });
 
   it("browsers can neither read nor write the links", async () => {

@@ -43,6 +43,8 @@ test("no page scrolls sideways on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   for (const path of ["/fr", "/ar", "/fr/book", "/ar/book", "/fr/login", "/fr/signup", "/fr/privacy"]) {
     await page.goto(path);
+    // The lists are streamed in: measure the finished page.
+    await page.waitForLoadState("networkidle");
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(extra, path).toBe(0);
   }

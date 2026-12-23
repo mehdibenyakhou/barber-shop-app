@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { normalizeEmail, normalizePhone } from "@/lib/auth/identifier";
+import { parseIdentifier } from "@/lib/auth/identifier";
 import { locales } from "@/i18n/routing";
 
 export const MIN_PASSWORD_LENGTH = 8;
@@ -14,17 +14,6 @@ export const safeNext = z
 
 const fullNameField = z.string().trim().min(1).max(120);
 
-const phoneField = z
-  .string()
-  .transform((value, ctx) => {
-    const phone = normalizePhone(value);
-    if (!phone) {
-      ctx.addIssue({ code: "custom", message: "invalid_phone" });
-      return z.NEVER;
-    }
-    return phone;
-  });
-
 export const signInSchema = z.object({
   locale,
   identifier: z.string().trim().min(1).max(254),
@@ -32,31 +21,32 @@ export const signInSchema = z.object({
   next: safeNext,
 });
 
-export const signUpSchema = z.object({
-  locale,
-  fullName: fullNameField,
-  phone: phoneField,
-  email: z
-    .string()
-    .optional()
-    .transform((value, ctx) => {
-      if (!value || value.trim() === "") return undefined;
-      const email = normalizeEmail(value);
-      if (!email) {
-        ctx.addIssue({ code: "custom", message: "invalid_email" });
+const newPasswordField = z.string().min(MIN_PASSWORD_LENGTH, "password_too_short").max(200);
+
+/** One identifier is enough: an e-mail or a phone number, as on the login page. */
+export const signUpSchema = z
+  .object({
+    locale,
+    fullName: fullNameField,
+    identifier: z.string().transform((value, ctx) => {
+      const parsed = parseIdentifier(value);
+      if (!parsed) {
+        ctx.addIssue({ code: "custom", message: "invalid_identifier" });
         return z.NEVER;
       }
-      return email;
+      return parsed;
     }),
-  password: z.string().min(MIN_PASSWORD_LENGTH, "password_too_short").max(200),
-  next: safeNext,
-});
+    password: newPasswordField,
+    next: safeNext,
+  })
+  .transform(({ identifier, ...rest }) => ({
+    ...rest,
+    phone: identifier.kind === "phone" ? identifier.phone : undefined,
+    email: identifier.kind === "email" ? identifier.email : undefined,
+  }));
 
-/** After Google, for a new client: Google gives no phone number. */
-export const googleSignUpSchema = z.object({ locale, fullName: fullNameField, phone: phoneField });
+/** After Google, when an account already uses the address. */
+export const googleLinkSchema = signInSchema.pick({ locale: true, password: true });
 
-/** After Google, for someone who already has an account here. */
-export const googleLinkSchema = signInSchema.omit({ next: true });
-
-export type SignInInput = z.infer<typeof signInSchema>;
-export type SignUpInput = z.infer<typeof signUpSchema>;
+/** After Google, to replace a password it removed. */
+export const googlePasswordSchema = z.object({ locale, password: newPasswordField });
