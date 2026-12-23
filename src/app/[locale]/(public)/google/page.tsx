@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AuthShell } from "@/components/account/auth-shell";
 import { GoogleLinkForm, GooglePasswordForm } from "@/features/auth/google/components/finish-forms";
 import { googleAuthConfig } from "@/features/auth/google/config";
 import { readGoogleCookie } from "@/features/auth/google/cookies";
@@ -18,7 +19,7 @@ async function Finish() {
   const linking = google.step === "link";
   return (
     <>
-      <h1 className="text-2xl font-semibold">{t(linking ? "linkTitle" : "passwordTitle")}</h1>
+      <h1 className="page-title">{t(linking ? "linkTitle" : "passwordTitle")}</h1>
       <p className="text-sm text-neutral-600">
         {t("signedInAs")} <bdi>{google.email}</bdi>
       </p>
@@ -46,10 +47,10 @@ async function Finish() {
 export default async function GoogleFinishPage() {
   const tBooking = await getTranslations("Booking");
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-6 p-6">
+    <AuthShell>
       <Suspense fallback={<p className="text-sm text-neutral-500">{tBooking("loading")}</p>}>
         <Finish />
       </Suspense>
-    </main>
+    </AuthShell>
   );
 }

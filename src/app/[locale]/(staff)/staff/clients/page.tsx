@@ -37,7 +37,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/[locale]
       {clients.length === 0 ? (
         <p className="text-sm text-neutral-500">{t("none")}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-neutral-200 rounded-md border border-neutral-200">
+        <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
           {clients.map((c) => (
             <li key={c.id}>
               <Link href={`/staff/clients/${c.id}`} className="flex flex-wrap items-center justify-between gap-2 p-3 hover:bg-surface-raised">

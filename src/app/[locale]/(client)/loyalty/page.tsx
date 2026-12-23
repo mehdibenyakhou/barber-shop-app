@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AccountShell } from "@/components/account/account-shell";
 import { AddToHomeScreen } from "@/components/install/add-to-home-screen";
 import { StampCard } from "@/components/loyalty/stamp-card";
 import { loadOwnCard } from "@/features/loyalty/queries";
@@ -71,11 +72,13 @@ export default async function LoyaltyPage({ searchParams }: PageProps<"/[locale]
   const t = await getTranslations("Loyalty");
   const tBooking = await getTranslations("Booking");
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <Suspense fallback={<p className="text-sm text-neutral-500">{tBooking("loading")}</p>}>
+    <AccountShell>
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-8">
+        <h1 className="page-title">{t("title")}</h1>
+      <Suspense fallback={<div role="status" aria-label={tBooking("loading")} className="skeleton h-80" />}>
         <Card searchParams={searchParams as Promise<{ error?: string }>} />
       </Suspense>
-    </main>
+      </div>
+    </AccountShell>
   );
 }

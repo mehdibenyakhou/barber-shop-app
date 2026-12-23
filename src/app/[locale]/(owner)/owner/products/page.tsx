@@ -72,12 +72,12 @@ export default async function ProductsPage() {
   return (
     <main className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <h1 className="page-title">{t("title")}</h1>
         <p className="text-sm text-neutral-600">{t("intro")}</p>
       </div>
 
       {low.length > 0 ? (
-        <p role="alert" className="rounded-lg border border-amber-400/40 bg-amber-500/10 p-3 text-sm text-amber-200" data-testid="low-stock-alert">
+        <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" data-testid="low-stock-alert">
           {t("lowAlert", { count: low.length, names: low.map((p) => p.name).join(", ") })}
         </p>
       ) : null}
@@ -98,7 +98,7 @@ export default async function ProductsPage() {
               </div>
               <div className="flex items-center gap-3">
                 <span
-                  className={`chip ${product.active && isLowStock(product) ? "border-amber-400 text-amber-200" : ""}`}
+                  className={`chip ${product.active && isLowStock(product) ? "border-amber-400 text-amber-900" : ""}`}
                   data-testid="quantity"
                 >
                   {t("inStock", { count: product.quantity })}
@@ -163,8 +163,8 @@ export default async function ProductsPage() {
         ))}
       </ul>
 
-      <section className="rounded-lg border border-dashed border-neutral-300 p-4">
-        <h2 className="mb-3 font-medium">{t("add")}</h2>
+      <section className="card border-dashed!">
+        <h2 className="section-title mb-3">{t("add")}</h2>
         <ActionForm action={saveProductAction} submitLabel={t("create")} resetOnSuccess>
           {fields()}
         </ActionForm>

@@ -1,8 +1,13 @@
-import { Suspense } from "react";
+import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BarberPoleScene } from "@/components/home/barber-pole-scene";
+import { Suspense } from "react";
+import { BarberPortrait } from "@/components/home/barber-portrait";
+import { Photo } from "@/components/ui/photo";
+import { serviceKind } from "@/features/catalogue/presentation";
 import { serviceName } from "@/features/catalogue/schemas";
-import { EMPTY_HOME, loadHomeData, pick, type HomeData } from "@/features/home/content";
+import { EMPTY_HOME, loadHomeData, pick, type HomeBarber, type HomeData, type HomeService, type Review } from "@/features/home/content";
+import { GALLERY_SLOTS, type SitePhotos } from "@/features/home/photo-slots";
+import { defaultPhotos, servicePhotos } from "@/features/home/photos";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatMoney } from "@/lib/money";
@@ -21,78 +26,247 @@ async function LoadedHome() {
 }
 
 async function HomeView({ data }: { data: HomeData }) {
-  const t = await getTranslations("Home");
-  const locale = (await getLocale()) as Locale;
-  const { content, services, currency } = data;
-  const text = pick(content, locale);
-  const features = text("features", [t("feature1"), t("feature2"), t("feature3")]);
-
   return (
-    <>
-      <main className="relative mx-3 mb-3 flex flex-1 flex-col overflow-hidden rounded-3xl bg-[#0c0b0a] text-[#f4efe6] md:flex-row md:items-center">
-        {/* Warm spotlight behind the scene, also the fallback without WebGL. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_40%,rgba(201,162,90,0.28),transparent_60%)] rtl:bg-[radial-gradient(ellipse_at_30%_40%,rgba(201,162,90,0.28),transparent_60%)]"
+    <main>
+      <Hero data={data} />
+      {data.services.length ? <Services services={data.services} currency={data.currency} photos={data.photos} /> : null}
+      {data.barbers.length ? <Barbers barbers={data.barbers} photos={data.photos} /> : null}
+      <Gallery photos={data.photos} />
+      {data.content.reviews?.length ? <Reviews reviews={data.content.reviews} /> : null}
+      <WhyUs photos={data.photos} />
+      <Closing photos={data.photos} />
+    </main>
+  );
+}
+
+async function Hero({ data }: { data: HomeData }) {
+  const t = await getTranslations("Home");
+  const text = pick(data.content, (await getLocale()) as Locale);
+  const own = data.photos.hero;
+  const features = text("features", [t("feature1"), t("feature2"), t("feature3")]);
+  return (
+    <section className="relative -mt-(--header-h) flex min-h-[max(38rem,100svh)] flex-col justify-end overflow-hidden" data-testid="hero">
+      <div className="hero-cut absolute inset-x-0 top-0 h-[48%] sm:h-full">
+        <Image
+          src={own ?? defaultPhotos.hero}
+          alt=""
+          fill
+          preload
+          fetchPriority="high"
+          sizes="100vw"
+          placeholder={own ? "empty" : "blur"}
+          // The built-in picture leaves its dark side to the words, so it is mirrored in Arabic.
+          className={`object-cover saturate-90 ${own ? "" : "object-[88%_50%] rtl:-scale-x-100"}`}
         />
-        <BarberPoleScene className="relative h-[46vh] min-h-72 w-full md:order-2 md:h-[min(78vh,720px)] md:w-1/2" />
-        <div className="relative flex flex-col gap-5 p-6 pt-0 md:w-1/2 md:p-12 lg:p-16">
-          <p className="text-xs font-medium uppercase tracking-[0.3em] text-[#c9a25a] rtl:tracking-normal">{text("eyebrow", t("eyebrow"))}</p>
-          <h1 className="text-4xl font-semibold leading-tight md:text-6xl">{text("title", t("title"))}</h1>
-          <p className="max-w-md text-lg text-[#f4efe6]/70">{text("subtitle", t("subtitle"))}</p>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link
-              href="/book"
-              className="rounded-full bg-[#c9a25a] px-7 py-3 font-medium text-[#0c0b0a] shadow-[0_0_40px_rgba(201,162,90,0.35)] transition hover:bg-[#e0bd78]"
-            >
+        {/* Shade where the words sit and under the header, so they read on any photograph. */}
+        <div aria-hidden className="absolute inset-0 -bottom-px bg-[linear-gradient(to_top,#090909_2%,rgb(9_9_9/0.6)_30%,transparent_62%)] sm:bg-[linear-gradient(to_top,#090909_2%,rgb(9_9_9/0.68)_36%,transparent_66%),linear-gradient(to_bottom,rgb(9_9_9/0.7),transparent_22%)]" />
+      </div>
+      <div className="wrap relative pt-40 pb-12 lg:pb-16">
+        <p className="hero-line mb-5 text-gold-light [--delay:500ms]">{text("eyebrow", t("eyebrow"))}</p>
+        <h1 className="display hero-line text-hero whitespace-pre-line [--delay:600ms]">{text("title", t("title"))}</h1>
+        <div className="hero-line mt-8 flex flex-col gap-8 [--delay:800ms] lg:mt-10 lg:flex-row lg:items-end lg:justify-between">
+          <p className="max-w-md text-lg text-neutral-800">{text("subtitle", t("subtitle"))}</p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link href="/book" className="btn btn-primary btn-lg">
               {t("bookCta")}
             </Link>
+            <Link href={{ pathname: "/", hash: "services" }} className="btn btn-secondary btn-lg">
+              {t("exploreCta")}
+            </Link>
           </div>
-          <ul className="mt-2 flex flex-wrap gap-2 text-sm">
-            {features.map((f) => (
-              <li key={f} className="rounded-full border border-[#f4efe6]/15 px-3 py-1 text-[#f4efe6]/80">
-                {f}
-              </li>
-            ))}
-          </ul>
         </div>
-      </main>
+        <ul className="hero-line mt-10 flex flex-wrap gap-x-10 gap-y-2 border-t border-line-strong pt-5 text-sm text-neutral-700 [--delay:950ms]">
+          {features.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
 
-      {services.length > 0 ? (
-        <section className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-10" aria-labelledby="home-services">
-          <div className="flex flex-col gap-1">
-            <h2 id="home-services" className="text-2xl font-semibold">
-              {t("servicesTitle")}
-            </h2>
-            <p className="text-sm text-neutral-600">{t("servicesSubtitle")}</p>
-          </div>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((s) => (
-              <li key={s.id} data-testid="home-service-card">
-                <Link
-                  href={`/book?service=${s.id}`}
-                  className="group flex h-full flex-col gap-3 rounded-2xl border border-neutral-200 bg-surface p-5 transition hover:border-gold"
-                >
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-lg font-medium">{serviceName(s, locale)}</span>
-                    <span className="shrink-0 font-semibold text-gold">{formatMoney({ amount: s.priceAmount, currency }, locale)}</span>
-                  </div>
-                  <div className="mt-auto flex items-center justify-between text-sm text-neutral-600">
-                    <span>{t("minutes", { count: s.durationMinutes })}</span>
-                    <span className="text-gold group-hover:underline">{t("bookService")} <span aria-hidden className="inline-block rtl:rotate-180">→</span></span>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+function SectionHead({ id, title, text }: { id: string; title: string; text?: string }) {
+  return (
+    <div className="reveal mb-10 flex flex-col gap-4 lg:mb-14 lg:flex-row lg:items-end lg:justify-between">
+      <h2 id={id} className="display max-w-3xl text-title">
+        {title}
+      </h2>
+      {text ? <p className="max-w-sm text-neutral-600">{text}</p> : null}
+    </div>
+  );
+}
 
-      <footer className="px-4 pb-6 text-center text-xs text-neutral-500">
-        <Link href="/privacy" className="link">
-          {t("privacy")}
+/** Wide cards that keep the rows of three full, whatever the number of services. */
+function wideCard(index: number, count: number): boolean {
+  if (count % 3 === 2) return index === 0;
+  return count % 3 === 1 && (index === 0 || index === 3);
+}
+
+async function Services({ services, currency, photos }: { services: HomeService[]; currency: string; photos: SitePhotos }) {
+  const t = await getTranslations("Home");
+  const tServices = await getTranslations("Services");
+  const locale = (await getLocale()) as Locale;
+  return (
+    <section id="services" className="wrap py-(--section)" aria-labelledby="home-services">
+      <SectionHead id="home-services" title={t("servicesTitle")} text={t("servicesSubtitle")} />
+      <ul className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        {services.map((s, i) => {
+          const kind = serviceKind(s);
+          const wide = wideCard(i, services.length);
+          return (
+            <li key={s.id} data-testid="home-service-card" className={`reveal ${wide ? "lg:col-span-2" : ""}`}>
+              <Link href={`/book?service=${s.id}`} className="group flex h-full flex-col">
+                <Photo
+                  src={photos[`service-${s.id}`] ?? servicePhotos[kind]}
+                  alt=""
+                  sizes={wide ? "(min-width: 1024px) 66vw, (min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+                  className="h-72 rounded-xl lg:h-96"
+                />
+                <span className="mt-5 flex items-baseline justify-between gap-4">
+                  <span className="section-title min-w-0 wrap-anywhere">{serviceName(s, locale)}</span>
+                  <span className="shrink-0 text-lg text-gold tabular-nums">{formatMoney({ amount: s.priceAmount, currency }, locale)}</span>
+                </span>
+                <span className="mt-2 mb-5 max-w-md text-neutral-600">{tServices(kind)}</span>
+                <span className="mt-auto flex items-center justify-between gap-4 border-t border-line pt-4">
+                  <span className="text-sm text-neutral-600">{t("minutes", { count: s.durationMinutes })}</span>
+                  <span className="btn btn-secondary btn-sm group-hover:border-gold group-hover:bg-left group-hover:text-ink">{t("bookService")}</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+async function Barbers({ barbers, photos }: { barbers: HomeBarber[]; photos: SitePhotos }) {
+  const t = await getTranslations("Home");
+  const locale = (await getLocale()) as Locale;
+  return (
+    <section id="barbers" className="border-y border-line bg-surface" aria-labelledby="home-barbers">
+      <div className="wrap py-(--section)">
+        <SectionHead id="home-barbers" title={t("barbersTitle")} text={t("barbersSubtitle")} />
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-6 lg:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
+          {barbers.map((b) => (
+            <li key={b.id} className="reveal group flex max-w-xl min-w-0 flex-col" data-testid="home-barber-card">
+              <BarberPortrait src={photos[`barber-${b.id}`]} name={b.name} sizes="(min-width: 1024px) 33vw, 50vw" className="aspect-4/5 rounded-xl" />
+              <h3 className="section-title mt-5 wrap-anywhere" dir="auto">
+                {b.name}
+              </h3>
+              <p className="mt-1 text-neutral-600">{b.specialty[locale] ?? t("barberRole")}</p>
+              {b.years ? <p className="text-sm text-neutral-600">{t("years", { count: b.years })}</p> : null}
+              <Link href={`/book?barber=${b.id}`} className="btn btn-secondary mt-5 w-full px-2 text-center whitespace-normal wrap-anywhere sm:w-auto sm:self-start sm:px-5">
+                {t("bookWith", { name: b.name })}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** The six pictures, in the order of GALLERY_SLOTS. The key names what the built-in one shows. */
+const GALLERY = [
+  { key: "interior", className: "col-span-2 row-span-2" },
+  { key: "fade", className: "row-span-2" },
+  { key: "tools", className: "" },
+  { key: "beard", className: "" },
+  { key: "shave", className: "" },
+  { key: "cut", className: "lg:col-span-3" },
+] as const;
+
+async function Gallery({ photos }: { photos: SitePhotos }) {
+  const t = await getTranslations("Home");
+  return (
+    <section id="gallery" className="py-(--section)" aria-labelledby="home-gallery">
+      <div className="wrap">
+        <SectionHead id="home-gallery" title={t("galleryTitle")} />
+      </div>
+      <ul className="grid auto-rows-[11rem] grid-cols-2 gap-2 px-2 sm:auto-rows-[15rem] lg:auto-rows-[19rem] lg:grid-cols-4">
+        {GALLERY.map(({ key, className }, i) => (
+          <li key={key} className={className}>
+            <Photo
+              src={photos[GALLERY_SLOTS[i]!] ?? defaultPhotos[GALLERY_SLOTS[i]!]}
+              alt={photos[GALLERY_SLOTS[i]!] ? t("galleryOwn", { n: i + 1 }) : t(`gallery.${key}`)}
+              sizes={className.includes("col-span") ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
+              className="h-full"
+            />
+          </li>
+        ))}
+      </ul>
+      {/* Said for as long as one of them is not a picture of the shop. */}
+      {GALLERY_SLOTS.every((slot) => photos[slot]) ? null : <p className="wrap mt-4 text-sm text-neutral-500">{t("photoNote")}</p>}
+    </section>
+  );
+}
+
+async function Reviews({ reviews }: { reviews: Review[] }) {
+  const t = await getTranslations("Home");
+  return (
+    <section id="reviews" className="wrap pb-(--section)" aria-labelledby="home-reviews">
+      <SectionHead id="home-reviews" title={t("reviewsTitle")} />
+      <ul className="grid gap-x-12 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+        {reviews.map((r, i) => (
+          <li key={i} className="reveal" data-testid="home-review">
+            <figure className="flex h-full flex-col gap-5 border-t border-line-strong pt-6" dir="auto">
+              {r.rating ? (
+                <p className="flex gap-1 text-gold" role="img" aria-label={t("rating", { count: r.rating })}>
+                  {Array.from({ length: 5 }, (_, star) => (
+                    <svg key={star} viewBox="0 0 20 20" className={`size-4 ${star < r.rating! ? "fill-current" : "fill-neutral-300"}`} aria-hidden>
+                      <path d="m10 1.6 2.5 5.5 6 .7-4.4 4.1 1.2 5.9L10 14.9l-5.3 2.9 1.2-5.9L1.5 7.8l6-.7Z" />
+                    </svg>
+                  ))}
+                </p>
+              ) : null}
+              <blockquote className="display text-2xl leading-snug whitespace-pre-line">{r.text}</blockquote>
+              <figcaption className="mt-auto text-neutral-600">{r.name}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const REASONS = ["quality", "barbers", "booking", "service", "satisfaction"] as const;
+
+async function WhyUs({ photos }: { photos: SitePhotos }) {
+  const t = await getTranslations("Home");
+  return (
+    <section className="wrap grid gap-12 pb-(--section) lg:grid-cols-[1fr_1.3fr] lg:gap-20" aria-labelledby="home-why">
+      <div className="lg:sticky lg:top-28 lg:self-start">
+        <h2 id="home-why" className="display reveal text-title">
+          {t("whyTitle")}
+        </h2>
+        <Photo src={photos.why ?? defaultPhotos.why} alt="" sizes="(min-width: 1024px) 40vw, 100vw" className="mt-10 hidden aspect-4/3 rounded-xl lg:block" />
+      </div>
+      <ul className="flex flex-col">
+        {REASONS.map((key) => (
+          <li key={key} className="reveal flex flex-col gap-2 border-t border-line py-7 last:border-b lg:py-9">
+            <h3 className="section-title lg:text-3xl">{t(`why.${key}.title`)}</h3>
+            <p className="max-w-xl text-neutral-600">{t(`why.${key}.text`)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+async function Closing({ photos }: { photos: SitePhotos }) {
+  const t = await getTranslations("Home");
+  const tNav = await getTranslations("Nav");
+  return (
+    <section className="relative">
+      <Photo src={photos.closing ?? defaultPhotos.closing} alt="" sizes="100vw" className="absolute! inset-0" />
+      <div aria-hidden className="absolute inset-0 bg-background/70" />
+      <div className="wrap relative flex flex-col items-center gap-10 py-(--section) text-center">
+        <h2 className="display text-title">{t("closingTitle")}</h2>
+        <Link href="/book" className="btn btn-primary btn-lg">
+          {tNav("book")}
         </Link>
-      </footer>
-    </>
+      </div>
+    </section>
   );
 }

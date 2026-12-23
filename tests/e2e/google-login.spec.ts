@@ -15,7 +15,7 @@ async function withGoogle(page: Page, who: ReturnType<typeof someone> & { hd?: s
 
 async function signOut(page: Page) {
   await openHeaderMenu(page);
-  await page.getByRole("button", { name: "Se déconnecter" }).click();
+  await page.locator("#header-menu").getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
 }
 

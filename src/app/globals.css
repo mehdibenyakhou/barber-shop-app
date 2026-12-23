@@ -1,43 +1,63 @@
 @import "tailwindcss";
 
 /*
- * Dark and gold theme for the whole site (barber-shop look of the 3D home page).
- * Components keep plain Tailwind names: the neutral scale is inverted here, so
+ * Design system: matte black, champagne gold, white type.
+ *
+ * Tokens live in :root and @theme; component classes (.btn, .chip, .card, .field...) below.
+ * Pages keep plain Tailwind names: the neutral scale is inverted here, so
  * "text-neutral-600" stays "muted text" and "border-neutral-200" a subtle line,
- * and status colours become dark tints with light text.
+ * and status colours become dark tints with light text. Tailwind's radii are
+ * tightened too, so every screen shares the same crisp corners.
+ *
+ * Gold is for what the visitor can do or has chosen. Never for decoration alone.
  */
 :root {
   color-scheme: dark; /* native date pickers, selects and scrollbars */
-  --background: #0c0b0a;
-  --foreground: #f4efe6;
+  --background: #090909;
+  --foreground: #f7f5f1;
+
+  /* Bronze hairlines */
+  --line: rgb(176 134 80 / 0.24);
+  --line-strong: rgb(200 156 92 / 0.5);
+
+  /* Page rhythm */
+  --header-h: 4.5rem;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --section: clamp(5rem, 11vw, 10rem);
+
+  --shadow-card: 0 30px 60px -36px rgb(0 0 0 / 0.95);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --font-sans: var(--font-latin), var(--font-arabic), system-ui, sans-serif;
+  --font-display: var(--font-latin-display), var(--font-arabic-display), Georgia, serif;
 }
 
 @theme {
-  --color-gold: #c9a25a;
-  --color-gold-light: #e0bd78;
-  --color-ink: #0c0b0a;
-  --color-surface: #16140f;
-  --color-surface-raised: #1f1c16;
+  --color-gold: #d6a64f;
+  --color-gold-light: #e8c98d;
+  --color-ink: #090909;
+  --color-surface: #141414;
+  --color-surface-raised: #1c1b1a;
 
-  --color-neutral-50: #1a1814;
-  --color-neutral-100: #221f1a;
-  --color-neutral-200: #2e2a23;
-  --color-neutral-300: #403a31;
-  --color-neutral-400: #6b6458;
-  --color-neutral-500: #9a9285;
-  --color-neutral-600: #b8b0a2;
-  --color-neutral-700: #d4cdc0;
-  --color-neutral-800: #e6e0d5;
-  --color-neutral-900: #f4efe6;
+  --color-neutral-50: #171716;
+  --color-neutral-100: #1e1d1c;
+  --color-neutral-200: #2b2926;
+  --color-neutral-300: #3d3a35;
+  --color-neutral-400: #6d6860;
+  --color-neutral-500: #9b958b;
+  --color-neutral-600: #b9b3a9;
+  --color-neutral-700: #d5d0c7;
+  --color-neutral-800: #e8e4dd;
+  --color-neutral-900: #f7f5f1;
 
   /* Edge of form fields: at least 3:1 on the page and card backgrounds (WCAG 1.4.11). */
-  --color-field: #7a7265;
+  --color-field: #777167;
 
   --color-green-50: #122219;
   --color-green-300: #2c6b44;
@@ -50,6 +70,29 @@
 
   --color-red-300: #7a2b2b;
   --color-red-700: #ff9c9c;
+
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 6px;
+
+  /* Buttons and chips: a full curve on one line, still tidy when the label wraps. */
+  --radius-button: 1.75rem;
+
+  /* Display sizes. Text sizes keep Tailwind's scale. */
+  --text-hero: clamp(3rem, 7.6vw, 8.5rem);
+  --text-hero--line-height: 0.94;
+  --text-title: clamp(2.25rem, 5vw, 4.5rem);
+  --text-title--line-height: 1.04;
+  --text-page: clamp(2rem, 4vw, 3.25rem);
+  --text-page--line-height: 1.1;
+  --text-card: 1.5rem;
+  --text-card--line-height: 1.2;
+}
+
+html {
+  scroll-padding-top: var(--header-h);
 }
 
 body {
@@ -58,8 +101,19 @@ body {
   font-family: var(--font-sans);
 }
 
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
 :lang(ar) body {
   font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+}
+:lang(ar) {
+  --text-hero: clamp(2.75rem, 8vw, 8rem);
+  --text-hero--line-height: 1.25;
+  --text-title--line-height: 1.35;
+  --text-page--line-height: 1.4;
 }
 
 /* Form fields: dark surface, visible edge, gold focus ring. */
@@ -68,6 +122,16 @@ select,
 textarea {
   background-color: var(--color-surface);
   border-color: var(--color-field);
+  transition: border-color 150ms ease;
+}
+input:not([type="checkbox"], [type="radio"]):hover,
+select:hover,
+textarea:hover {
+  border-color: var(--color-neutral-600);
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-gold);
 }
 input:focus-visible,
 select:focus-visible,
@@ -77,147 +141,155 @@ a:focus-visible,
 summary:focus-visible,
 .chip:has(:focus-visible) {
   outline: 2px solid var(--color-gold);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 a {
   text-underline-offset: 3px;
 }
 
-/*
- * Inner pages background: two soft gold glows, fixed behind the content.
- * The home hero covers it.
- */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -2; /* under the 3D backdrop (z-index -1) */
-  pointer-events: none;
-  background:
-    radial-gradient(60rem 30rem at 85% -10%, rgb(201 162 90 / 0.16), transparent 60%),
-    radial-gradient(45rem 30rem at -10% 110%, rgb(201 162 90 / 0.10), transparent 60%),
-    linear-gradient(180deg, #100e0b 0%, #0c0b0a 45%, #0a0908 100%);
-}
-
-/*
- * Moving gold light under the 3D backdrop: always there, also on devices
- * without a GPU where the 3D scene does not start. Transform-only animation.
- */
-body::after {
-  content: "";
-  position: fixed;
-  inset: -25%;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(28rem 28rem at 30% 35%, rgb(201 162 90 / 0.14), transparent 70%),
-    radial-gradient(24rem 24rem at 70% 65%, rgb(224 189 120 / 0.10), transparent 70%),
-    radial-gradient(18rem 18rem at 55% 20%, rgb(200 16 46 / 0.05), transparent 70%),
-    radial-gradient(18rem 18rem at 40% 80%, rgb(29 63 143 / 0.06), transparent 70%);
-  animation: gold-drift 26s ease-in-out infinite alternate;
-}
-
-@keyframes gold-drift {
-  0% {
-    transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1);
-  }
-  50% {
-    transform: translate3d(5%, 3%, 0) rotate(8deg) scale(1.12);
-  }
-  100% {
-    transform: translate3d(-3%, 6%, 0) rotate(-6deg) scale(0.95);
-  }
-}
-
-/* Buttons and choice chips used across the site. Utilities can still override them. */
 @layer components {
+  /* ---------------------------------------------------------------- type */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 500;
+    /* Heavier hairlines than the face would pick for its size: they must hold on a photograph. */
+    font-variation-settings: "opsz" 34;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .page-title {
+    font-family: var(--font-display);
+    font-size: var(--text-page);
+    line-height: var(--text-page--line-height);
+    font-weight: 500;
+    font-variation-settings: "opsz" 18;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: var(--text-card);
+    line-height: var(--text-card--line-height);
+    font-weight: 500;
+    font-variation-settings: "opsz" 11;
+  }
+  :lang(ar) :is(.display, .page-title, .section-title) {
+    letter-spacing: 0;
+    font-weight: 700;
+  }
+
+  /* ---------------------------------------------------------------- layout */
+  .wrap {
+    width: 100%;
+    max-width: 100rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* ---------------------------------------------------------------- buttons */
+  /* On hover the --fill colour crosses the button along a slant, like the hero. */
   .btn {
+    --fill: var(--color-gold);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    border-radius: 9999px;
+    gap: 0.625rem;
+    min-height: 2.875rem;
+    border-radius: var(--radius-button);
     border: 1px solid transparent;
-    padding: 0.625rem 1.5rem;
+    padding: 0.625rem 1.75rem;
     font-size: 0.9375rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
+    font-weight: 500;
     line-height: 1.25;
+    text-align: center;
     cursor: pointer;
+    background-image: linear-gradient(115deg, var(--fill) 50%, transparent 50.2%);
+    background-size: 260% 100%;
+    background-position: 100% 0;
+    background-repeat: no-repeat;
     transition:
-      transform 150ms ease,
-      box-shadow 200ms ease,
-      background-color 200ms ease,
-      border-color 200ms ease,
-      color 200ms ease,
-      filter 200ms ease;
+      background-position 500ms var(--ease-out),
+      border-color 300ms ease,
+      color 300ms ease;
+  }
+  .btn:hover:not(:disabled) {
+    background-position: 0 0;
   }
   .btn:active:not(:disabled) {
-    transform: translateY(0) scale(0.98);
+    transform: scale(0.98);
   }
   .btn:disabled {
     cursor: not-allowed;
-    opacity: 0.55;
-    box-shadow: none;
-    transform: none;
+    opacity: 0.5;
   }
   .btn-primary {
+    --fill: var(--color-foreground);
     color: var(--color-ink);
-    background: linear-gradient(135deg, #ecd08f 0%, var(--color-gold-light) 30%, var(--color-gold) 65%, #a8803f 100%);
-    box-shadow:
-      0 0 0 1px rgb(224 189 120 / 0.35) inset,
-      0 8px 24px -10px rgb(201 162 90 / 0.65);
+    border-color: var(--color-gold);
+    background-color: var(--color-gold);
+    font-weight: 600;
   }
   .btn-primary:hover:not(:disabled) {
-    transform: translateY(-1px);
-    filter: brightness(1.07);
-    box-shadow:
-      0 0 0 1px rgb(236 208 143 / 0.5) inset,
-      0 12px 32px -10px rgb(201 162 90 / 0.85);
+    border-color: var(--color-foreground);
   }
   .btn-secondary {
-    color: var(--color-gold-light);
-    border-color: rgb(201 162 90 / 0.55);
-    background-color: rgb(201 162 90 / 0.06);
+    color: var(--color-foreground);
+    border-color: var(--line-strong);
+    background-color: rgb(9 9 9 / 0.4);
   }
   .btn-secondary:hover:not(:disabled) {
+    color: var(--color-ink);
     border-color: var(--color-gold);
-    background-color: rgb(201 162 90 / 0.14);
-    transform: translateY(-1px);
   }
   .btn-ghost {
+    --fill: rgb(214 166 79 / 0.12);
     color: var(--color-neutral-700);
     border-color: var(--color-neutral-300);
-    background-color: rgb(22 20 15 / 0.6);
   }
   .btn-ghost:hover:not(:disabled) {
     color: var(--color-gold-light);
     border-color: var(--color-gold);
   }
   .btn-danger {
+    --fill: rgb(122 43 43 / 0.35);
     color: var(--color-red-700);
     border-color: var(--color-red-300);
     background-color: rgb(122 43 43 / 0.12);
   }
   .btn-danger:hover:not(:disabled) {
     border-color: #b54545;
-    background-color: rgb(122 43 43 / 0.3);
   }
   .btn-sm {
-    padding: 0.375rem 0.875rem;
+    min-height: 2.25rem;
+    padding: 0.375rem 1.125rem;
     font-size: 0.8125rem;
   }
   .btn-lg {
-    padding: 0.8125rem 2rem;
+    min-height: 3.5rem;
+    padding: 0.875rem 2.5rem;
     font-size: 1rem;
+  }
+  .icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+    transition: color 200ms ease;
+  }
+  .icon-btn:hover {
+    color: var(--color-gold-light);
   }
 
   /* Text links and link-like buttons (logout, delete, "change"...). */
   .link {
     color: var(--color-gold-light);
     text-decoration: underline;
-    text-decoration-color: rgb(201 162 90 / 0.4);
+    text-decoration-color: rgb(214 166 79 / 0.4);
     text-underline-offset: 4px;
     cursor: pointer;
     transition:
@@ -225,7 +297,6 @@ body::after {
       text-decoration-color 150ms ease;
   }
   .link:hover {
-    color: #f0d49a;
     text-decoration-color: var(--color-gold);
   }
   .link-danger {
@@ -238,23 +309,51 @@ body::after {
   .link-danger:hover {
     text-decoration-color: currentColor;
   }
+  /* Navigation link: the gold line grows from the reading side. */
+  .nav-link {
+    position: relative;
+    padding-block: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--color-neutral-700);
+    transition: color 200ms ease;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0.25rem;
+    height: 1px;
+    background: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 350ms var(--ease-out);
+  }
+  [dir="rtl"] .nav-link::after {
+    transform-origin: right;
+  }
+  .nav-link:hover {
+    color: var(--color-foreground);
+  }
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
 
-  /* Day chips, time slots and step cards. */
+  /* ---------------------------------------------------------------- choices */
   .chip {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 9999px;
+    min-height: 2.5rem;
+    border-radius: var(--radius-button);
     border: 1px solid var(--color-neutral-300);
-    background-color: rgb(22 20 15 / 0.7);
-    padding: 0.375rem 0.875rem;
+    background-color: var(--color-surface);
+    padding: 0.375rem 1.125rem;
     font-size: 0.875rem;
     cursor: pointer;
     transition:
       border-color 150ms ease,
       background-color 150ms ease,
-      color 150ms ease,
-      box-shadow 150ms ease;
+      color 150ms ease;
   }
   .chip:hover {
     border-color: var(--color-gold);
@@ -263,47 +362,157 @@ body::after {
   .chip-active,
   .chip:has(:checked) {
     border-color: var(--color-gold);
-    background: linear-gradient(135deg, var(--color-gold-light), var(--color-gold));
+    background-color: var(--color-gold);
     color: var(--color-ink);
     font-weight: 600;
-    box-shadow: 0 6px 18px -8px rgb(201 162 90 / 0.8);
   }
   .chip-active:hover,
   .chip:has(:checked):hover {
     color: var(--color-ink);
   }
+  /* A free time: gold edge and figures. */
   .slot {
-    border-radius: 0.75rem;
+    min-height: 3rem;
+    border-color: var(--line-strong);
+    color: var(--color-gold-light);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .slot:hover {
+    background-color: var(--color-gold);
+    color: var(--color-ink);
   }
 
+  /* ---------------------------------------------------------------- cards */
+  .card,
   .choice-card {
-    border-radius: 1rem;
-    border: 1px solid var(--color-neutral-200);
-    background-color: rgb(22 20 15 / 0.75);
-    padding: 0.875rem 1rem;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--line);
+    background-color: var(--color-surface);
+  }
+  .card {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    box-shadow: var(--shadow-card);
+  }
+  .choice-card {
+    padding: 1rem 1.25rem;
     text-align: start;
     transition:
-      border-color 150ms ease,
-      box-shadow 200ms ease,
-      transform 150ms ease;
+      border-color 200ms ease,
+      background-color 200ms ease;
   }
-  .choice-card:hover {
+  a.choice-card:hover {
     border-color: var(--color-gold);
-    box-shadow: 0 10px 30px -16px rgb(201 162 90 / 0.7);
-    transform: translateY(-1px);
+    background-color: var(--color-surface-raised);
+  }
+
+  /* Photo frame: the picture comes forward slowly when its card is pointed at. */
+  .photo {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-surface);
+  }
+  .photo img {
+    transition:
+      transform 1200ms var(--ease-out),
+      filter 600ms ease;
+    filter: saturate(0.8) contrast(1.04) brightness(0.88);
+  }
+  :is(a, li, article, figure):hover > .photo img,
+  .photo:hover img {
+    transform: scale(1.045);
+    filter: saturate(0.95) contrast(1.02) brightness(1);
+  }
+
+  /* Placeholder while data loads. */
+  .skeleton {
+    border-radius: var(--radius-xl);
+    background: linear-gradient(100deg, #141414 40%, #1f1e1c 50%, #141414 60%) 0 0 / 220% 100%;
+    animation: skeleton 1.6s linear infinite;
+  }
+}
+
+@keyframes skeleton {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* The opening shot: one diagonal razor stroke uncovers the photograph, then the words. */
+.hero-cut {
+  animation: hero-cut 1300ms cubic-bezier(0.75, 0, 0.15, 1) both;
+}
+.hero-cut img {
+  animation: hero-settle 2600ms var(--ease-out) both;
+}
+.hero-line {
+  animation: hero-line 900ms var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes hero-cut {
+  from {
+    clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 130% 0, 100% 100%, -30% 100%);
+  }
+}
+@keyframes hero-settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+@keyframes hero-line {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+/* Sections fade in as they are scrolled to. Browsers without scroll timelines show them as is. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 45%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+/* Booking confirmed: the ring closes, then the tick is drawn. */
+.confirm-ring,
+.confirm-tick {
+  stroke-dasharray: 1;
+  animation: draw 900ms var(--ease-out) both;
+}
+.confirm-tick {
+  animation-duration: 450ms;
+  animation-delay: 700ms;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
   }
 }
 
 /* Loyalty card: dark leather with a gold edge, coins for stamps. */
 @layer components {
   .stamp-card {
-    border: 1px solid rgb(201 162 90 / 0.55);
-    background:
-      radial-gradient(24rem 14rem at 100% 0%, rgb(224 189 120 / 0.22), transparent 65%),
-      linear-gradient(145deg, #262016 0%, #14120e 55%, #1d1810 100%);
+    border: 1px solid rgb(214 166 79 / 0.55);
+    background: linear-gradient(145deg, #211e19 0%, #141414 60%);
     box-shadow:
       0 1px 0 rgb(255 255 255 / 0.06) inset,
-      0 30px 60px -30px rgb(201 162 90 / 0.55);
+      var(--shadow-card);
   }
   .stamp {
     display: flex;
@@ -311,7 +520,7 @@ body::after {
     align-items: center;
     justify-content: center;
     border-radius: 9999px;
-    border: 1.5px dashed rgb(201 162 90 / 0.45);
+    border: 1.5px dashed rgb(214 166 79 / 0.45);
     color: var(--color-neutral-500);
   }
   .stamp-on {
@@ -320,7 +529,7 @@ body::after {
     background: radial-gradient(circle at 32% 28%, #f6e2b0 0%, var(--color-gold-light) 35%, var(--color-gold) 68%, #8f6a30 100%);
     box-shadow:
       0 0 0 3px rgb(12 11 10 / 0.25) inset,
-      0 8px 18px -8px rgb(201 162 90 / 0.9);
+      0 8px 18px -8px rgb(214 166 79 / 0.9);
     animation: stamp-in 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
   }
 }
@@ -332,20 +541,19 @@ body::after {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .stamp-on {
-    animation: none;
-  }
-  body::after {
-    animation: none;
-  }
-  .btn,
-  .chip,
-  .choice-card {
-    transition: none;
-  }
-  .btn:hover,
-  .choice-card:hover {
-    transform: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
   }
 }

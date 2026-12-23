@@ -49,10 +49,10 @@ export default async function BarberPage({ params }: PageProps<"/[locale]/owner/
 
   return (
     <main className="flex flex-col gap-8">
-      <h1 className="text-2xl font-semibold">{barber.display_name}</h1>
+      <h1 className="page-title">{barber.display_name}</h1>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-medium">{t("hours")}</h2>
+        <h2 className="section-title">{t("hours")}</h2>
         <p className="text-sm text-neutral-600">{t("hoursHint")}</p>
         {WEEK_ORDER.map((weekday) => (
           <ActionForm key={weekday} action={saveHoursAction} submitLabel={t("save")} className="flex flex-wrap items-end gap-3">
@@ -72,11 +72,11 @@ export default async function BarberPage({ params }: PageProps<"/[locale]/owner/
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-medium">{t("timeOff")}</h2>
+        <h2 className="section-title">{t("timeOff")}</h2>
         <ul className="flex flex-col gap-2 text-sm">
           {(timeOff ?? []).length === 0 ? <li className="text-neutral-500">{t("noTimeOff")}</li> : null}
           {(timeOff ?? []).map((off) => (
-            <li key={off.id} className="flex items-center justify-between gap-3 rounded border border-neutral-200 p-2">
+            <li key={off.id} className="flex items-center justify-between gap-3 rounded border border-line p-2">
               <span>
                 {formatShopDateTime(new Date(off.starts_at), locale, shop.timezone, dateOnly)} →{" "}
                 {formatShopDateTime(addMinutes(new Date(off.ends_at), -1), locale, shop.timezone, dateOnly)}
@@ -103,7 +103,7 @@ export default async function BarberPage({ params }: PageProps<"/[locale]/owner/
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-medium">{t("prices")}</h2>
+        <h2 className="section-title">{t("prices")}</h2>
         <p className="text-sm text-neutral-600">{t("pricesHint")}</p>
         {(services ?? []).map((service) => {
           const own = override(service.id);
@@ -127,7 +127,7 @@ export default async function BarberPage({ params }: PageProps<"/[locale]/owner/
 
       {barber.profile_id ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-medium">{t("resetPassword")}</h2>
+          <h2 className="section-title">{t("resetPassword")}</h2>
           <p className="text-sm text-neutral-600">{t("resetPasswordHint")}</p>
           <ActionForm action={resetBarberPasswordAction} submitLabel={t("resetPassword")} className="flex flex-wrap items-end gap-3" resetOnSuccess>
             <input type="hidden" name="locale" value={locale} />
