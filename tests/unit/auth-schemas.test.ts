@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { signUpSchema } from "@/features/auth/schemas";
 
-const base = { locale: "fr", fullName: "Ali", phone: "0555123456", password: "Password123!" };
+const base = { locale: "fr", fullName: "Ali", identifier: "0555123456", password: "Password123!" };
 
 describe("signUpSchema", () => {
-  it("normalizes the phone and drops an empty email", () => {
-    const result = signUpSchema.parse({ ...base, email: "" });
-    expect(result.phone).toBe("+213555123456");
-    expect(result.email).toBeUndefined();
+  it("takes a phone number or an e-mail, and asks for nothing more", () => {
+    expect(signUpSchema.parse(base)).toMatchObject({ phone: "+213555123456", email: undefined });
+    expect(signUpSchema.parse({ ...base, identifier: " Ali@Example.com " })).toMatchObject({ phone: undefined, email: "ali@example.com" });
   });
 
   it("rejects a short password", () => {
@@ -16,9 +15,9 @@ describe("signUpSchema", () => {
     expect(result.error?.issues[0]?.message).toBe("password_too_short");
   });
 
-  it("rejects an invalid phone", () => {
-    const result = signUpSchema.safeParse({ ...base, phone: "12" });
-    expect(result.error?.issues[0]?.message).toBe("invalid_phone");
+  it.each(["", "12", "ali@"])("rejects %j as an identifier", (identifier) => {
+    const result = signUpSchema.safeParse({ ...base, identifier });
+    expect(result.error?.issues[0]?.message).toBe("invalid_identifier");
   });
 });
 

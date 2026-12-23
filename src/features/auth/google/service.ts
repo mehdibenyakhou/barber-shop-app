@@ -1,6 +1,6 @@
+import { randomBytes } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { phoneAuthEmail } from "@/lib/auth/identifier";
-import { signInWithIdentifier, type AuthError, type AuthResult } from "../service";
+import { signInWithIdentifier, type AuthResult } from "../service";
 import type { GoogleIdentity } from "./oauth";
 
 /** Profile opened by this Google account, or null when it was never linked. */
@@ -8,13 +8,6 @@ export async function profileForGoogle(admin: SupabaseClient, sub: string): Prom
   const { data, error } = await admin.from("google_accounts").select("profile_id").eq("google_sub", sub).maybeSingle();
   if (error) throw error;
   return data?.profile_id ?? null;
-}
-
-/** An existing account that says it uses this address. Only a hint: nobody has verified it. */
-export async function accountUsesEmail(admin: SupabaseClient, email: string): Promise<boolean> {
-  const { data, error } = await admin.from("profiles").select("id").eq("email", email).maybeSingle();
-  if (error) throw error;
-  return data !== null;
 }
 
 /**
@@ -37,59 +30,90 @@ export async function openSession(supabase: SupabaseClient, admin: SupabaseClien
   }
 }
 
-/** Links Google to an existing account. The account's password proves it is theirs. */
+const link = (admin: SupabaseClient, profileId: string, sub: string) =>
+  admin.from("google_accounts").upsert({ profile_id: profileId, google_sub: sub }, { onConflict: "profile_id" });
+
+export type GoogleEntry =
+  | { kind: "open"; profileId: string; passwordRemoved: boolean }
+  /** An account uses this address, and Google cannot vouch that the person still holds it. */
+  | { kind: "ask_password" };
+
+/**
+ * The account this Google account opens, made or linked on the first visit. Nothing is asked:
+ * Google gives the name and the address.
+ */
+export async function enterWithGoogle(params: {
+  admin: SupabaseClient;
+  shopSlug: string;
+  google: GoogleIdentity;
+  locale: string;
+}): Promise<GoogleEntry> {
+  const { admin, google } = params;
+  const linked = await profileForGoogle(admin, google.sub);
+  if (linked) return { kind: "open", profileId: linked, passwordRemoved: false };
+
+  const { data: existing, error } = await admin.from("profiles").select("id, role").eq("email", google.email).maybeSingle();
+  if (error) throw error;
+  if (!existing) {
+    return { kind: "open", profileId: await signUpWithGoogle(params), passwordRemoved: false };
+  }
+  if (!google.ownsEmail) return { kind: "ask_password" };
+
+  // Anyone could have signed up as a client with this address, which was never checked. Its holder
+  // is here now: whoever chose the old password must not keep a way in. Staff accounts are made by
+  // the owner, so their password stays.
+  const passwordRemoved = existing.role === "client";
+  if (passwordRemoved) {
+    // Also ends every open session of the account.
+    const { error: passwordError } = await admin.auth.admin.updateUserById(existing.id, {
+      password: randomBytes(32).toString("base64url"),
+    });
+    if (passwordError) throw passwordError;
+  }
+  const { error: linkError } = await link(admin, existing.id, google.sub);
+  if (linkError) throw linkError;
+  return { kind: "open", profileId: existing.id, passwordRemoved };
+}
+
+/** Links Google to the account that uses its address. The account's password proves it is theirs. */
 export async function linkGoogle(params: {
   supabase: SupabaseClient;
   admin: SupabaseClient;
-  google: GoogleIdentity;
-  identifier: string;
+  google: Pick<GoogleIdentity, "sub" | "email">;
   password: string;
 }): Promise<AuthResult> {
   const { supabase, admin, google } = params;
-  const signedIn = await signInWithIdentifier({ supabase, admin, identifier: params.identifier, password: params.password });
+  const signedIn = await signInWithIdentifier({ supabase, admin, identifier: google.email, password: params.password });
   if (!signedIn.ok) return signedIn;
 
   const { data } = await supabase.auth.getUser();
-  const { error } = data.user
-    ? await admin.from("google_accounts").upsert({ profile_id: data.user.id, google_sub: google.sub }, { onConflict: "profile_id" })
-    : { error: new Error("no user") };
+  const { error } = data.user ? await link(admin, data.user.id, google.sub) : { error: new Error("no user") };
   if (!error) return { ok: true };
   console.error("Google account not linked:", error.message);
   await supabase.auth.signOut({ scope: "local" });
   return { ok: false, error: "unexpected" };
 }
 
-/** Creates a *client* account opened by Google, without a password. Staff accounts are only ever linked. */
-export async function signUpWithGoogle(params: {
+/** Creates a *client* account opened by Google, without a password or a phone number. */
+async function signUpWithGoogle(params: {
   admin: SupabaseClient;
   shopSlug: string;
   google: GoogleIdentity;
-  input: { fullName: string; phone: string; locale: string };
-}): Promise<{ ok: true; profileId: string } | { ok: false; error: AuthError }> {
-  const { admin, google, input } = params;
-  const { data: phoneOwner, error: phoneError } = await admin.rpc("auth_email_for_phone", { p_phone: input.phone });
-  if (phoneError) throw phoneError;
-  if (phoneOwner) return { ok: false, error: "phone_taken" };
+  locale: string;
+}): Promise<string> {
+  const { admin, google } = params;
+  const { data, error } = await admin.auth.admin.createUser({
+    email: google.email,
+    email_confirm: true,
+    user_metadata: { shop_slug: params.shopSlug, full_name: google.name, locale: params.locale },
+  });
+  if (error) throw error;
 
-  const create = (email: string) =>
-    admin.auth.admin.createUser({
-      email,
-      email_confirm: true,
-      user_metadata: { shop_slug: params.shopSlug, full_name: input.fullName, phone: input.phone, locale: input.locale },
-    });
-  let { data, error } = await create(google.email);
-  // Someone else signed up with this unverified address: that must not lock its real owner out.
-  if (error?.code === "email_exists") ({ data, error } = await create(phoneAuthEmail(input.phone)));
-  if (error || !data.user) return { ok: false, error: "unexpected" };
-
-  const { error: linkError } = await admin
-    .from("google_accounts")
-    .insert({ profile_id: data.user.id, google_sub: google.sub });
+  const { error: linkError } = await link(admin, data.user.id, google.sub);
   if (linkError) {
-    // Without its link nobody could open this account: do not leave it holding the phone number.
-    console.error("Google account not linked:", linkError.message);
+    // Without its link nobody could open this account: do not leave it holding the address.
     await admin.auth.admin.deleteUser(data.user.id);
-    return { ok: false, error: "unexpected" };
+    throw linkError;
   }
-  return { ok: true, profileId: data.user.id };
+  return data.user.id;
 }

@@ -17,8 +17,11 @@ const schemas = {
     locale: z.enum(locales),
     next: z.string().optional(),
   }),
-  /** Google said who this is, but no account of the shop is linked yet. */
-  pending: z.object({ sub: z.string(), email: z.string(), name: z.string(), next: z.string().optional() }),
+  /**
+   * One question left after Google: "link" asks for the account's password, "password" offers to
+   * choose a new one.
+   */
+  pending: z.object({ step: z.enum(["link", "password"]), sub: z.string(), email: z.string(), next: z.string().optional() }),
 };
 type Purpose = keyof typeof schemas;
 type Data<P extends Purpose> = z.infer<(typeof schemas)[P]>;

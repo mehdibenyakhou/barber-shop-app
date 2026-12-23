@@ -4,7 +4,16 @@ import type { GoogleAuthConfig } from "./config";
 
 export const CALLBACK_PATH = "/api/auth/google/callback";
 
-export type GoogleIdentity = { sub: string; email: string; name: string };
+export type GoogleIdentity = {
+  sub: string;
+  email: string;
+  name: string;
+  /**
+   * Google runs this mailbox (Gmail or a Google Workspace), so the person holds it today. Any other
+   * address was only checked once, when the Google account was made.
+   */
+  ownsEmail: boolean;
+};
 
 /** One-time values that tie Google's answer to the browser that asked. */
 export type FlowSecrets = { state: string; nonce: string; verifier: string };
@@ -46,6 +55,7 @@ const claimsSchema = z.object({
   email: z.email(),
   email_verified: z.literal(true),
   name: z.string().optional(),
+  hd: z.string().optional(),
 });
 
 /**
@@ -82,5 +92,11 @@ export async function exchangeCode(
   if (claims.aud !== config.clientId) throw new Error("ID token made for another application");
   if (claims.exp * 1000 <= now) throw new Error("ID token expired");
   if (!sameText(claims.nonce, flow.nonce)) throw new Error("ID token of another sign-in");
-  return { sub: claims.sub, email: claims.email.toLowerCase(), name: (claims.name ?? "").trim().slice(0, 120) };
+  const email = claims.email.toLowerCase();
+  return {
+    sub: claims.sub,
+    email,
+    name: (claims.name ?? "").trim().slice(0, 120),
+    ownsEmail: email.endsWith("@gmail.com") || Boolean(claims.hd),
+  };
 }

@@ -37,7 +37,7 @@ test("a new client signs up with a phone number only (Arabic)", async ({ page })
   await page.goto("/ar/signup");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await page.getByLabel("الاسم الكامل").fill("عميل جديد");
-  await page.getByLabel("رقم الهاتف").fill(`06${digits}`);
+  await page.getByLabel("البريد الإلكتروني أو رقم الهاتف").fill(`06${digits}`);
   await page.getByLabel("كلمة المرور").fill("Password123!");
   await page.getByRole("button", { name: "إنشاء حساب" }).click();
   await expect(page.getByTestId("user-name")).toHaveText("عميل جديد");

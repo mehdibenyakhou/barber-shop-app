@@ -1,52 +1,48 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { publicEnv } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "../actions";
-import { googleLinkSchema, googleSignUpSchema } from "../schemas";
+import { googleLinkSchema, googlePasswordSchema } from "../schemas";
 import { googleAuthConfig } from "./config";
 import { clearGoogleCookie, readGoogleCookie } from "./cookies";
-import { linkGoogle, openSession, signUpWithGoogle } from "./service";
+import { linkGoogle, profileForGoogle } from "./service";
 
-async function pendingGoogle(locale: string) {
+async function pendingGoogle(locale: string, step: "link" | "password") {
   const config = googleAuthConfig();
   const pending = config && (await readGoogleCookie(config, "pending"));
-  if (!pending) redirect(`/${locale}/login?error=google_expired`);
+  if (pending?.step !== step) redirect(`/${locale}/login?error=google_expired`);
   return pending;
-}
-
-/** First visit with Google: creates the client account with the phone number Google does not give. */
-export async function googleSignUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const parsed = googleSignUpSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message === "invalid_phone" ? "invalid_phone" : "invalid_form" };
-  }
-  const { locale } = parsed.data;
-  const google = await pendingGoogle(locale);
-  const admin = createAdminClient();
-  const result = await signUpWithGoogle({ admin, shopSlug: publicEnv().NEXT_PUBLIC_SHOP_SLUG, google, input: parsed.data });
-  if (!result.ok) return { error: result.error };
-  await clearGoogleCookie("pending");
-  try {
-    await openSession(await createClient(), admin, result.profileId);
-  } catch (error) {
-    // The account exists and is linked: the next try with Google opens it.
-    console.error("Google sign-in failed:", error instanceof Error ? error.message : "unknown error");
-    redirect(`/${locale}/login?error=google_failed`);
-  }
-  redirect(google.next ?? `/${locale}`);
 }
 
 /** Links Google to an account the person already has, once, with its password. */
 export async function googleLinkAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = googleLinkSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "invalid_form" };
-  const { locale, identifier, password } = parsed.data;
-  const google = await pendingGoogle(locale);
-  const result = await linkGoogle({ supabase: await createClient(), admin: createAdminClient(), google, identifier, password });
+  const { locale, password } = parsed.data;
+  const google = await pendingGoogle(locale, "link");
+  const result = await linkGoogle({ supabase: await createClient(), admin: createAdminClient(), google, password });
   if (!result.ok) return { error: result.error };
+  await clearGoogleCookie("pending");
+  redirect(google.next ?? `/${locale}`);
+}
+
+/** A new password, right after Google replaced the old one. Only for the account Google just opened. */
+export async function googlePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = googlePasswordSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message === "password_too_short" ? "password_too_short" : "invalid_form" };
+  }
+  const { locale, password } = parsed.data;
+  const google = await pendingGoogle(locale, "password");
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user || data.user.id !== (await profileForGoogle(createAdminClient(), google.sub))) {
+    return { error: "forbidden" };
+  }
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: "unexpected" };
   await clearGoogleCookie("pending");
   redirect(google.next ?? `/${locale}`);
 }

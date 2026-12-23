@@ -37,7 +37,7 @@ export async function newClient(page: Page, locale: "fr" | "ar") {
   // Pages from browser.newPage() skip the fixture: wait for hydration here too.
   await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
   await page.locator('input[name="fullName"]').fill("Client E2E");
-  await page.locator('input[name="phone"]').fill(phone);
+  await page.locator('input[name="identifier"]').fill(phone);
   await page.locator('input[name="password"]').fill("Password123!");
   await page.locator('button[type="submit"]').click();
   // Creating the account is slower than a sign-in when several tests run at once.
