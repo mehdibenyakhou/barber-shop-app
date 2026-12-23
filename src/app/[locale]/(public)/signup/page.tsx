@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { SignUpForm } from "@/features/auth/components/sign-up-form";
+import { GoogleSignIn } from "@/features/auth/google/components/google-sign-in";
 import { Link } from "@/i18n/navigation";
 
 export default async function SignUpPage() {
@@ -10,6 +11,9 @@ export default async function SignUpPage() {
       <h1 className="text-2xl font-semibold">{t("signUpTitle")}</h1>
       <Suspense>
         <SignUpForm />
+      </Suspense>
+      <Suspense fallback={null}>
+        <GoogleSignIn />
       </Suspense>
       <p className="text-sm">
         {t("haveAccount")}{" "}

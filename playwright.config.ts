@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3000;
+const GOOGLE_PORT = 9098;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -29,10 +30,23 @@ export default defineConfig({
       dependencies: ["mobile"],
     },
   ],
-  webServer: {
-    command: "npm run build && npm run start",
-    port: PORT,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      command: "node tests/fake-google.mjs",
+      port: GOOGLE_PORT,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: "npm run build && npm run start",
+      port: PORT,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+      // Login with Google: a local stand-in, nothing leaves this machine.
+      env: {
+        GOOGLE_AUTH_CLIENT_ID: "e2e.apps.googleusercontent.com",
+        GOOGLE_AUTH_CLIENT_SECRET: "e2e-fake-secret",
+        GOOGLE_AUTH_EMULATOR_ORIGIN: `http://127.0.0.1:${GOOGLE_PORT}`,
+      },
+    },
+  ],
 });

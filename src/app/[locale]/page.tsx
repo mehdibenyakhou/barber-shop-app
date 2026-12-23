@@ -87,6 +87,12 @@ async function HomeView({ data }: { data: HomeData }) {
           </ul>
         </section>
       ) : null}
+
+      <footer className="px-4 pb-6 text-center text-xs text-neutral-500">
+        <Link href="/privacy" className="link">
+          {t("privacy")}
+        </Link>
+      </footer>
     </>
   );
 }

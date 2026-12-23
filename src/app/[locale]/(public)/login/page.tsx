@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { SignInForm } from "@/features/auth/components/sign-in-form";
+import { GoogleSignIn } from "@/features/auth/google/components/google-sign-in";
 
 export default async function LoginPage() {
   const t = await getTranslations("Auth");
@@ -10,6 +11,9 @@ export default async function LoginPage() {
       {/* Reads ?next= (request data). */}
       <Suspense>
         <SignInForm />
+      </Suspense>
+      <Suspense fallback={null}>
+        <GoogleSignIn />
       </Suspense>
     </main>
   );

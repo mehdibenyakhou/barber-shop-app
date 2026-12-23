@@ -14,7 +14,8 @@
     "servicesTitle": "Our services",
     "servicesSubtitle": "Indicative prices, book online in seconds.",
     "bookService": "Book",
-    "minutes": "{count} min"
+    "minutes": "{count} min",
+    "privacy": "Privacy"
   },
   "LanguageSwitcher": {
     "label": "Language",
@@ -54,6 +55,48 @@
       "forbidden": "Action not allowed.",
       "invalid_form": "Check the form fields.",
       "unexpected": "Something went wrong. Please try again."
+    }
+  },
+  "Google": {
+    "or": "or",
+    "button": "Continue with Google",
+    "inApp": "To use Google, open this page in Chrome or Safari: tap the menu at the top of the screen, then “Open in browser”.",
+    "finishTitle": "Finish my account",
+    "signedInAs": "Signed in to Google as",
+    "emailKnown": "An account already uses this email. Enter its password once: after that, Google is enough.",
+    "haveAccount": "I already have an account at the shop",
+    "linkIntro": "Enter your email or phone and your password once: after that, Google is enough.",
+    "link": "Link and sign in",
+    "phoneTaken": "This number already has an account. Sign in to it with its password, on this same page.",
+    "notMine": "This account is not mine",
+    "notMineIntro": "Create your own account with your phone number.",
+    "errors": {
+      "google_cancelled": "Sign-in with Google was cancelled.",
+      "google_expired": "The sign-in with Google expired. Please try again.",
+      "google_failed": "Google could not sign you in. Try again, or use your password."
+    }
+  },
+  "Privacy": {
+    "title": "Privacy",
+    "data": {
+      "title": "What we keep",
+      "text": "Your name, your phone number, your email if you give it, your visits, your payments at the shop, your loyalty stamps and the shop's notes about your haircuts. Your password is encrypted: nobody can read it. No bank card data is stored."
+    },
+    "google": {
+      "title": "If you use Google",
+      "text": "Google gives us your name, your email address and the ID of your Google account. They are only used to create your account and sign you in. We cannot see your messages, your contacts or your Google password."
+    },
+    "use": {
+      "title": "What it is for",
+      "text": "To manage your visits, your loyalty card and your account. Your data is not sold or used for advertising. Only the shop's team sees it."
+    },
+    "storage": {
+      "title": "Where it is",
+      "text": "With our hosting providers: Supabase for the database and Vercel for the site. The site's cookies are for signing in and for the language, not for ad tracking. If you add your loyalty card to Google Wallet or Apple Wallet, your name and stamps are saved there too."
+    },
+    "rights": {
+      "title": "Your choices",
+      "text": "Ask the shop to see, correct or delete your data. You can also remove this site's access in your Google account settings."
     }
   },
   "Owner": {

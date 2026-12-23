@@ -171,6 +171,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"google_accounts": {
+                  Row: {
+                    "created_at": string,"google_sub": string,"profile_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"google_sub": string,"profile_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"google_sub"?: string,"profile_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "google_accounts_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"loyalty_movements": {
                   Row: {
                     "appointment_id": string | null,"client_id": string,"created_at": string,"created_by": string | null,"delta": number,"id": string,"reason": Database["public"]['Enums']["loyalty_reason"],"shop_id": string
