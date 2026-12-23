@@ -36,3 +36,15 @@ test("inner pages get the 3D backdrop, the home page keeps its own scene", async
   await expect(page.getByTestId("hero-3d")).toBeVisible();
   await expect(page.getByTestId("page-backdrop-3d")).toHaveCount(0);
 });
+
+test("an unknown address shows the translated not-found page", async ({ page }) => {
+  for (const [locale, title, back] of [
+    ["fr", "Page introuvable", "Retour à l'accueil"],
+    ["ar", "الصفحة غير موجودة", "العودة"],
+  ] as const) {
+    await page.goto(`/${locale}/nope/nope`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(page.getByRole("link", { name: back })).toBeVisible();
+  }
+});

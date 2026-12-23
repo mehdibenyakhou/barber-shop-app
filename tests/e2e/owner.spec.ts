@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
+import { openHeaderMenu } from "./helpers";
 
 async function signIn(page: Page, identifier: string) {
   await page.goto("/fr/login");
@@ -11,6 +12,7 @@ async function signIn(page: Page, identifier: string) {
 test("the owner adds a service in three languages", async ({ page }) => {
   const name = `Soin visage ${Date.now()}`;
   await signIn(page, "owner@salon.test");
+  await openHeaderMenu(page);
   await page.getByRole("link", { name: "Gestion du salon" }).click();
   await page.getByRole("link", { name: "Services et prix" }).first().click();
 

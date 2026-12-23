@@ -24,6 +24,13 @@ export function chooseService(page: Page, id: string) {
   return page.locator(`[data-testid="choose-service"][href*="service=${id}"]`).click();
 }
 
+/** On a phone the account links and sign-out sit behind the header's menu button. */
+export async function openHeaderMenu(page: Page) {
+  const button = page.getByTestId("header-menu-button");
+  await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+}
+
 export async function newClient(page: Page, locale: "fr" | "ar") {
   const phone = `07${Math.floor(Math.random() * 1e8).toString().padStart(8, "0")}`;
   await page.goto(`/${locale}/signup`);

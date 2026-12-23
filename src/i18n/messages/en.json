@@ -32,6 +32,7 @@
     "signIn": "Sign in",
     "signUp": "Create an account",
     "signOut": "Sign out",
+    "menu": "Menu",
     "identifier": "Email or phone number",
     "identifierHint": "Example: 0555 12 34 56 or name@example.com",
     "password": "Password",
@@ -255,6 +256,8 @@
     "none": "No upcoming appointments.",
     "book": "Book an appointment",
     "cancel": "Cancel",
+    "cancelConfirm": "Confirm cancellation",
+    "cancelWarning": "A cancelled appointment cannot be restored.",
     "reschedule": "Move",
     "tooLateHint": "Less than {hours} before the appointment: call the shop to change it.",
     "status": {
@@ -283,6 +286,8 @@
     "markNoShow": "No-show",
     "undo": "Undo status",
     "cancel": "Cancel appointment",
+    "cancelConfirm": "Confirm cancellation",
+    "cancelWarning": "A cancelled appointment cannot be restored.",
     "status": {
       "booked": "Booked",
       "done": "Done",

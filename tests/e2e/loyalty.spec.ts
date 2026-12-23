@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { HAIRCUT } from "./helpers";
+import { HAIRCUT, openHeaderMenu } from "./helpers";
 
 async function signIn(page: Page, identifier: string) {
   await page.goto("/fr/login");
@@ -20,6 +20,7 @@ test("a paid visit puts a stamp on the client's card", async ({ page, browser })
   await page.locator('input[name="password"]').fill("Password123!");
   await page.locator('button[type="submit"]').click();
   await expect(page.getByTestId("user-name")).toBeVisible({ timeout: 15_000 });
+  await openHeaderMenu(page);
   await page.getByRole("link", { name: "Ma carte de fidélité" }).click();
   await expect(page.getByTestId("stamp-count")).toHaveText("0/10");
   // No wallet keys in tests: no dead buttons.

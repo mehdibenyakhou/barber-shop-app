@@ -73,7 +73,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<Search> }) {
             <article key={b.id} className="flex flex-col gap-2 rounded-lg border border-neutral-200 p-3" data-testid="upcoming-booking">
               {describe(b)}
               {canChange ? (
-                <div className="flex gap-3">
+                <div className="flex flex-wrap items-start gap-3">
                   <Link
                     href={`/book?reschedule=${b.id}`}
                     className="rounded-md border border-neutral-300 px-3 py-1 text-sm"
@@ -81,13 +81,20 @@ async function Bookings({ searchParams }: { searchParams: Promise<Search> }) {
                   >
                     {t("reschedule")}
                   </Link>
-                  <form action={cancelBookingAction}>
-                    <input type="hidden" name="locale" value={locale} />
-                    <input type="hidden" name="id" value={b.id} />
-                    <button type="submit" className="btn btn-danger btn-sm" data-testid="cancel">
+                  {/* A cancelled booking cannot be restored: ask before sending. One panel open at a time. */}
+                  <details name="cancel-booking" className="open:basis-full">
+                    <summary className="btn btn-ghost btn-sm" data-testid="cancel">
                       {t("cancel")}
-                    </button>
-                  </form>
+                    </summary>
+                    <form action={cancelBookingAction} className="mt-2 flex flex-col items-start gap-2">
+                      <input type="hidden" name="locale" value={locale} />
+                      <input type="hidden" name="id" value={b.id} />
+                      <p className="text-xs text-neutral-600">{t("cancelWarning")}</p>
+                      <button type="submit" className="btn btn-danger btn-sm" data-testid="cancel-confirm">
+                        {t("cancelConfirm")}
+                      </button>
+                    </form>
+                  </details>
                 </div>
               ) : (
                 <p className="text-xs text-neutral-500">{t("tooLateHint", { hours: cutoffLabel })}</p>

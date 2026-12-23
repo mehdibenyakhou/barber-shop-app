@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures";
+import { openHeaderMenu } from "./helpers";
 
 // Uses the seed data from supabase/seed.sql (password: Password123!).
 
@@ -10,6 +11,7 @@ test("a client signs in with a local phone number", async ({ page }) => {
   await expect(page).toHaveURL(/\/fr$/);
   await expect(page.getByTestId("user-name")).toHaveText("Client Test");
 
+  await openHeaderMenu(page);
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
 });

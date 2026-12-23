@@ -4,8 +4,11 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "@/i18n/navigation";
 import { disposeTree, hasHardwareWebGL, makeComb, makeMiniPole, makeScissors, makeStripeTexture } from "@/components/three/barber-props";
 
+/** Screens the shop works in: no moving objects behind schedules, forms and prices. */
+const WORK_AREAS = ["/staff", "/owner"];
+
 /**
- * 3D background for every page but the home page (which has its own scene):
+ * 3D background for the client pages but the home page (which has its own scene):
  * a field of barber poles, snipping scissors and combs rising through gold dust
  * across the whole screen, the middle ones deeper and fogged so text stays
  * readable. It follows the pointer and the scroll a little.
@@ -15,6 +18,7 @@ import { disposeTree, hasHardwareWebGL, makeComb, makeMiniPole, makeScissors, ma
 export function PageBackdrop3D() {
   const pathname = usePathname();
   if (pathname === "/") return null;
+  if (WORK_AREAS.some((area) => pathname === area || pathname.startsWith(`${area}/`))) return null;
   return <Backdrop />;
 }
 
