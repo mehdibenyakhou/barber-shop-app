@@ -75,7 +75,7 @@ A web app that runs Mehdi's own barber shop day to day, built so it can later be
 - Off by default; the owner turns it on in settings and chooses the number of stamps (default 10) and the reward text (FR/AR/EN).
 - Every paid visit adds one stamp by itself; a visit charged 0 adds none. Staff give the reward from the client file, which takes the stamps of a full card.
 - Clients see their card in the app and can add the shop to their phone's home screen from it (Android: install prompt; iPhone: short Safari instructions).
-- Google Wallet and Apple Wallet are on hold (2026-12-23); the code stays, switched off. Each button shows only when its keys are configured (see `docs/WALLET.md`).
+- Google Wallet and Apple Wallet buttons sit under it. Each button shows only when its keys are configured (see `docs/WALLET.md`).
 - Staff see the clients who stopped coming (default 30 days, nothing booked) and can send an in-app reminder, at most once a week.
 
 ### Planned for phase 2: "you're near the shop" reminder

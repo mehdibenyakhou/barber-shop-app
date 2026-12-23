@@ -40,6 +40,10 @@ async function Card({ searchParams }: { searchParams: Promise<{ error?: string }
         {progress.full ? t("full") : t("missing", { count: progress.missing })}
         {progress.extra > 0 ? ` ${t("extra", { count: progress.extra })}` : ""}
       </p>
+      <Link href="/book" className="btn btn-primary self-center">
+        {t("book")}
+      </Link>
+      <AddToHomeScreen shopName={card.shop.name} />
       {google || apple ? (
         <div className="flex flex-col items-center gap-3">
           {/* Plain links: these addresses are not pages, so nothing may prefetch them. */}
@@ -58,10 +62,6 @@ async function Card({ searchParams }: { searchParams: Promise<{ error?: string }
           ) : null}
         </div>
       ) : null}
-      <Link href="/book" className="btn btn-primary self-center">
-        {t("book")}
-      </Link>
-      <AddToHomeScreen shopName={card.shop.name} />
       <p className="text-center text-xs text-neutral-500">{t("how")}</p>
     </div>
   );
