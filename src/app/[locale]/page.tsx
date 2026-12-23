@@ -6,7 +6,8 @@ import { Photo } from "@/components/ui/photo";
 import { serviceKind } from "@/features/catalogue/presentation";
 import { serviceName } from "@/features/catalogue/schemas";
 import { EMPTY_HOME, loadHomeData, pick, type HomeBarber, type HomeData, type HomeService, type Review } from "@/features/home/content";
-import { photos, servicePhotos } from "@/features/home/photos";
+import { GALLERY_SLOTS, type SitePhotos } from "@/features/home/photo-slots";
+import { defaultPhotos, servicePhotos } from "@/features/home/photos";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatMoney } from "@/lib/money";
@@ -28,12 +29,12 @@ async function HomeView({ data }: { data: HomeData }) {
   return (
     <main>
       <Hero data={data} />
-      {data.services.length ? <Services services={data.services} currency={data.currency} /> : null}
-      {data.barbers.length ? <Barbers barbers={data.barbers} /> : null}
-      <Gallery />
+      {data.services.length ? <Services services={data.services} currency={data.currency} photos={data.photos} /> : null}
+      {data.barbers.length ? <Barbers barbers={data.barbers} photos={data.photos} /> : null}
+      <Gallery photos={data.photos} />
       {data.content.reviews?.length ? <Reviews reviews={data.content.reviews} /> : null}
-      <WhyUs />
-      <Closing />
+      <WhyUs photos={data.photos} />
+      <Closing photos={data.photos} />
     </main>
   );
 }
@@ -41,19 +42,21 @@ async function HomeView({ data }: { data: HomeData }) {
 async function Hero({ data }: { data: HomeData }) {
   const t = await getTranslations("Home");
   const text = pick(data.content, (await getLocale()) as Locale);
+  const own = data.photos.hero;
   const features = text("features", [t("feature1"), t("feature2"), t("feature3")]);
   return (
     <section className="relative -mt-(--header-h) flex min-h-[max(38rem,100svh)] flex-col justify-end overflow-hidden" data-testid="hero">
       <div className="hero-cut absolute inset-x-0 top-0 h-[48%] sm:h-full">
         <Image
-          src={photos.hero}
+          src={own ?? defaultPhotos.hero}
           alt=""
           fill
           preload
           fetchPriority="high"
           sizes="100vw"
-          placeholder="blur"
-          className="object-cover object-[88%_50%] saturate-90 rtl:-scale-x-100"
+          placeholder={own ? "empty" : "blur"}
+          // The built-in picture leaves its dark side to the words, so it is mirrored in Arabic.
+          className={`object-cover saturate-90 ${own ? "" : "object-[88%_50%] rtl:-scale-x-100"}`}
         />
         {/* Shade where the words sit and under the header, so they read on any photograph. */}
         <div aria-hidden className="absolute inset-0 -bottom-px bg-[linear-gradient(to_top,#090909_2%,rgb(9_9_9/0.6)_30%,transparent_62%)] sm:bg-[linear-gradient(to_top,#090909_2%,rgb(9_9_9/0.68)_36%,transparent_66%),linear-gradient(to_bottom,rgb(9_9_9/0.7),transparent_22%)]" />
@@ -99,7 +102,7 @@ function wideCard(index: number, count: number): boolean {
   return count % 3 === 1 && (index === 0 || index === 3);
 }
 
-async function Services({ services, currency }: { services: HomeService[]; currency: string }) {
+async function Services({ services, currency, photos }: { services: HomeService[]; currency: string; photos: SitePhotos }) {
   const t = await getTranslations("Home");
   const tServices = await getTranslations("Services");
   const locale = (await getLocale()) as Locale;
@@ -114,7 +117,7 @@ async function Services({ services, currency }: { services: HomeService[]; curre
             <li key={s.id} data-testid="home-service-card" className={`reveal ${wide ? "lg:col-span-2" : ""}`}>
               <Link href={`/book?service=${s.id}`} className="group flex h-full flex-col">
                 <Photo
-                  src={servicePhotos[kind]}
+                  src={photos[`service-${s.id}`] ?? servicePhotos[kind]}
                   alt=""
                   sizes={wide ? "(min-width: 1024px) 66vw, (min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
                   className="h-72 rounded-xl lg:h-96"
@@ -137,7 +140,7 @@ async function Services({ services, currency }: { services: HomeService[]; curre
   );
 }
 
-async function Barbers({ barbers }: { barbers: HomeBarber[] }) {
+async function Barbers({ barbers, photos }: { barbers: HomeBarber[]; photos: SitePhotos }) {
   const t = await getTranslations("Home");
   const locale = (await getLocale()) as Locale;
   return (
@@ -147,7 +150,7 @@ async function Barbers({ barbers }: { barbers: HomeBarber[] }) {
         <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-6 lg:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
           {barbers.map((b) => (
             <li key={b.id} className="reveal group flex max-w-xl min-w-0 flex-col" data-testid="home-barber-card">
-              <BarberPortrait id={b.id} name={b.name} sizes="(min-width: 1024px) 33vw, 50vw" className="aspect-4/5 rounded-xl" />
+              <BarberPortrait src={photos[`barber-${b.id}`]} name={b.name} sizes="(min-width: 1024px) 33vw, 50vw" className="aspect-4/5 rounded-xl" />
               <h3 className="section-title mt-5 wrap-anywhere" dir="auto">
                 {b.name}
               </h3>
@@ -164,6 +167,7 @@ async function Barbers({ barbers }: { barbers: HomeBarber[] }) {
   );
 }
 
+/** The six pictures, in the order of GALLERY_SLOTS. The key names what the built-in one shows. */
 const GALLERY = [
   { key: "interior", className: "col-span-2 row-span-2" },
   { key: "fade", className: "row-span-2" },
@@ -173,7 +177,7 @@ const GALLERY = [
   { key: "cut", className: "lg:col-span-3" },
 ] as const;
 
-async function Gallery() {
+async function Gallery({ photos }: { photos: SitePhotos }) {
   const t = await getTranslations("Home");
   return (
     <section id="gallery" className="py-(--section)" aria-labelledby="home-gallery">
@@ -181,18 +185,19 @@ async function Gallery() {
         <SectionHead id="home-gallery" title={t("galleryTitle")} />
       </div>
       <ul className="grid auto-rows-[11rem] grid-cols-2 gap-2 px-2 sm:auto-rows-[15rem] lg:auto-rows-[19rem] lg:grid-cols-4">
-        {GALLERY.map(({ key, className }) => (
+        {GALLERY.map(({ key, className }, i) => (
           <li key={key} className={className}>
             <Photo
-              src={photos[key]}
-              alt={t(`gallery.${key}`)}
+              src={photos[GALLERY_SLOTS[i]!] ?? defaultPhotos[GALLERY_SLOTS[i]!]}
+              alt={photos[GALLERY_SLOTS[i]!] ? t("galleryOwn", { n: i + 1 }) : t(`gallery.${key}`)}
               sizes={className.includes("col-span") ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
               className="h-full"
             />
           </li>
         ))}
       </ul>
-      <p className="wrap mt-4 text-sm text-neutral-500">{t("photoNote")}</p>
+      {/* Said for as long as one of them is not a picture of the shop. */}
+      {GALLERY_SLOTS.every((slot) => photos[slot]) ? null : <p className="wrap mt-4 text-sm text-neutral-500">{t("photoNote")}</p>}
     </section>
   );
 }
@@ -227,7 +232,7 @@ async function Reviews({ reviews }: { reviews: Review[] }) {
 
 const REASONS = ["quality", "barbers", "booking", "service", "satisfaction"] as const;
 
-async function WhyUs() {
+async function WhyUs({ photos }: { photos: SitePhotos }) {
   const t = await getTranslations("Home");
   return (
     <section className="wrap grid gap-12 pb-(--section) lg:grid-cols-[1fr_1.3fr] lg:gap-20" aria-labelledby="home-why">
@@ -235,7 +240,7 @@ async function WhyUs() {
         <h2 id="home-why" className="display reveal text-title">
           {t("whyTitle")}
         </h2>
-        <Photo src={photos.care} alt="" sizes="(min-width: 1024px) 40vw, 100vw" className="mt-10 hidden aspect-4/3 rounded-xl lg:block" />
+        <Photo src={photos.why ?? defaultPhotos.why} alt="" sizes="(min-width: 1024px) 40vw, 100vw" className="mt-10 hidden aspect-4/3 rounded-xl lg:block" />
       </div>
       <ul className="flex flex-col">
         {REASONS.map((key) => (
@@ -249,12 +254,12 @@ async function WhyUs() {
   );
 }
 
-async function Closing() {
+async function Closing({ photos }: { photos: SitePhotos }) {
   const t = await getTranslations("Home");
   const tNav = await getTranslations("Nav");
   return (
     <section className="relative">
-      <Photo src={photos.tools} alt="" sizes="100vw" className="absolute! inset-0" />
+      <Photo src={photos.closing ?? defaultPhotos.closing} alt="" sizes="100vw" className="absolute! inset-0" />
       <div aria-hidden className="absolute inset-0 bg-background/70" />
       <div className="wrap relative flex flex-col items-center gap-10 py-(--section) text-center">
         <h2 className="display text-title">{t("closingTitle")}</h2>

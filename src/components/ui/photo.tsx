@@ -1,7 +1,8 @@
 import Image, { type StaticImageData } from "next/image";
 
 type Props = {
-  src: StaticImageData;
+  /** A built-in picture, or the address of one the owner sent. */
+  src: StaticImageData | string;
   /** Empty when the text beside the photo already says it all. */
   alt: string;
   sizes: string;
@@ -14,7 +15,7 @@ type Props = {
 export function Photo({ src, alt, sizes, className = "", position }: Props) {
   return (
     <span className={`photo block ${className}`}>
-      <Image src={src} alt={alt} fill sizes={sizes} placeholder="blur" className="object-cover" style={position ? { objectPosition: position } : undefined} />
+      <Image src={src} alt={alt} fill sizes={sizes} placeholder={typeof src === "string" ? "empty" : "blur"} className="object-cover" style={position ? { objectPosition: position } : undefined} />
     </span>
   );
 }

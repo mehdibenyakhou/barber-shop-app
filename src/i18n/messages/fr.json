@@ -56,7 +56,8 @@
         "text": "On ajuste jusqu'à ce que le miroir vous plaise."
       }
     },
-    "closingTitle": "Votre fauteuil vous attend."
+    "closingTitle": "Votre fauteuil vous attend.",
+    "galleryOwn": "Photo du salon {n}"
   },
   "LanguageSwitcher": {
     "label": "Langue",
@@ -210,8 +211,8 @@
       "newPassword": "Nouveau mot de passe"
     },
     "home": {
-      "title": "Page d'accueil",
-      "description": "Textes, coordonnées, barbiers, avis et services affichés.",
+      "title": "Infos et accueil",
+      "description": "Nom, adresse, téléphone, réseaux, textes, barbiers et avis.",
       "view": "Voir l'accueil",
       "intro": "Ce que voient les clients en ouvrant le site. Les champs vides gardent le texte par défaut.",
       "language": {
@@ -233,8 +234,8 @@
       "inactive": "désactivé",
       "servicesSaved": "Services de l'accueil mis à jour.",
       "error": "Enregistrement impossible. Vérifiez les champs.",
-      "contact": "Coordonnées et réseaux",
-      "contactHint": "Un champ vide n'apparaît pas sur le site. Les horaires viennent de ceux des barbiers.",
+      "contact": "Infos du salon",
+      "contactHint": "Un champ vide n'apparaît pas sur le site.",
       "address": "Adresse",
       "phone": "Téléphone du salon",
       "maps": "Lien Google Maps",
@@ -246,7 +247,11 @@
       "reviewsHint": "Recopiez de vrais avis reçus, avec l'accord du client. Sans avis, la section reste cachée.",
       "reviewName": "Client {n}",
       "reviewText": "Avis {n}",
-      "reviewRating": "Note sur 5 (facultatif)"
+      "reviewRating": "Note sur 5 (facultatif)",
+      "shopName": "Nom du salon",
+      "hours": "Horaires affichés",
+      "hoursHint": "Le salon est ouvert dès qu'un barbier travaille.",
+      "hoursEdit": "Modifier les horaires des barbiers"
     },
     "products": {
       "title": "Produits et stock",
@@ -314,6 +319,34 @@
       "rewardHint": "Laissez vide pour garder le texte proposé.",
       "absentAfter": "Client absent après (jours)",
       "absentAfterHint": "Sans visite depuis ce délai, il apparaît dans Planning, Clients, Clients absents."
+    },
+    "photos": {
+      "title": "Photos",
+      "description": "Changer les images du site et ajouter les portraits des barbiers.",
+      "intro": "Touchez « Changer » et choisissez une photo sur votre téléphone ou votre ordinateur. Elle apparaît aussitôt sur le site. Gardez le sujet au centre : les bords sont coupés un peu différemment selon l'écran.",
+      "view": "Voir le site",
+      "main": "Grandes photos",
+      "gallery": "Galerie « L'atmosphère »",
+      "services": "Services",
+      "barbers": "Portraits des barbiers",
+      "hero": "Grande photo de l'accueil",
+      "why": "Pourquoi nous choisir",
+      "closing": "Bas de l'accueil",
+      "login": "Page de connexion",
+      "galleryItem": "Photo {n}",
+      "change": "Changer",
+      "choose": "Choisir une photo : {name}",
+      "working": "Envoi…",
+      "reset": "Remettre l'originale",
+      "remove": "Retirer",
+      "own": "Votre photo",
+      "builtIn": "Par défaut",
+      "saved": "Photo en ligne.",
+      "errors": {
+        "forbidden": "Seul le propriétaire peut changer les photos.",
+        "badFile": "Ce fichier ne peut pas être lu. Choisissez une photo JPEG, PNG ou WebP.",
+        "unexpected": "L'envoi a échoué. Vérifiez la connexion et réessayez."
+      }
     }
   },
   "Weekdays": {

@@ -65,6 +65,7 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
 
   // Step 1: service
   if (!service) {
+    const { photos } = await loadHomeData();
     return (
       <>
         <BookingStepper current="service" links={{}} />
@@ -82,7 +83,7 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
                     className="choice-card group flex h-full gap-4 overflow-hidden p-0! sm:gap-6"
                     data-testid="choose-service"
                   >
-                    <Photo src={servicePhotos[kind]} alt="" sizes="(min-width: 640px) 11rem, 7rem" className="w-24 shrink-0 sm:w-44" />
+                    <Photo src={photos[`service-${s.id}`] ?? servicePhotos[kind]} alt="" sizes="(min-width: 640px) 11rem, 7rem" className="w-24 shrink-0 sm:w-44" />
                     <span className="flex min-w-0 flex-1 flex-col gap-1.5 py-5 pe-5">
                       <span className="section-title">{serviceName(s, locale)}</span>
                       <span className="hidden text-sm text-neutral-600 sm:block">{tServices(kind)}</span>
@@ -106,7 +107,7 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
 
   // Step 2: barber
   if (!barberChoice) {
-    const { barbers: profiles } = await loadHomeData();
+    const { barbers: profiles, photos } = await loadHomeData();
     return (
       <>
         <BookingStepper current="barber" links={{ service: "/book" }} />
@@ -138,7 +139,7 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
                     className="choice-card group flex h-full flex-col overflow-hidden p-0!"
                     data-testid="choose-barber"
                   >
-                    <BarberPortrait id={b.id} name={b.display_name} sizes="(min-width: 768px) 20rem, 50vw" className="aspect-square" />
+                    <BarberPortrait src={photos[`barber-${b.id}`]} name={b.display_name} sizes="(min-width: 768px) 20rem, 50vw" className="aspect-square" />
                     <span className="flex flex-1 flex-col gap-1 p-4">
                       <span className="section-title" dir="auto">
                         {b.display_name}

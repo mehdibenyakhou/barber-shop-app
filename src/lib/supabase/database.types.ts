@@ -405,6 +405,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"site_photos": {
+                  Row: {
+                    "path": string,"shop_id": string,"slot": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "path": string,"shop_id": string,"slot": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "path"?: string,"shop_id"?: string,"slot"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_photos_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"stock_movements": {
                   Row: {
                     "appointment_id": string | null,"created_at": string,"created_by": string | null,"delta": number,"id": string,"note": string | null,"product_id": string,"reason": Database["public"]['Enums']["stock_movement_reason"],"shop_id": string

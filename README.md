@@ -49,7 +49,7 @@ Un salon de nuit : fond noir (`#090909`), titres en Bodoni Moda, filets bronze e
 | --- | --- |
 | **Clients** | Réserver en 5 étapes (service, barbier, jour, heure, confirmation), voir, déplacer ou annuler ses rendez-vous, recevoir un rappel la veille et le jour même |
 | **Barbiers** | Planning du jour ou de la semaine, rendez-vous par téléphone, file d'attente, encaissement, fiches clients et notes |
-| **Propriétaire** | Services et prix (y compris par barbier), horaires et congés, produits et stock, textes de l'accueil, réglages du salon, alertes de stock bas |
+| **Propriétaire** | Services et prix (y compris par barbier), horaires et congés, produits et stock, photos, textes et coordonnées du site, réglages du salon, alertes de stock bas |
 
 Connexion par e-mail **ou** numéro de téléphone avec un mot de passe, sans SMS. Les montants sont stockés en centimes entiers, et la devise se choisit dans les réglages (DZD, EUR, MAD, TND, USD…).
 

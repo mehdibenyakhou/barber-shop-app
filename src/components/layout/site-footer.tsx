@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { Logo, ShopName } from "@/components/layout/logo";
+import { OpeningHours } from "@/components/layout/opening-hours";
 import { SiteNav } from "@/components/layout/site-nav";
 import { loadHomeData, NETWORK_NAMES, SOCIAL_NETWORKS } from "@/features/home/content";
-import { formatMinutes, type DayHours } from "@/features/home/hours";
 import { Link } from "@/i18n/navigation";
 
 /** Contact details, opening hours and navigation. Only shows what the shop has filled in. */
@@ -65,7 +65,7 @@ export async function SiteFooter() {
             <h2 id="footer-hours" className="mb-4 text-sm">
               {t("hours")}
             </h2>
-            <Hours hours={hours} />
+            <OpeningHours hours={hours} />
           </section>
         ) : null}
       </div>
@@ -78,28 +78,5 @@ export async function SiteFooter() {
         </Link>
       </div>
     </footer>
-  );
-}
-
-async function Hours({ hours }: { hours: DayHours[] }) {
-  const t = await getTranslations("Footer");
-  const tDay = await getTranslations("Weekdays");
-  return (
-    <dl className="flex flex-col gap-2 text-neutral-600" data-testid="opening-hours">
-      {hours.map(({ weekday, periods }) => (
-        <div key={weekday} className="flex justify-between gap-6">
-          <dt>{tDay(String(weekday) as "1")}</dt>
-          <dd className="text-end tabular-nums">
-            {periods.length === 0
-              ? t("closed")
-              : periods.map((p) => (
-                  <span key={p.start} dir="ltr" className="block">
-                    {formatMinutes(p.start)} – {formatMinutes(p.end)}
-                  </span>
-                ))}
-          </dd>
-        </div>
-      ))}
-    </dl>
   );
 }

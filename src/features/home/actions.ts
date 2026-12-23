@@ -1,6 +1,6 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getCurrentProfile } from "@/lib/auth/session";
@@ -9,6 +9,8 @@ import { HOME_TAG, homeContentSchema, MAX_REVIEWS, SOCIAL_NETWORKS, type HomeCon
 
 const locales = ["fr", "ar", "en"] as const;
 const locale = z.enum(locales);
+/** Same bounds as in the settings. */
+const shopName = z.string().trim().min(1).max(120);
 
 /** Saves the texts, contact details, barber profiles and reviews of the home page (owner only, also checked by the database). */
 export async function saveHomeContentAction(formData: FormData): Promise<void> {
@@ -41,7 +43,8 @@ export async function saveHomeContentAction(formData: FormData): Promise<void> {
     rating: number(`review.${i}.rating`),
   })).filter((r) => r.name || r.text);
   const parsed = homeContentSchema.safeParse(raw);
-  if (!parsed.success) redirect(`/${lang}/owner/home?error=form`);
+  const name = shopName.safeParse(formData.get("shopName"));
+  if (!parsed.success || !name.success) redirect(`/${lang}/owner/home?error=form`);
   // Drop empty values so the translations show for them.
   const content: HomeContent = {};
   for (const l of locales) {
@@ -57,9 +60,10 @@ export async function saveHomeContentAction(formData: FormData): Promise<void> {
   content.reviews = parsed.data.reviews;
 
   const supabase = await createClient();
-  const { error } = await supabase.from("shops").update({ home_content: content }).eq("id", profile!.shopId);
+  const { error } = await supabase.from("shops").update({ name: name.data, home_content: content }).eq("id", profile!.shopId);
   if (error) redirect(`/${lang}/owner/home?error=save`);
   updateTag(HOME_TAG);
+  revalidatePath("/", "layout"); // the shop name is on every page
   redirect(`/${lang}/owner/home?done=saved`);
 }
 

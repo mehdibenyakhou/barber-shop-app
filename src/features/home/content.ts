@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { Locale } from "@/i18n/routing";
 import { publicEnv } from "@/lib/env";
 import type { Database } from "@/lib/supabase/database.types";
+import { photoSlotSchema, photoUrl, type SitePhotos } from "./photo-slots";
 import { openingHours, type DayHours } from "./hours";
 
 export const HOME_TAG = "home";
@@ -90,6 +91,8 @@ export type HomeData = {
   services: HomeService[];
   barbers: HomeBarber[];
   hours: DayHours[];
+  /** The owner's pictures; places without one keep the built-in picture. */
+  photos: SitePhotos;
 };
 
 /**
@@ -110,7 +113,7 @@ export async function loadHomeData(): Promise<HomeData> {
   }
 }
 
-export const EMPTY_HOME: HomeData = { shopName: null, currency: "DZD", content: {}, services: [], barbers: [], hours: [] };
+export const EMPTY_HOME: HomeData = { shopName: null, currency: "DZD", content: {}, services: [], barbers: [], hours: [], photos: {} };
 
 async function fetchHomeData(): Promise<HomeData> {
   const env = publicEnv();
@@ -124,7 +127,7 @@ async function fetchHomeData(): Promise<HomeData> {
     .maybeSingle();
   if (error) throw error;
   if (!shop) return EMPTY_HOME;
-  const [services, barbers, hours] = await Promise.all([
+  const [services, barbers, hours, photos] = await Promise.all([
     supabase
       .from("services")
       .select("id, name_fr, name_ar, name_en, duration_minutes, price_amount")
@@ -135,9 +138,12 @@ async function fetchHomeData(): Promise<HomeData> {
       .order("created_at"),
     supabase.from("barbers").select("id, display_name").eq("shop_id", shop.id).eq("active", true).order("sort_order").order("created_at"),
     supabase.from("working_hours").select("barber_id, weekday, start_minute, end_minute").eq("shop_id", shop.id),
+    supabase.from("site_photos").select("slot, path").eq("shop_id", shop.id),
   ]);
   const failed = services.error ?? barbers.error ?? hours.error;
   if (failed) throw failed;
+  // The page is still useful with the built-in pictures.
+  if (photos.error) console.error("site photos not loaded", photos.error.code);
   const parsed = homeContentSchema.safeParse(shop.home_content);
   const content = parsed.success ? parsed.data : {};
   const active = new Set((barbers.data ?? []).map((b) => b.id));
@@ -161,6 +167,7 @@ async function fetchHomeData(): Promise<HomeData> {
     hours: openingHours(
       (hours.data ?? []).filter((h) => active.has(h.barber_id)).map((h) => ({ weekday: h.weekday, start: h.start_minute, end: h.end_minute })),
     ),
+    photos: toSitePhotos(photos.data ?? [], env.NEXT_PUBLIC_SUPABASE_URL),
   };
 }
 
@@ -172,4 +179,13 @@ export function pick(content: HomeContent, locale: Locale) {
     if (Array.isArray(value)) return (value.filter(Boolean).length ? value.filter(Boolean) : fallback) as NonNullable<HomeTexts[K]>;
     return (value ? value : fallback) as NonNullable<HomeTexts[K]>;
   };
+}
+
+export function toSitePhotos(rows: { slot: string; path: string }[], supabaseUrl: string): SitePhotos {
+  const photos: SitePhotos = {};
+  for (const row of rows) {
+    const slot = photoSlotSchema.safeParse(row.slot);
+    if (slot.success) photos[slot.data] = photoUrl(supabaseUrl, row.path);
+  }
+  return photos;
 }

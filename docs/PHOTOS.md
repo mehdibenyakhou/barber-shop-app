@@ -21,10 +21,10 @@ Elles viennent d'Unsplash, sous [licence Unsplash](https://unsplash.com/license)
 
 ## Mettre les photos du salon
 
-1. Préparer une photo en largeur (3:2), au moins 1600 px de large, 2600 px pour `hero.jpg`. Le sujet de `hero.jpg` se place à droite : le texte est à gauche.
-2. Remplacer le fichier dans [`src/assets/photos/`](../src/assets/photos) en gardant son nom. Next.js crée seul les tailles et les formats légers.
-3. Quand toutes les photos de la section « Ambiance » sont celles du salon, retirer la mention « Photos d'illustration » (`photoNote` dans les trois fichiers de textes).
+Le propriétaire les change lui-même dans **Gestion du salon > Photos** : accueil, services, galerie, page de connexion et portraits des barbiers. Un barbier sans portrait affiche son initiale. La mention « Photos d'illustration » disparaît quand les six photos de la galerie sont celles du salon.
 
-## Portraits des barbiers
+- La photo est réduite à 2560 px et convertie en JPEG dans le navigateur, ce qui retire aussi le lieu de prise de vue.
+- Le fichier va dans l'espace public `site-photos` de Supabase Storage, dans le dossier du salon. La table `site_photos` dit où il s'affiche.
+- Seul le propriétaire peut écrire : la base et le stockage le vérifient (migration `20261223220000_site_photos.sql`).
 
-Un barbier sans portrait affiche son initiale. Pour en ajouter un, déposer la photo (format 4:5) dans `src/assets/photos/`, l'importer dans [`src/features/home/photos.ts`](../src/features/home/photos.ts) et l'associer à l'identifiant du barbier dans `barberPortraits`.
+Pour changer une image par défaut, remplacer le fichier dans [`src/assets/photos/`](../src/assets/photos) en gardant son nom.

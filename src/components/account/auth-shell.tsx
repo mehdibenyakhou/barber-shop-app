@@ -1,7 +1,8 @@
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Photo } from "@/components/ui/photo";
-import { photos } from "@/features/home/photos";
+import { loadHomeData } from "@/features/home/content";
+import { defaultPhotos } from "@/features/home/photos";
 
 /** Frame of the sign-in pages: the form, beside a photograph on a wide screen. Without `title`, the content brings its own. */
 export async function AuthShell({ title, children }: { title?: string; children: ReactNode }) {
@@ -9,7 +10,9 @@ export async function AuthShell({ title, children }: { title?: string; children:
   return (
     <main className="grid flex-1 lg:-mt-(--header-h) lg:min-h-svh lg:grid-cols-2">
       <div className="relative hidden lg:block">
-        <Photo src={photos.shave} alt="" sizes="50vw" className="absolute! inset-0" />
+        <Suspense fallback={null}>
+          <LoginPhoto />
+        </Suspense>
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,#090909,transparent_60%),linear-gradient(to_bottom,rgb(9_9_9/0.7),transparent_25%)]" />
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 ps-(--gutter) pe-12 pb-16">
           <p className="display text-title">{t("welcomeTitle")}</p>
@@ -24,4 +27,9 @@ export async function AuthShell({ title, children }: { title?: string; children:
       </div>
     </main>
   );
+}
+
+async function LoginPhoto() {
+  const { photos } = await loadHomeData();
+  return <Photo src={photos.login ?? defaultPhotos.login} alt="" sizes="50vw" className="absolute! inset-0" />;
 }

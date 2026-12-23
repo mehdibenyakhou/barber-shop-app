@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
-const SECTIONS = ["services", "barbers", "products", "home", "settings"] as const;
+const SECTIONS = ["services", "barbers", "products", "home", "photos", "settings"] as const;
 
 export default async function OwnerHomePage() {
   const t = await getTranslations("Owner");

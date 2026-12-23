@@ -1,8 +1,9 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { OpeningHours } from "@/components/layout/opening-hours";
 import { Field } from "@/components/ui/field";
 import { serviceName } from "@/features/catalogue/schemas";
 import { saveHomeContentAction, toggleHomeServiceAction } from "@/features/home/actions";
-import { homeContentSchema, MAX_REVIEWS, NETWORK_NAMES, SOCIAL_NETWORKS } from "@/features/home/content";
+import { homeContentSchema, loadHomeData, MAX_REVIEWS, NETWORK_NAMES, SOCIAL_NETWORKS } from "@/features/home/content";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCurrentProfile } from "@/lib/auth/session";
@@ -16,8 +17,8 @@ export default async function OwnerHomeContentPage({ searchParams }: PageProps<"
   const locale = (await getLocale()) as Locale;
   const profile = (await getCurrentProfile())!; // the layout lets the owner only
   const supabase = await createClient();
-  const [{ data: shop }, { data: services }, { data: barbers }] = await Promise.all([
-    supabase.from("shops").select("home_content").eq("id", profile.shopId).single(),
+  const [{ data: shop }, { data: services }, { data: barbers }, { hours }] = await Promise.all([
+    supabase.from("shops").select("name, home_content").eq("id", profile.shopId).single(),
     supabase
       .from("services")
       .select("id, name_fr, name_ar, name_en, active, show_on_home")
@@ -25,6 +26,7 @@ export default async function OwnerHomeContentPage({ searchParams }: PageProps<"
       .order("sort_order")
       .order("created_at"),
     supabase.from("barbers").select("id, display_name").eq("shop_id", profile.shopId).eq("active", true).order("sort_order").order("created_at"),
+    loadHomeData(),
   ]);
   // Default texts, shown as placeholders: what the page says when a field is empty.
   const defaults = Object.fromEntries(
@@ -57,6 +59,42 @@ export default async function OwnerHomeContentPage({ searchParams }: PageProps<"
 
       <form action={saveHomeContentAction} className="flex flex-col gap-4">
         <input type="hidden" name="locale" value={locale} />
+        <fieldset className="card flex flex-col gap-3" data-testid="home-contact">
+          <legend className="px-1 font-medium">{t("contact")}</legend>
+          <p className="text-sm text-neutral-600">{t("contactHint")}</p>
+          <Field label={t("shopName")} name="shopName" defaultValue={shop?.name} required maxLength={120} dir="auto" />
+          <Field label={t("address")} name="contact.address" defaultValue={contact.address} maxLength={160} dir="auto" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={t("phone")} name="contact.phone" type="tel" defaultValue={contact.phone} pattern="\+?[0-9 \(\).\-]{6,24}" dir="ltr" />
+            {(["maps", ...SOCIAL_NETWORKS] as const).map((key) => (
+              <Field
+                key={key}
+                label={key === "maps" ? t("maps") : NETWORK_NAMES[key]}
+                name={`contact.${key}`}
+                type="url"
+                pattern="https://.+"
+                title={t("linkHint")}
+                placeholder="https://"
+                defaultValue={contact[key]}
+                maxLength={300}
+                dir="ltr"
+              />
+            ))}
+          </div>
+          <div className="flex flex-col gap-2 border-t border-line pt-4">
+            <p className="text-sm font-medium">{t("hours")}</p>
+            <div className="max-w-xs text-sm">
+              <OpeningHours hours={hours} />
+            </div>
+            <p className="text-sm text-neutral-600">
+              {t("hoursHint")}{" "}
+              <Link href="/owner/barbers" className="link">
+                {t("hoursEdit")}
+              </Link>
+            </p>
+          </div>
+        </fieldset>
+
         {languages.map((l) => {
           const texts = content[l] ?? {};
           const dir = l === "ar" ? "rtl" : "ltr";
@@ -106,29 +144,6 @@ export default async function OwnerHomeContentPage({ searchParams }: PageProps<"
           );
         })}
         <p className="text-xs text-neutral-500">{t("emptyHint")}</p>
-
-        <fieldset className="card flex flex-col gap-3" data-testid="home-contact">
-          <legend className="px-1 font-medium">{t("contact")}</legend>
-          <p className="text-sm text-neutral-600">{t("contactHint")}</p>
-          <Field label={t("address")} name="contact.address" defaultValue={contact.address} maxLength={160} dir="auto" />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t("phone")} name="contact.phone" type="tel" defaultValue={contact.phone} pattern="\+?[0-9 \(\).\-]{6,24}" dir="ltr" />
-            {(["maps", ...SOCIAL_NETWORKS] as const).map((key) => (
-              <Field
-                key={key}
-                label={key === "maps" ? t("maps") : NETWORK_NAMES[key]}
-                name={`contact.${key}`}
-                type="url"
-                pattern="https://.+"
-                title={t("linkHint")}
-                placeholder="https://"
-                defaultValue={contact[key]}
-                maxLength={300}
-                dir="ltr"
-              />
-            ))}
-          </div>
-        </fieldset>
 
         <fieldset className="card flex flex-col gap-6" data-testid="home-barbers">
           <legend className="px-1 font-medium">{t("barbers")}</legend>

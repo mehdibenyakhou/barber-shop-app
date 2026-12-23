@@ -56,7 +56,8 @@
         "text": "We adjust until you like what the mirror shows."
       }
     },
-    "closingTitle": "Your chair is waiting."
+    "closingTitle": "Your chair is waiting.",
+    "galleryOwn": "Photo of the shop {n}"
   },
   "LanguageSwitcher": {
     "label": "Language",
@@ -210,8 +211,8 @@
       "newPassword": "New password"
     },
     "home": {
-      "title": "Home page",
-      "description": "Texts, contact details, barbers, reviews and the services shown.",
+      "title": "Details and home page",
+      "description": "Name, address, phone, social links, texts, barbers and reviews.",
       "view": "View home page",
       "intro": "What clients see when they open the site. Empty fields keep the default text.",
       "language": {
@@ -233,8 +234,8 @@
       "inactive": "deactivated",
       "servicesSaved": "Home page services updated.",
       "error": "Could not save. Check the fields.",
-      "contact": "Contact and social media",
-      "contactHint": "An empty field does not show on the site. Opening hours come from the barbers' hours.",
+      "contact": "Shop details",
+      "contactHint": "An empty field does not show on the site.",
       "address": "Address",
       "phone": "Shop phone",
       "maps": "Google Maps link",
@@ -246,7 +247,11 @@
       "reviewsHint": "Copy real reviews you received, with the client's consent. With none, the section stays hidden.",
       "reviewName": "Client {n}",
       "reviewText": "Review {n}",
-      "reviewRating": "Rating out of 5 (optional)"
+      "reviewRating": "Rating out of 5 (optional)",
+      "shopName": "Shop name",
+      "hours": "Hours shown",
+      "hoursHint": "The shop is open whenever a barber works.",
+      "hoursEdit": "Change the barbers' hours"
     },
     "products": {
       "title": "Products and stock",
@@ -314,6 +319,34 @@
       "rewardHint": "Leave empty to keep the suggested text.",
       "absentAfter": "Client absent after (days)",
       "absentAfterHint": "After this long without a visit, they appear in Schedule, Clients, Absent clients."
+    },
+    "photos": {
+      "title": "Photos",
+      "description": "Change the pictures of the site and add the barbers' portraits.",
+      "intro": "Tap \"Change\" and choose a photo on your phone or computer. It shows on the site at once. Keep the subject in the middle: the edges are cropped a little differently on each screen.",
+      "view": "View the site",
+      "main": "Large photos",
+      "gallery": "Gallery \"The atmosphere\"",
+      "services": "Services",
+      "barbers": "Barber portraits",
+      "hero": "Large home photo",
+      "why": "Why choose us",
+      "closing": "Bottom of the home page",
+      "login": "Sign-in page",
+      "galleryItem": "Photo {n}",
+      "change": "Change",
+      "choose": "Choose a photo: {name}",
+      "working": "Sending…",
+      "reset": "Restore the original",
+      "remove": "Remove",
+      "own": "Your photo",
+      "builtIn": "Default",
+      "saved": "Photo is live.",
+      "errors": {
+        "forbidden": "Only the owner can change the photos.",
+        "badFile": "This file cannot be read. Choose a JPEG, PNG or WebP photo.",
+        "unexpected": "Sending failed. Check your connection and try again."
+      }
     }
   },
   "Weekdays": {

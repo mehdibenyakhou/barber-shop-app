@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
 import type { ServiceKind } from "@/features/catalogue/presentation";
+import type { FixedSlot } from "./photo-slots";
 import beard from "@/assets/photos/beard.jpg";
 import care from "@/assets/photos/care.jpg";
 import chair from "@/assets/photos/chair.jpg";
@@ -12,10 +13,21 @@ import shave from "@/assets/photos/shave.jpg";
 import tools from "@/assets/photos/tools.jpg";
 
 /**
- * Every photograph of the site, in one place. They are licensed stock pictures (see
- * docs/PHOTOS.md): to use the shop's own, replace the file and keep its name.
+ * The built-in photographs: licensed stock pictures (see docs/PHOTOS.md), shown until
+ * the owner puts their own in "Photos". Barbers have none: they get their initial.
  */
-export const photos = { beard, care, chair, cut, fade, hero, interior, kids, shave, tools };
+export const defaultPhotos: Record<FixedSlot, StaticImageData> = {
+  hero,
+  why: care,
+  closing: tools,
+  login: shave,
+  "gallery-1": interior,
+  "gallery-2": fade,
+  "gallery-3": tools,
+  "gallery-4": beard,
+  "gallery-5": shave,
+  "gallery-6": cut,
+};
 
 export const servicePhotos: Record<ServiceKind, StaticImageData> = {
   cut,
@@ -26,6 +38,3 @@ export const servicePhotos: Record<ServiceKind, StaticImageData> = {
   kids,
   care,
 };
-
-/** Portraits, by barber id. A barber without one gets their initial. */
-export const barberPortraits: Record<string, StaticImageData> = {};
