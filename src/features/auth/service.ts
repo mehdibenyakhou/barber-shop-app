@@ -98,10 +98,12 @@ export async function resetPasswordForShopUser(params: {
   // RLS only returns profiles of the caller's own shop.
   const { data: target } = await params.supabase
     .from("profiles")
-    .select("id, shop_id")
+    .select("id, role, shop_id")
     .eq("id", params.targetUserId)
     .maybeSingle();
   if (!target || target.shop_id !== caller.shop_id) return { ok: false, error: "forbidden" };
+  // An owner account can never take over another owner account.
+  if (target.role === "owner" && target.id !== callerId) return { ok: false, error: "forbidden" };
 
   const { error } = await params.admin.auth.admin.updateUserById(params.targetUserId, {
     password: params.newPassword,

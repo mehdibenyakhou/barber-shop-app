@@ -10,32 +10,48 @@ export type LoyaltyCard = {
   progress: CardProgress;
 };
 
-async function loadCardBy(column: "id" | "profile_id", value: string): Promise<LoyaltyCard | null> {
+type ShopRow = { name: string; slug: string } & Parameters<typeof toRules>[0];
+
+async function buildCard(clientId: string, clientName: string, shop: ShopRow): Promise<LoyaltyCard> {
   const supabase = await createClient();
-  const { data: client, error } = await supabase
-    .from("clients")
-    .select(`id, full_name, shops(name, slug, ${RULES_COLUMNS})`)
-    .eq(column, value)
-    .maybeSingle();
+  const { data: balance, error } = await supabase.rpc("loyalty_balance", { p_client_id: clientId });
   if (error) throw error;
-  if (!client) return null;
-  const { data: balance, error: balanceError } = await supabase.rpc("loyalty_balance", { p_client_id: client.id });
-  if (balanceError) throw balanceError;
-  const rules = toRules(client.shops);
+  const rules = toRules(shop);
   return {
-    clientId: client.id,
-    clientName: client.full_name,
-    shop: { name: client.shops.name, slug: client.shops.slug },
+    clientId,
+    clientName,
+    shop: { name: shop.name, slug: shop.slug },
     rules,
     progress: cardProgress(balance, rules.stampsRequired),
   };
 }
 
-/** Card of a client file. Row Level Security: the shop's staff, or the client themselves. */
-export const loadCard = (clientId: string) => loadCardBy("id", clientId);
+/** Card of a client file. Row Level Security: the shop's staff only. */
+export async function loadCard(clientId: string): Promise<LoyaltyCard | null> {
+  const supabase = await createClient();
+  const { data: client, error } = await supabase
+    .from("clients")
+    .select(`id, full_name, shops(name, slug, ${RULES_COLUMNS})`)
+    .eq("id", clientId)
+    .maybeSingle();
+  if (error) throw error;
+  return client && buildCard(client.id, client.full_name, client.shops);
+}
 
-/** Card of the signed-in client. */
-export const loadOwnCard = (profileId: string) => loadCardBy("profile_id", profileId);
+/**
+ * Card of the signed-in client. It shows the name of the account: clients cannot read
+ * their file, which holds what the staff typed.
+ */
+export async function loadOwnCard(profileId: string): Promise<LoyaltyCard | null> {
+  const supabase = await createClient();
+  const [{ data: clientId, error }, { data: profile, error: profileError }] = await Promise.all([
+    supabase.rpc("own_client_id"),
+    supabase.from("profiles").select(`full_name, shops(name, slug, ${RULES_COLUMNS})`).eq("id", profileId).maybeSingle(),
+  ]);
+  if (error ?? profileError) throw error ?? profileError;
+  if (!clientId || !profile) return null; // staff accounts have no client file
+  return buildCard(clientId, profile.full_name, profile.shops);
+}
 
 export type AbsentClient = {
   id: string;

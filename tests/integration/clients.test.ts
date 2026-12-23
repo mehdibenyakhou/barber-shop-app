@@ -83,7 +83,7 @@ describe("client files", () => {
 });
 
 describe("who sees client files and notes", () => {
-  it("barbers add notes; the client sees their file but never the notes", async () => {
+  it("barbers add notes; the client sees neither the notes nor what the staff saved", async () => {
     const { client, profileId } = await newClientAccount();
     const fileId = (await admin.from("clients").select("id").eq("profile_id", profileId).single()).data!.id;
     const karim = await signedIn(SEED.barber.email);
@@ -93,7 +93,8 @@ describe("who sees client files and notes", () => {
     expect(error).toBeNull();
     expect((await karim.from("client_notes").select("body").eq("client_id", fileId)).data).toHaveLength(1);
 
-    expect((await client.from("clients").select("id").eq("id", fileId)).data).toHaveLength(1);
+    expect((await client.from("clients").select("id").eq("id", fileId)).data).toEqual([]);
+    expect((await client.rpc("own_client_id")).data).toBe(fileId);
     expect((await client.from("client_notes").select("body").eq("client_id", fileId)).data).toEqual([]);
     expect((await client.from("client_notes").insert({ shop_id: SHOP, client_id: fileId, author_id: profileId, body: "x" })).error).not.toBeNull();
     expect((await client.rpc("client_history", { p_client_id: fileId })).error?.code).toBe("42501");

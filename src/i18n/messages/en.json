@@ -242,6 +242,7 @@
     "tapToConfirm": "Tap a time to confirm. You need to be signed in.",
     "errorTaken": "This time was just taken. Here are the times still free.",
     "errorUnavailable": "This time is no longer available. Choose another one.",
+    "errorLimit": "You already have 5 upcoming appointments. Cancel one or call the shop.",
     "confirmed": "Appointment confirmed!",
     "notFound": "Appointment not found.",
     "home": "Back to home",

@@ -93,7 +93,7 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
       <h2 className="text-lg font-medium">{moving ? t("rescheduleTitle") : t("step3")}</h2>
       {search.error ? (
         <p role="alert" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-          {search.error === "taken" ? t("errorTaken") : t("errorUnavailable")}
+          {search.error === "taken" ? t("errorTaken") : search.error === "limit" ? t("errorLimit") : t("errorUnavailable")}
         </p>
       ) : null}
       <nav className="flex gap-2 overflow-x-auto pb-2" aria-label={t("chooseDay")}>
