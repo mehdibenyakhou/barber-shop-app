@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AddToHomeScreen } from "@/components/install/add-to-home-screen";
 import { StampCard } from "@/components/loyalty/stamp-card";
 import { loadOwnCard } from "@/features/loyalty/queries";
 import { appleWalletConfig, googleWalletConfig } from "@/features/wallet/config";
@@ -60,6 +61,7 @@ async function Card({ searchParams }: { searchParams: Promise<{ error?: string }
       <Link href="/book" className="btn btn-primary self-center">
         {t("book")}
       </Link>
+      <AddToHomeScreen shopName={card.shop.name} />
       <p className="text-center text-xs text-neutral-500">{t("how")}</p>
     </div>
   );

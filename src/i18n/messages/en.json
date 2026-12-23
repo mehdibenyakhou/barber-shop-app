@@ -459,5 +459,18 @@
     "remindedOn": "Reminder sent on {date}",
     "reminded": "Reminder sent. The client will see it in the app.",
     "remindError": "Can't remind: the client is back or was already reminded this week."
+  },
+  "Install": {
+    "button": "Add to home screen",
+    "hint": "Open {shop} in one tap, without going through the browser.",
+    "done": "Done! The shop's icon is on your home screen.",
+    "iosShare": "Tap the Share button. If you don't see it, tap ••• at the bottom of the screen first.",
+    "iosAdd": "Scroll down the list, then tap “Add to Home Screen”.",
+    "iosConfirm": "Tap “Add”.",
+    "androidMenu": "Open the browser's ⋮ menu.",
+    "androidAdd": "Tap “Add to Home screen” or “Install app”.",
+    "androidConfirm": "Confirm.",
+    "inAppIos": "You are inside another app. Open this page in Safari first, from the ••• menu.",
+    "inAppAndroid": "You are inside another app. Open this page in Chrome first, from the ⋮ menu."
   }
 }

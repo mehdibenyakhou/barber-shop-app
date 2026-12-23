@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Noto_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -21,8 +21,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
-  return { title: t("title"), description: t("description") };
+  const locale = await rootLocale();
+  return { title: t("title"), description: t("description"), manifest: `/${locale}/manifest.webmanifest` };
 }
+
+export const viewport: Viewport = { themeColor: "#0c0b0a" };
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await rootLocale();
