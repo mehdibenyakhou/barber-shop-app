@@ -6,6 +6,7 @@ import type { PaymentMethod } from "@/features/checkout/form";
 import { loadCard } from "@/features/loyalty/queries";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { ltr } from "@/lib/auth/identifier";
 import { getCurrentProfile, getShop } from "@/lib/auth/session";
 import { formatShopDateTime } from "@/lib/dates";
 import { formatMoney, toDecimalString } from "@/lib/money";
@@ -19,6 +20,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
   const search = (await searchParams) as { back?: string; error?: string };
   const t = await getTranslations("Checkout");
   const tLoyalty = await getTranslations("Loyalty");
+  const tPhone = await getTranslations("Phone");
   const locale = (await getLocale()) as Locale;
   const profile = (await getCurrentProfile())!; // the layout lets staff only
   const shop = await getShop(profile.shopId);
@@ -27,7 +29,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
   const supabase = await createClient();
   const { data: visit } = await supabase
     .from("appointments")
-    .select("id, client_id, status, starts_at, price_amount, client_name, services(name_fr, name_ar, name_en), barbers(display_name), client:profiles!appointments_client_profile_id_fkey(full_name), payments(total_amount, tip_amount, method)")
+    .select("id, client_id, status, starts_at, price_amount, client_name, services(name_fr, name_ar, name_en), barbers(display_name), client:profiles!appointments_client_profile_id_fkey(full_name), file:clients!appointments_client_fkey(profile:profiles!clients_profile_id_fkey(role, phone, phone_confirmed_at)), payments(total_amount, tip_amount, method)")
     .eq("id", id)
     .maybeSingle();
   if (!visit) notFound();
@@ -44,6 +46,8 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
   const paidRows = visit.payments as Paid | Paid[] | null;
   const payment = Array.isArray(paidRows) ? paidRows[0] : paidRows;
   const error = ERRORS.find((e) => e === search.error);
+  const account = visit.file.profile;
+  const phoneUnconfirmed = account?.role === "client" && account.phone !== null && account.phone_confirmed_at === null;
   const open = !payment && (visit.status === "booked" || visit.status === "done");
 
   return (
@@ -64,6 +68,15 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
           {card.progress.full
             ? tLoyalty("staffFull", { reward: card.rules.reward[locale] ?? tLoyalty("defaultReward") })
             : tLoyalty("staffProgress", { stamps: card.progress.stamps, required: card.progress.required })}{" "}
+          <Link href={`/staff/clients/${visit.client_id}`} className="link">
+            {tLoyalty("openFile")}
+          </Link>
+        </p>
+      ) : null}
+
+      {phoneUnconfirmed ? (
+        <p className="choice-card text-sm" data-testid="checkout-phone">
+          {tPhone("staffTitle", { phone: ltr(account.phone!) })}{" "}
           <Link href={`/staff/clients/${visit.client_id}`} className="link">
             {tLoyalty("openFile")}
           </Link>

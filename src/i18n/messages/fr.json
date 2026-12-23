@@ -340,13 +340,16 @@
       "saved": "Fiche enregistrée.",
       "note": "Note ajoutée.",
       "noteDeleted": "Note supprimée.",
-      "reward": "Récompense donnée. Les tampons ont été retirés de la carte."
+      "reward": "Récompense donnée. Les tampons ont été retirés de la carte.",
+      "phone": "Numéro confirmé. Le client voit maintenant sa carte.",
+      "phoneUndone": "Confirmation annulée."
     },
     "error": {
       "form": "Vérifiez le nom, le téléphone et l'e-mail.",
       "phoneTaken": "Ce numéro appartient déjà à une autre fiche.",
       "note": "Impossible d'enregistrer la note.",
-      "reward": "La carte n'est pas pleine."
+      "reward": "La carte n'est pas pleine.",
+      "phone": "Impossible de confirmer ce numéro."
     },
     "absent": "Clients absents"
   },
@@ -455,7 +458,7 @@
     "none": "Aucun client absent.",
     "lastVisit": "Dernière visite il y a {days} jours ({date})",
     "stamps": "{count, plural, one {# tampon} other {# tampons}}",
-    "noAccount": "Sans compte : à appeler",
+    "noAccount": "Sans compte confirmé : à appeler",
     "remind": "Envoyer un rappel",
     "remindedOn": "Rappel envoyé le {date}",
     "reminded": "Rappel envoyé. Le client le verra dans l'application.",
@@ -473,5 +476,32 @@
     "androidConfirm": "Confirmez.",
     "inAppIos": "Vous êtes dans une autre application. Ouvrez d'abord cette page dans Safari, depuis le menu •••.",
     "inAppAndroid": "Vous êtes dans une autre application. Ouvrez d'abord cette page dans Chrome, depuis le menu ⋮."
+  },
+  "Phone": {
+    "waitingTitle": "Numéro à confirmer",
+    "waiting": "Vos tampons et les rendez-vous pris par téléphone s'afficheront quand votre numéro {phone} sera confirmé.",
+    "inShop": "C'est gratuit et rapide : demandez au salon de le confirmer à votre prochaine visite.",
+    "sendSms": "Recevoir un code par SMS",
+    "sending": "Envoi…",
+    "codeSent": "Un code a été envoyé par SMS au {phone}.",
+    "code": "Code à 6 chiffres",
+    "confirm": "Confirmer",
+    "resend": "Renvoyer un code",
+    "recaptcha": "Protégé par reCAPTCHA de Google.",
+    "errors": {
+      "wait": "Attendez une minute avant de demander un autre code.",
+      "too_many": "Trop de codes demandés aujourd'hui. Demandez au salon de confirmer votre numéro.",
+      "daily_limit": "Plus de SMS disponibles pour aujourd'hui. Réessayez demain ou demandez au salon de confirmer votre numéro.",
+      "send_failed": "Le SMS n'a pas pu être envoyé. Demandez au salon de confirmer votre numéro.",
+      "wrong_code": "Code incorrect.",
+      "code_expired": "Ce code n'est plus valable. Demandez-en un autre.",
+      "nothing_to_confirm": "Rien à confirmer. Rechargez la page.",
+      "unexpected": "Une erreur est survenue. Réessayez."
+    },
+    "staffTitle": "Numéro du compte à confirmer : {phone}",
+    "staffHow": "Appelez ce numéro devant le client : si son téléphone sonne, confirmez. Il verra alors ses tampons et ses rendez-vous pris par téléphone.",
+    "staffConfirm": "Confirmer le numéro",
+    "staffConfirmed": "Numéro confirmé",
+    "staffUndo": "Annuler la confirmation"
   }
 }

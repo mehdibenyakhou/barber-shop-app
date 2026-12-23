@@ -4,6 +4,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { cancelBookingAction } from "@/features/booking/actions";
 import { loadBookingCatalogue, loadMyBookings } from "@/features/booking/queries";
+import { PhoneNotice } from "@/features/phone/components/phone-notice";
+import { phoneToConfirm } from "@/features/phone/queries";
 import { serviceName } from "@/features/catalogue/schemas";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -24,7 +26,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<Search> }) {
   const userId = claims?.claims.sub;
   if (!userId) redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/my-bookings`)}`);
 
-  const [{ shop }, bookings] = await Promise.all([loadBookingCatalogue(), loadMyBookings(userId)]);
+  const [{ shop }, bookings, unconfirmed] = await Promise.all([loadBookingCatalogue(), loadMyBookings(userId), phoneToConfirm(userId)]);
   const now = new Date().getTime();
   const cutoffMs = shop.cancelCutoffMinutes * 60_000;
   const upcoming = bookings.filter((b) => b.status === "booked" && new Date(b.starts_at).getTime() > now).reverse();
@@ -115,6 +117,8 @@ async function Bookings({ searchParams }: { searchParams: Promise<Search> }) {
           ))}
         </section>
       ) : null}
+
+      {unconfirmed ? <PhoneNotice phone={unconfirmed} /> : null}
     </div>
   );
 }

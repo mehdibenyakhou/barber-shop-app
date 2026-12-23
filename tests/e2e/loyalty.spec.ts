@@ -22,9 +22,9 @@ test("a paid visit puts a stamp on the client's card", async ({ page, browser })
   await expect(page.getByTestId("user-name")).toBeVisible({ timeout: 15_000 });
   await openHeaderMenu(page);
   await page.getByRole("link", { name: "Ma carte de fidélité" }).click();
-  await expect(page.getByTestId("stamp-count")).toHaveText("0/10");
-  // No wallet keys in tests: no dead buttons.
-  await expect(page.getByText("Google Wallet")).toHaveCount(0);
+  // The card waits for the shop to confirm the number.
+  await expect(page.getByTestId("phone-notice")).toContainText("Numéro à confirmer");
+  await expect(page.getByTestId("stamp-count")).toHaveCount(0);
 
   // They walk in with the same phone number; the owner starts and checks out the visit.
   const staffContext = await browser.newContext();
@@ -42,13 +42,27 @@ test("a paid visit puts a stamp on the client's card", async ({ page, browser })
   await staff.waitForLoadState("networkidle");
   await staff.getByTestId("appointment").filter({ hasText: name }).getByRole("link", { name: "Encaisser" }).click();
   await expect(staff.getByTestId("checkout-loyalty")).toContainText("0 tampons sur 10");
+  await expect(staff.getByTestId("checkout-phone")).toContainText("Numéro du compte à confirmer");
   await staff.waitForLoadState("networkidle");
   await staff.getByRole("button", { name: "Enregistrer le paiement" }).click();
   await expect(staff.getByRole("status")).toHaveText("Paiement enregistré, visite terminée.");
+  await page.goto("/fr/loyalty");
+  await expect(page.getByTestId("phone-notice")).toBeVisible();
+
+  // The owner confirms the number on the client's file.
+  await staff.goto(`/fr/staff/clients?q=${phone}`);
+  await staff.getByRole("link", { name }).click();
+  await expect(staff.getByTestId("staff-phone-check")).toContainText("Numéro du compte à confirmer");
+  await staff.waitForLoadState("networkidle");
+  await staff.getByRole("button", { name: "Confirmer le numéro" }).click();
+  await expect(staff.getByRole("status")).toHaveText("Numéro confirmé. Le client voit maintenant sa carte.");
+  await expect(staff.getByRole("button", { name: "Annuler la confirmation" })).toBeVisible();
   await staffContext.close();
 
   await page.goto("/fr/loyalty");
   await expect(page.getByTestId("stamp-count")).toHaveText("1/10");
+  // No wallet keys in tests: no dead buttons.
+  await expect(page.getByText("Google Wallet")).toHaveCount(0);
   await expect(page.getByTestId("loyalty-status")).toContainText("Encore 9 tampons");
   await page.goto("/ar/loyalty");
   await expect(page.getByTestId("reward")).toHaveText("قصة شعر مجانية");

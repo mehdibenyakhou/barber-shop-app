@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminClient, anonClient, randomPhone, SEED, signedIn } from "./helpers";
+import { adminClient, anonClient, confirmPhone, randomPhone, SEED, signedIn } from "./helpers";
 import { signUpClient } from "@/features/auth/service";
 
 const HAIRCUT = "30000000-0000-0000-0000-000000000001";
@@ -42,13 +42,14 @@ describe("staff booking by phone", () => {
     expect(closed.error?.code).toBe("P0001");
   });
 
-  it("booking with an existing client's phone links it to their account", async () => {
+  it("booking with the confirmed phone of an existing client links it to their account", async () => {
     const phone = randomPhone();
     const client = anonClient();
     await signUpClient({
       supabase: client, admin, shopSlug: SEED.shopSlug,
       input: { locale: "fr", fullName: "Client fidèle", phone, password: "Password123!", email: undefined },
     });
+    await confirmPhone((await client.auth.getUser()).data.user!.id);
     const owner = await signedIn(SEED.owner.email);
     const { data: id } = await owner.rpc("book_appointment", {
       p_service_id: HAIRCUT, p_barber_id: YACINE, p_starts_at: randomMondaySlot(),

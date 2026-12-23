@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3000;
+const FIREBASE_PORT = 9099;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -29,10 +30,19 @@ export default defineConfig({
       dependencies: ["mobile"],
     },
   ],
-  webServer: {
-    command: "npm run build && npm run start",
-    port: PORT,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      command: "node tests/fake-firebase.mjs",
+      port: FIREBASE_PORT,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: "npm run build && npm run start",
+      port: PORT,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+      // SMS codes: a local stand-in for Google, nothing is sent.
+      env: { FIREBASE_API_KEY: "fake-key", FIREBASE_AUTH_EMULATOR_HOST: `127.0.0.1:${FIREBASE_PORT}` },
+    },
+  ],
 });

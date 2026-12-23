@@ -50,3 +50,9 @@ export function randomPhone(): string {
   const digits = Math.floor(Math.random() * 1e8).toString().padStart(8, "0");
   return `+2135${digits}`;
 }
+
+/** The number of an account is confirmed, as by the staff at the first visit. */
+export async function confirmPhone(profileId: string): Promise<void> {
+  const { error } = await adminClient().from("profiles").update({ phone_confirmed_at: new Date().toISOString() }).eq("id", profileId);
+  if (error) throw error;
+}

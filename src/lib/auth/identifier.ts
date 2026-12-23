@@ -60,3 +60,8 @@ export function phoneAuthEmail(phone: string): string {
 export function isPhoneAuthEmail(email: string): boolean {
   return email.endsWith(`@${PHONE_AUTH_DOMAIN}`);
 }
+
+/** Keeps a phone number in its own order inside an Arabic sentence ("+213…", not "…213+"). */
+export function ltr(phone: string): string {
+  return `\u2066${phone}\u2069`;
+}

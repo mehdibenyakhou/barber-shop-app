@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AddToHomeScreen } from "@/components/install/add-to-home-screen";
 import { StampCard } from "@/components/loyalty/stamp-card";
+import { PhoneNotice } from "@/features/phone/components/phone-notice";
+import { phoneToConfirm } from "@/features/phone/queries";
 import { loadOwnCard } from "@/features/loyalty/queries";
 import { appleWalletConfig, googleWalletConfig } from "@/features/wallet/config";
 import { Link } from "@/i18n/navigation";
@@ -15,6 +17,9 @@ async function Card({ searchParams }: { searchParams: Promise<{ error?: string }
   const locale = (await getLocale()) as Locale;
   const profile = await getCurrentProfile();
   if (!profile) redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/loyalty`)}`);
+
+  const unconfirmed = await phoneToConfirm(profile.id);
+  if (unconfirmed) return <PhoneNotice phone={unconfirmed} />;
 
   const card = await loadOwnCard(profile.id);
   if (!card?.rules.enabled) return <p className="text-sm text-neutral-600">{t("off")}</p>;

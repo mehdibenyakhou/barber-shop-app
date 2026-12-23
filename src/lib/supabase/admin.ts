@@ -6,7 +6,7 @@ import { publicEnv } from "@/lib/env";
 
 /**
  * Privileged client (secret key). Server only: bypasses Row Level Security.
- * Use for narrow tasks only: phone login lookup and owner password resets.
+ * Use for narrow tasks only: phone login lookup, SMS phone codes and owner password resets.
  */
 export function createAdminClient() {
   const { NEXT_PUBLIC_SUPABASE_URL } = publicEnv();

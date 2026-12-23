@@ -29,15 +29,29 @@ export async function recentClients(): Promise<ClientFile[]> {
   return data.map((c) => ({ id: c.id, fullName: c.full_name, phone: c.phone, email: c.email, hasAccount: c.profile_id !== null }));
 }
 
-export async function loadClient(id: string): Promise<ClientFile | null> {
+export type ClientFileDetails = ClientFile & {
+  /** Phone number of the client's own account, when it is a client account that has one. */
+  account: { phone: string; confirmed: boolean } | null;
+};
+
+export async function loadClient(id: string): Promise<ClientFileDetails | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("clients")
-    .select("id, full_name, phone, email, profile_id")
+    .select("id, full_name, phone, email, profile_id, profile:profiles!clients_profile_id_fkey(role, phone, phone_confirmed_at)")
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
-  return data && { id: data.id, fullName: data.full_name, phone: data.phone, email: data.email, hasAccount: data.profile_id !== null };
+  if (!data) return null;
+  const { profile } = data;
+  return {
+    id: data.id,
+    fullName: data.full_name,
+    phone: data.phone,
+    email: data.email,
+    hasAccount: data.profile_id !== null,
+    account: profile?.role === "client" && profile.phone ? { phone: profile.phone, confirmed: profile.phone_confirmed_at !== null } : null,
+  };
 }
 
 export type ClientNote = { id: string; body: string; createdAt: Date; authorId: string | null; authorName: string | null };
