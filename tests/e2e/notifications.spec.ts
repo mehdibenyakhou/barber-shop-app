@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { chooseService, HAIRCUT, newClient, openDayWithSlots } from "./helpers";
+import { bookSlot, chooseService, HAIRCUT, newClient, openDayWithSlots } from "./helpers";
 
 test("a client's booking reaches the barber's bell live, without reloading", async ({ page, browser }) => {
   // The barber keeps the schedule open.
@@ -23,7 +23,7 @@ test("a client's booking reaches the barber's bell live, without reloading", asy
   await chooseService(client, HAIRCUT);
   await client.getByTestId("choose-barber").filter({ hasText: "Yacine" }).click();
   await openDayWithSlots(client);
-  await client.getByTestId("slot").first().click();
+  await bookSlot(client);
   await expect(client.getByTestId("confirmation")).toContainText("Rendez-vous confirmé");
   await clientContext.close();
 

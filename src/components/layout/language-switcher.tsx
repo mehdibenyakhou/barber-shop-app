@@ -21,12 +21,12 @@ export function LanguageSwitcher() {
 
   return (
     <label className="flex shrink-0 items-center gap-2 text-sm">
-      <span className="sr-only sm:not-sr-only">{t("label")}</span>
+      <span className="sr-only">{t("label")}</span>
       <select
         value={locale}
         onChange={onChange}
         disabled={isPending}
-        className="rounded-md border border-neutral-300 bg-transparent px-2 py-1"
+        className="h-11 cursor-pointer rounded-md border-0 bg-transparent! px-2 text-neutral-700 hover:text-foreground"
       >
         {routing.locales.map((value) => (
           <option key={value} value={value}>

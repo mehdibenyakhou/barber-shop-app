@@ -21,10 +21,10 @@ export default async function BarbersPage() {
 
   return (
     <main className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <h1 className="page-title">{t("title")}</h1>
       <ul className="flex flex-col gap-2">
         {(barbers ?? []).map((barber) => (
-          <li key={barber.id} className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 p-3" data-testid="barber-row">
+          <li key={barber.id} className="flex items-center justify-between gap-3 rounded-lg border border-line p-3" data-testid="barber-row">
             <Link href={`/owner/barbers/${barber.id}`} className="link font-medium">
               {barber.display_name}
             </Link>
@@ -44,7 +44,7 @@ export default async function BarbersPage() {
         ))}
       </ul>
 
-      <section className="rounded-lg border border-dashed border-neutral-300 p-4">
+      <section className="card border-dashed!">
         <h2 className="mb-1 font-medium">{t("add")}</h2>
         <p className="mb-3 text-sm text-neutral-600">{t("addHint")}</p>
         <ActionForm action={createBarberAction} submitLabel={t("create")} resetOnSuccess>

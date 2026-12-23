@@ -28,7 +28,7 @@ export default async function OwnerLayout({ children }: LayoutProps<"/[locale]/o
     { href: "/owner/settings", label: t("settings.title") },
   ];
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 p-4">
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 py-6 sm:px-8">
       <Suspense fallback={<NavTabsFallback tabs={tabs} label={t("title")} />}>
         <NavTabs tabs={tabs} label={t("title")} />
       </Suspense>

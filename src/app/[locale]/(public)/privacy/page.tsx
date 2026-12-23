@@ -6,12 +6,12 @@ const SECTIONS = ["data", "google", "use", "storage", "rights"] as const;
 export default async function PrivacyPage() {
   const t = await getTranslations("Privacy");
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+    <main className="wrap flex max-w-3xl flex-1 flex-col gap-10 py-12 lg:py-20">
+      <h1 className="page-title">{t("title")}</h1>
       {SECTIONS.map((key) => (
-        <section key={key} className="flex flex-col gap-2">
-          <h2 className="text-lg font-medium">{t(`${key}.title`)}</h2>
-          <p className="text-sm text-neutral-600">{t(`${key}.text`)}</p>
+        <section key={key} className="flex flex-col gap-3 border-t border-line pt-6">
+          <h2 className="section-title">{t(`${key}.title`)}</h2>
+          <p className="text-neutral-600">{t(`${key}.text`)}</p>
         </section>
       ))}
     </main>

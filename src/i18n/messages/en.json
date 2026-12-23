@@ -1,21 +1,62 @@
 {
   "Metadata": {
     "title": "Barber Shop",
-    "description": "Book your haircut online and run the shop."
+    "description": "Haircuts, beard trims and grooming. Book your barber online."
   },
   "Home": {
-    "title": "Welcome to the shop",
-    "subtitle": "Book your haircut in seconds.",
-    "bookCta": "Book an appointment",
+    "title": "LOOK SHARP.\nFEEL GREAT.",
+    "subtitle": "Expert haircuts, precision beard trims and premium grooming services.",
+    "bookCta": "Book your appointment",
     "eyebrow": "Barber shop",
     "feature1": "Haircut",
     "feature2": "Beard",
     "feature3": "Book online 24/7",
-    "servicesTitle": "Our services",
-    "servicesSubtitle": "Indicative prices, book online in seconds.",
+    "servicesTitle": "Cut, shaved and finished by hand.",
+    "servicesSubtitle": "Indicative prices. You pay at the shop, after your visit.",
     "bookService": "Book",
     "minutes": "{count} min",
-    "privacy": "Privacy"
+    "exploreCta": "Explore services",
+    "barbersTitle": "Meet your barber.",
+    "barbersSubtitle": "Always book the same barber, or let us find the first one free.",
+    "years": "{count, plural, one {# year in the trade} other {# years in the trade}}",
+    "barberRole": "Barber",
+    "bookWith": "Book with {name}",
+    "galleryTitle": "The atmosphere",
+    "photoNote": "Illustrative photos.",
+    "gallery": {
+      "interior": "Barber chairs in a shop",
+      "fade": "Fade cut with clippers",
+      "beard": "A trimmed and shaped beard",
+      "tools": "Barber's tools",
+      "shave": "Traditional shave",
+      "cut": "Scissor cut"
+    },
+    "reviewsTitle": "They say it better than we do.",
+    "rating": "{count} out of 5",
+    "whyTitle": "Why choose us",
+    "why": {
+      "quality": {
+        "title": "Premium quality",
+        "text": "One slot per client, for the time announced. Nobody is rushed."
+      },
+      "barbers": {
+        "title": "Experienced barbers",
+        "text": "You choose yours, and find them again at every visit."
+      },
+      "booking": {
+        "title": "Easy online booking",
+        "text": "Live free times, day and night. Move or cancel from your account."
+      },
+      "service": {
+        "title": "Professional service",
+        "text": "Price and duration shown before you book, and a reminder before you come."
+      },
+      "satisfaction": {
+        "title": "Your satisfaction first",
+        "text": "We adjust until you like what the mirror shows."
+      }
+    },
+    "closingTitle": "Your chair is waiting."
   },
   "LanguageSwitcher": {
     "label": "Language",
@@ -25,7 +66,8 @@
   },
   "NotFound": {
     "title": "Page not found",
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "text": "This address leads nowhere."
   },
   "Auth": {
     "signInTitle": "Sign in",
@@ -55,7 +97,9 @@
       "forbidden": "Action not allowed.",
       "invalid_form": "Check the form fields.",
       "unexpected": "Something went wrong. Please try again."
-    }
+    },
+    "welcomeTitle": "A chair is waiting for you.",
+    "welcomeText": "Book, move your appointments and follow your loyalty card from one account."
   },
   "Google": {
     "or": "or",
@@ -171,7 +215,7 @@
     },
     "home": {
       "title": "Home page",
-      "description": "Home page texts and the services it shows.",
+      "description": "Texts, contact details, barbers, reviews and the services shown.",
       "view": "View home page",
       "intro": "What clients see when they open the site. Empty fields keep the default text.",
       "language": {
@@ -192,7 +236,21 @@
       "hide": "Hide",
       "inactive": "deactivated",
       "servicesSaved": "Home page services updated.",
-      "error": "Could not save. Check the fields."
+      "error": "Could not save. Check the fields.",
+      "contact": "Contact and social media",
+      "contactHint": "An empty field does not show on the site. Opening hours come from the barbers' hours.",
+      "address": "Address",
+      "phone": "Shop phone",
+      "maps": "Google Maps link",
+      "linkHint": "Starts with https://",
+      "barbers": "Barber profiles",
+      "specialty": "Specialty ({language})",
+      "since": "Barber since (year)",
+      "reviews": "Client reviews",
+      "reviewsHint": "Copy real reviews you received, with the client's consent. With none, the section stays hidden.",
+      "reviewName": "Client {n}",
+      "reviewText": "Review {n}",
+      "reviewRating": "Rating out of 5 (optional)"
     },
     "products": {
       "title": "Products and stock",
@@ -274,15 +332,14 @@
   "Booking": {
     "title": "Book an appointment",
     "loading": "Loading…",
-    "step1": "1. Choose a service",
-    "step2": "2. Choose a barber",
-    "step3": "3. Choose the day and time",
+    "step1": "Choose a service",
+    "step2": "Choose a barber",
+    "step3": "Choose a date",
     "anyBarber": "Any barber",
     "minutes": "{count} min",
     "back": "Back",
     "chooseDay": "Choose the day",
     "noSlots": "No free time that day. Try another day.",
-    "tapToConfirm": "Tap a time to confirm. You need to be signed in.",
     "errorTaken": "This time was just taken. Here are the times still free.",
     "errorUnavailable": "This time is no longer available. Choose another one.",
     "errorLimit": "You already have 5 upcoming appointments. Cancel one or call the shop.",
@@ -290,8 +347,33 @@
     "notFound": "Appointment not found.",
     "home": "Back to home",
     "rescheduleTitle": "Move the appointment",
-    "rescheduleHint": "Tap the new time. The barber and price stay the same.",
-    "myBookings": "See my appointments"
+    "rescheduleHint": "The barber and price stay the same.",
+    "myBookings": "See my appointments",
+    "steps": {
+      "label": "Booking steps",
+      "service": "Service",
+      "barber": "Barber",
+      "date": "Date",
+      "time": "Time",
+      "confirm": "Confirm"
+    },
+    "step4": "Choose a time",
+    "step5": "Check and confirm",
+    "anyBarberHint": "The first one free at the time you choose.",
+    "from": "From {price}",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "closedDay": "closed",
+    "summary": "Your appointment",
+    "duration": "Duration",
+    "price": "Price",
+    "payAtShop": "You pay at the shop.",
+    "change": "Change",
+    "confirmCta": "Confirm appointment",
+    "confirming": "Confirming…",
+    "signInHint": "You need to be signed in to confirm.",
+    "seeYou": "See you soon at the shop. You can move or cancel this appointment from your account."
   },
   "MyBookings": {
     "title": "My appointments",
@@ -315,7 +397,18 @@
     "errorTooLate": "Too late to change it online. Please call the shop.",
     "errorFailed": "That didn't work. Please try again.",
     "hours": "{count, plural, one {# hour} other {# hours}}",
-    "minutesShort": "{count} min"
+    "minutesShort": "{count} min",
+    "welcome": "Welcome, {name}",
+    "nextVisit": "{count, plural, =0 {No visit planned right now.} one {You have one upcoming appointment.} other {You have # upcoming appointments.}}",
+    "rebook": "Book again",
+    "profile": "My profile",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "profileHint": "To correct these details, ask the shop.",
+    "settings": "Account settings",
+    "openCard": "See my card",
+    "tabs": "My account"
   },
   "Staff": {
     "title": "Schedule",
@@ -516,5 +609,36 @@
     "androidConfirm": "Confirm.",
     "inAppIos": "You are inside another app. Open this page in Safari first, from the ••• menu.",
     "inAppAndroid": "You are inside another app. Open this page in Chrome first, from the ⋮ menu."
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "services": "Services",
+    "barbers": "Our barbers",
+    "gallery": "Gallery",
+    "reviews": "Reviews",
+    "contact": "Contact",
+    "book": "Book now",
+    "account": "My account",
+    "close": "Close",
+    "skip": "Skip to content"
+  },
+  "Services": {
+    "cut": "Scissor or clipper cut, finished to your style.",
+    "fade": "Gradual fade, clean outlines and an invisible blend.",
+    "beard": "Beard trimmed, outlined and balanced.",
+    "cutBeard": "Hair and beard in one visit, for a look that holds together.",
+    "shave": "A close shave, the traditional barber's way.",
+    "kids": "A careful cut for younger clients, with patience.",
+    "care": "A moment of care for a clean, rested face."
+  },
+  "Footer": {
+    "visit": "Visit the shop",
+    "hours": "Opening hours",
+    "closed": "Closed",
+    "explore": "Explore",
+    "follow": "Follow us",
+    "map": "Get directions",
+    "privacy": "Privacy"
   }
 }

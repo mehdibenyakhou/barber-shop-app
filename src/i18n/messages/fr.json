@@ -1,21 +1,62 @@
 {
   "Metadata": {
     "title": "Barber Shop",
-    "description": "Réservez votre coupe en ligne et gérez le salon."
+    "description": "Coupe, barbe et soins au salon. Réservez votre barbier en ligne."
   },
   "Home": {
-    "title": "Bienvenue au salon",
-    "subtitle": "Réservez votre coupe en quelques secondes.",
+    "title": "ALLURE NETTE.\nCONFIANCE TOTALE.",
+    "subtitle": "Coupes expertes, barbes taillées avec précision et soins haut de gamme.",
     "bookCta": "Prendre rendez-vous",
     "eyebrow": "Salon de barbier",
     "feature1": "Coupe",
     "feature2": "Barbe",
     "feature3": "Réservation en ligne 24h/24",
-    "servicesTitle": "Nos services",
-    "servicesSubtitle": "Prix indicatifs, réservation en ligne en quelques secondes.",
+    "servicesTitle": "Coupé, rasé et fini à la main.",
+    "servicesSubtitle": "Prix indicatifs. Vous payez au salon, après la prestation.",
     "bookService": "Réserver",
     "minutes": "{count} min",
-    "privacy": "Confidentialité"
+    "exploreCta": "Découvrir les prestations",
+    "barbersTitle": "Rencontrez votre barbier.",
+    "barbersSubtitle": "Réservez toujours le même barbier, ou laissez-nous trouver le premier disponible.",
+    "years": "{count, plural, one {# an de métier} other {# ans de métier}}",
+    "barberRole": "Barbier",
+    "bookWith": "Réserver avec {name}",
+    "galleryTitle": "L'atmosphère",
+    "photoNote": "Photos d'illustration.",
+    "gallery": {
+      "interior": "Fauteuils de barbier dans un salon",
+      "fade": "Coupe dégradée à la tondeuse",
+      "beard": "Barbe taillée et dessinée",
+      "tools": "Outils de barbier",
+      "shave": "Rasage traditionnel",
+      "cut": "Coupe aux ciseaux"
+    },
+    "reviewsTitle": "Ils en parlent mieux que nous.",
+    "rating": "{count} sur 5",
+    "whyTitle": "Pourquoi nous choisir",
+    "why": {
+      "quality": {
+        "title": "Une qualité haut de gamme",
+        "text": "Un créneau par client et la durée annoncée : personne n'est pressé."
+      },
+      "barbers": {
+        "title": "Des barbiers d'expérience",
+        "text": "Vous choisissez le vôtre et vous le retrouvez à chaque visite."
+      },
+      "booking": {
+        "title": "La réservation en ligne, simplement",
+        "text": "Les créneaux libres en direct, de jour comme de nuit. Déplacez ou annulez depuis votre compte."
+      },
+      "service": {
+        "title": "Un service professionnel",
+        "text": "Prix et durée affichés avant de réserver, et un rappel avant votre rendez-vous."
+      },
+      "satisfaction": {
+        "title": "Votre satisfaction d'abord",
+        "text": "On ajuste jusqu'à ce que le miroir vous plaise."
+      }
+    },
+    "closingTitle": "Votre fauteuil vous attend."
   },
   "LanguageSwitcher": {
     "label": "Langue",
@@ -25,7 +66,8 @@
   },
   "NotFound": {
     "title": "Page introuvable",
-    "backHome": "Retour à l'accueil"
+    "backHome": "Retour à l'accueil",
+    "text": "Cette adresse ne mène nulle part."
   },
   "Auth": {
     "signInTitle": "Connexion",
@@ -55,7 +97,9 @@
       "forbidden": "Action non autorisée.",
       "invalid_form": "Vérifiez les champs du formulaire.",
       "unexpected": "Une erreur est survenue. Réessayez."
-    }
+    },
+    "welcomeTitle": "Une place vous attend.",
+    "welcomeText": "Réservez, déplacez vos rendez-vous et suivez votre fidélité depuis un seul compte."
   },
   "Google": {
     "or": "ou",
@@ -171,7 +215,7 @@
     },
     "home": {
       "title": "Page d'accueil",
-      "description": "Textes de l'accueil et services affichés.",
+      "description": "Textes, coordonnées, barbiers, avis et services affichés.",
       "view": "Voir l'accueil",
       "intro": "Ce que voient les clients en ouvrant le site. Les champs vides gardent le texte par défaut.",
       "language": {
@@ -192,7 +236,21 @@
       "hide": "Masquer",
       "inactive": "désactivé",
       "servicesSaved": "Services de l'accueil mis à jour.",
-      "error": "Enregistrement impossible. Vérifiez les champs."
+      "error": "Enregistrement impossible. Vérifiez les champs.",
+      "contact": "Coordonnées et réseaux",
+      "contactHint": "Un champ vide n'apparaît pas sur le site. Les horaires viennent de ceux des barbiers.",
+      "address": "Adresse",
+      "phone": "Téléphone du salon",
+      "maps": "Lien Google Maps",
+      "linkHint": "Commence par https://",
+      "barbers": "Fiches des barbiers",
+      "specialty": "Spécialité ({language})",
+      "since": "Barbier depuis (année)",
+      "reviews": "Avis de clients",
+      "reviewsHint": "Recopiez de vrais avis reçus, avec l'accord du client. Sans avis, la section reste cachée.",
+      "reviewName": "Client {n}",
+      "reviewText": "Avis {n}",
+      "reviewRating": "Note sur 5 (facultatif)"
     },
     "products": {
       "title": "Produits et stock",
@@ -274,15 +332,14 @@
   "Booking": {
     "title": "Prendre rendez-vous",
     "loading": "Chargement…",
-    "step1": "1. Choisissez un service",
-    "step2": "2. Choisissez un barbier",
-    "step3": "3. Choisissez le jour et l'heure",
+    "step1": "Choisissez une prestation",
+    "step2": "Choisissez un barbier",
+    "step3": "Choisissez la date",
     "anyBarber": "N'importe quel barbier",
     "minutes": "{count} min",
     "back": "Retour",
     "chooseDay": "Choisir le jour",
     "noSlots": "Aucun créneau libre ce jour-là. Essayez un autre jour.",
-    "tapToConfirm": "Touchez une heure pour confirmer. Vous devrez être connecté.",
     "errorTaken": "Ce créneau vient d'être pris. Voici les créneaux encore libres.",
     "errorUnavailable": "Ce créneau n'est plus disponible. Choisissez-en un autre.",
     "errorLimit": "Vous avez déjà 5 rendez-vous à venir. Annulez-en un ou appelez le salon.",
@@ -290,8 +347,33 @@
     "notFound": "Rendez-vous introuvable.",
     "home": "Retour à l'accueil",
     "rescheduleTitle": "Déplacer le rendez-vous",
-    "rescheduleHint": "Touchez la nouvelle heure. Le barbier et le prix restent les mêmes.",
-    "myBookings": "Voir mes rendez-vous"
+    "rescheduleHint": "Le barbier et le prix restent les mêmes.",
+    "myBookings": "Voir mes rendez-vous",
+    "steps": {
+      "label": "Étapes de la réservation",
+      "service": "Prestation",
+      "barber": "Barbier",
+      "date": "Date",
+      "time": "Heure",
+      "confirm": "Confirmation"
+    },
+    "step4": "Choisissez l'heure",
+    "step5": "Vérifiez et confirmez",
+    "anyBarberHint": "Le premier disponible à l'heure choisie.",
+    "from": "Dès {price}",
+    "morning": "Matin",
+    "afternoon": "Après-midi",
+    "evening": "Soir",
+    "closedDay": "fermé",
+    "summary": "Votre rendez-vous",
+    "duration": "Durée",
+    "price": "Prix",
+    "payAtShop": "Vous payez au salon.",
+    "change": "Modifier",
+    "confirmCta": "Confirmer le rendez-vous",
+    "confirming": "Confirmation…",
+    "signInHint": "Vous devrez être connecté pour confirmer.",
+    "seeYou": "À bientôt au salon. Vous pouvez déplacer ou annuler ce rendez-vous depuis votre compte."
   },
   "MyBookings": {
     "title": "Mes rendez-vous",
@@ -315,7 +397,18 @@
     "errorTooLate": "Trop tard pour le modifier en ligne. Appelez le salon.",
     "errorFailed": "L'opération a échoué. Réessayez.",
     "hours": "{count, plural, one {# heure} other {# heures}}",
-    "minutesShort": "{count} min"
+    "minutesShort": "{count} min",
+    "welcome": "Bonjour, {name}",
+    "nextVisit": "{count, plural, =0 {Aucune visite prévue pour l'instant.} one {Vous avez un rendez-vous à venir.} other {Vous avez # rendez-vous à venir.}}",
+    "rebook": "Réserver à nouveau",
+    "profile": "Mon profil",
+    "name": "Nom",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "profileHint": "Pour corriger ces informations, demandez au salon.",
+    "settings": "Réglages du compte",
+    "openCard": "Voir ma carte",
+    "tabs": "Mon compte"
   },
   "Staff": {
     "title": "Planning",
@@ -516,5 +609,36 @@
     "androidConfirm": "Confirmez.",
     "inAppIos": "Vous êtes dans une autre application. Ouvrez d'abord cette page dans Safari, depuis le menu •••.",
     "inAppAndroid": "Vous êtes dans une autre application. Ouvrez d'abord cette page dans Chrome, depuis le menu ⋮."
+  },
+  "Nav": {
+    "label": "Navigation principale",
+    "home": "Accueil",
+    "services": "Prestations",
+    "barbers": "Nos barbiers",
+    "gallery": "Galerie",
+    "reviews": "Avis",
+    "contact": "Contact",
+    "book": "Réserver",
+    "account": "Mon compte",
+    "close": "Fermer",
+    "skip": "Aller au contenu"
+  },
+  "Services": {
+    "cut": "Coupe aux ciseaux ou à la tondeuse, finie selon votre style.",
+    "fade": "Dégradé progressif, contours nets et transition invisible.",
+    "beard": "Barbe taillée, contours dessinés et volume équilibré.",
+    "cutBeard": "La coupe et la barbe en une seule visite, pour une allure cohérente.",
+    "shave": "Le rasage de près, dans la tradition du barbier.",
+    "kids": "Une coupe soignée pour les plus jeunes, avec patience.",
+    "care": "Un moment de soin pour un visage net et reposé."
+  },
+  "Footer": {
+    "visit": "Venir au salon",
+    "hours": "Horaires",
+    "closed": "Fermé",
+    "explore": "Explorer",
+    "follow": "Nous suivre",
+    "map": "Voir l'itinéraire",
+    "privacy": "Confidentialité"
   }
 }

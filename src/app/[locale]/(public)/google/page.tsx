@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AuthShell } from "@/components/account/auth-shell";
 import { GoogleLinkForm, GoogleSignUpForm } from "@/features/auth/google/components/finish-forms";
 import { googleAuthConfig } from "@/features/auth/google/config";
 import { readGoogleCookie } from "@/features/auth/google/cookies";
@@ -54,11 +55,10 @@ export default async function GoogleFinishPage() {
   const t = await getTranslations("Google");
   const tBooking = await getTranslations("Booking");
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-6 p-6">
-      <h1 className="text-2xl font-semibold">{t("finishTitle")}</h1>
+    <AuthShell title={t("finishTitle")}>
       <Suspense fallback={<p className="text-sm text-neutral-500">{tBooking("loading")}</p>}>
         <Finish />
       </Suspense>
-    </main>
+    </AuthShell>
   );
 }

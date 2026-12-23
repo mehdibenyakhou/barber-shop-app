@@ -30,7 +30,8 @@ export async function bookAction(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims.sub) {
-    redirect(`/${locale}/login?next=${encodeURIComponent(back)}`);
+    // Back to the confirmation step, with the chosen time.
+    redirect(`/${locale}/login?next=${encodeURIComponent(`${back}&time=${startsAt}`)}`);
   }
 
   if (reschedule) {

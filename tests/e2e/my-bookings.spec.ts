@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { chooseService, HAIRCUT, newClient, openDayWithSlots, openHeaderMenu } from "./helpers";
+import { bookSlot, chooseService, HAIRCUT, newClient, openDayWithSlots, openHeaderMenu } from "./helpers";
 
 test("a client moves then cancels a booking from 'My appointments'", async ({ page }) => {
   await newClient(page, "fr");
@@ -7,7 +7,7 @@ test("a client moves then cancels a booking from 'My appointments'", async ({ pa
   await chooseService(page, HAIRCUT);
   await page.getByTestId("choose-barber").filter({ hasText: "Karim" }).click();
   await openDayWithSlots(page, 1); // not today: it may already be past the change cutoff
-  await page.getByTestId("slot").first().click();
+  await bookSlot(page);
   await expect(page.getByTestId("confirmation")).toBeVisible();
 
   await openHeaderMenu(page);
@@ -20,7 +20,7 @@ test("a client moves then cancels a booking from 'My appointments'", async ({ pa
   await booking.getByTestId("reschedule").click();
   await expect(page.getByRole("heading", { name: "Déplacer le rendez-vous" })).toBeVisible();
   await openDayWithSlots(page, 1);
-  await page.getByTestId("slot").last().click();
+  await bookSlot(page, page.getByTestId("slot").last());
   await expect(page.getByRole("status")).toHaveText("Rendez-vous déplacé.");
   await expect(page.getByTestId("upcoming-booking")).toHaveCount(1);
   await expect(page.getByTestId("upcoming-booking")).toContainText("Karim");

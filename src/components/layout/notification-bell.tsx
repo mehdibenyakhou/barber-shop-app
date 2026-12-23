@@ -63,24 +63,24 @@ export function NotificationBell({ userId, locale, timeZone, initial }: Props) {
     <div className="relative" ref={panel}>
       <button
         type="button"
-        className="btn btn-ghost btn-sm relative"
+        className="icon-btn"
         aria-label={t("open", { count: unread })}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         data-testid="notification-bell"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current" strokeWidth={1.8}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current" strokeWidth={1.4}>
           <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
           <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
         </svg>
         {unread > 0 ? (
-          <span className="absolute -end-1 -top-1 min-w-5 rounded-full bg-gold px-1 text-center text-xs font-bold text-black" data-testid="notification-count">
+          <span className="absolute end-0 top-0 min-w-5 rounded-full bg-gold px-1 text-center text-xs font-bold text-ink" data-testid="notification-count">
             {unread}
           </span>
         ) : null}
       </button>
       {open ? (
-        <div className="choice-card fixed inset-x-2 top-16 z-30 flex flex-col gap-2 bg-neutral-950/95 p-3 text-sm shadow-2xl backdrop-blur sm:absolute sm:inset-x-auto sm:start-0 sm:top-auto sm:mt-2 sm:w-80" role="dialog" aria-label={t("title")}>
+        <div className="card fixed inset-x-2 top-(--header-h) z-30 flex flex-col gap-2 p-4 text-sm sm:absolute sm:inset-x-auto sm:end-0 sm:top-auto sm:mt-2 sm:w-80" role="dialog" aria-label={t("title")}>
           <div className="flex items-center justify-between">
             <span className="font-semibold">{t("title")}</span>
             {unread > 0 ? (

@@ -65,18 +65,18 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
       ) : null}
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="rounded-md border border-neutral-200 p-3">
+        <div className="choice-card">
           <dt className="text-xs text-neutral-600">{t("visits")}</dt>
           <dd className="text-lg font-semibold" data-testid="visit-count">{visits}</dd>
         </div>
-        <div className="rounded-md border border-neutral-200 p-3">
+        <div className="choice-card">
           <dt className="text-xs text-neutral-600">{t("totalSpent")}</dt>
           <dd className="text-lg font-semibold" data-testid="total-spent">
             {formatMoney(money(totalSpent(history), shop.currency), locale)}
           </dd>
         </div>
         {card?.rules.enabled ? (
-          <div className="rounded-md border border-neutral-200 p-3">
+          <div className="choice-card">
             <dt className="text-xs text-neutral-600">{tLoyalty("title")}</dt>
             <dd className="text-lg font-semibold" dir="ltr" data-testid="client-stamps">
               {card.progress.stamps}/{card.progress.required}
@@ -87,7 +87,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
       </dl>
 
       {card?.rules.enabled && card.progress.full ? (
-        <form action={redeemRewardAction} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold/50 bg-gold/10 p-3 text-sm">
+        <form action={redeemRewardAction} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold/50 bg-surface p-3 text-sm">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="clientId" value={client.id} />
           <span>{tLoyalty("staffFull", { reward: card.rules.reward[locale] ?? tLoyalty("defaultReward") })}</span>
@@ -98,7 +98,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
       ) : null}
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium">{t("notes")}</h2>
+        <h2 className="section-title">{t("notes")}</h2>
         <form action={addNoteAction} className="flex flex-col gap-2">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="clientId" value={client.id} />
@@ -115,7 +115,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
         ) : (
           <ul className="flex flex-col gap-2">
             {notes.map((n) => (
-              <li key={n.id} className="rounded-md border border-neutral-200 p-3 text-sm" data-testid="note">
+              <li key={n.id} className="choice-card text-sm" data-testid="note">
                 <p className="whitespace-pre-line">{n.body}</p>
                 <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500">
                   <span>
@@ -139,11 +139,11 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium">{t("history")}</h2>
+        <h2 className="section-title">{t("history")}</h2>
         {history.length === 0 ? (
           <p className="text-sm text-neutral-500">{t("noHistory")}</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-neutral-200 rounded-md border border-neutral-200 text-sm">
+          <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface text-sm">
             {history.map((v) => (
               <li key={v.id} className="flex flex-wrap justify-between gap-2 p-3" data-testid="visit">
                 <span>
@@ -159,7 +159,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium">{t("edit")}</h2>
+        <h2 className="section-title">{t("edit")}</h2>
         <form action={updateClientAction} className="flex max-w-md flex-col gap-3">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="id" value={client.id} />

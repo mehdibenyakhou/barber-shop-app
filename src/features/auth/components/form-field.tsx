@@ -20,7 +20,7 @@ export function FormField({ label, name, type = "text", autoComplete, required, 
         required={required}
         dir={dir}
         defaultValue={defaultValue}
-        className="rounded-md border border-neutral-300 px-3 py-2"
+        className="min-h-11 rounded-md border border-neutral-300 px-3 py-2"
       />
       {hint ? <span className="text-xs text-neutral-500">{hint}</span> : null}
     </label>

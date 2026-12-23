@@ -40,7 +40,7 @@ export default async function SettingsPage() {
   return (
     <main className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <h1 className="page-title">{t("title")}</h1>
         <p className="text-sm text-neutral-600">{t("intro")}</p>
       </div>
       <ActionForm action={saveSettingsAction} submitLabel={t("save")} className="flex flex-col gap-5">

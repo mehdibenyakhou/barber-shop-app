@@ -13,7 +13,7 @@ type Search = { day?: string; view?: string; done?: string; error?: string };
 const statusStyle: Record<ScheduleAppointment["status"], string> = {
   booked: "border-neutral-300 bg-surface",
   done: "border-green-300 bg-green-50",
-  cancelled: "border-neutral-200 bg-neutral-50 text-neutral-500 line-through",
+  cancelled: "border-line bg-neutral-50 text-neutral-500 line-through",
   no_show: "border-amber-300 bg-amber-50",
 };
 
@@ -147,7 +147,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
             const own = appointments.filter((a) => a.barberId === b.id);
             return (
               <section key={b.id} className="flex w-64 shrink-0 flex-col gap-2" data-testid="barber-column">
-                <h2 className="font-medium">{b.display_name}</h2>
+                <h2 className="section-title">{b.display_name}</h2>
                 {own.length === 0 ? <p className="text-sm text-neutral-500">{t("empty")}</p> : own.map((a) => card(a, false))}
               </section>
             );
@@ -159,7 +159,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
             const ofDay = appointments.filter((a) => shopDayKey(a.startsAt, shop.timezone) === d);
             return (
               <section key={d} className="flex flex-col gap-2" data-testid="week-day">
-                <h2 className="font-medium">
+                <h2 className="section-title">
                   <Link href={query(d, "day")}>{dayTitle(d)}</Link>
                 </h2>
                 {ofDay.length === 0 ? (

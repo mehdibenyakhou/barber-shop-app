@@ -52,13 +52,13 @@ test("a barber books a client by phone, marks a no-show, then cancels after conf
   await expect(card.getByTestId("appointment-status")).toHaveText("Annulé");
 });
 
-test("work screens have no 3D backdrop", async ({ page }) => {
+test("work screens have no visitor navigation or footer", async ({ page }) => {
   await signIn(page, "owner@salon.test");
   await expect(page).toHaveURL(/\/fr$/);
   for (const path of ["/fr/staff", "/fr/owner/products"]) {
     await page.goto(path);
     await expect(page.getByRole("navigation").first()).toBeVisible();
-    await expect(page.getByTestId("page-backdrop-3d")).toHaveCount(0);
+    await expect(page.getByRole("contentinfo")).toHaveCount(0);
   }
 });
 
