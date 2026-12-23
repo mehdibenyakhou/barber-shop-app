@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminClient, anonClient, randomPhone, SEED, signedIn, unique } from "./helpers";
+import { adminClient, anonClient, confirmPhone, randomPhone, SEED, signedIn, unique } from "./helpers";
 import { signUpClient } from "@/features/auth/service";
 
 const SHOP = "00000000-0000-0000-0000-000000000001";
@@ -94,6 +94,7 @@ describe("who sees client files and notes", () => {
     expect((await karim.from("client_notes").select("body").eq("client_id", fileId)).data).toHaveLength(1);
 
     expect((await client.from("clients").select("id").eq("id", fileId)).data).toEqual([]);
+    await confirmPhone(profileId);
     expect((await client.rpc("own_client_id")).data).toBe(fileId);
     expect((await client.from("client_notes").select("body").eq("client_id", fileId)).data).toEqual([]);
     expect((await client.from("client_notes").insert({ shop_id: SHOP, client_id: fileId, author_id: profileId, body: "x" })).error).not.toBeNull();

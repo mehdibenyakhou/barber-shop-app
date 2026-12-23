@@ -505,13 +505,16 @@
       "saved": "File saved.",
       "note": "Note added.",
       "noteDeleted": "Note deleted.",
-      "reward": "Reward given. The stamps were taken off the card."
+      "reward": "Reward given. The stamps were taken off the card.",
+      "phone": "Number confirmed. The client now sees their card.",
+      "phoneUndone": "Confirmation undone."
     },
     "error": {
       "form": "Check the name, phone and email.",
       "phoneTaken": "This number already belongs to another file.",
       "note": "Could not save the note.",
-      "reward": "The card is not full."
+      "reward": "The card is not full.",
+      "phone": "This number could not be confirmed."
     },
     "absent": "Absent clients"
   },
@@ -620,7 +623,7 @@
     "none": "No absent clients.",
     "lastVisit": "Last visit {days} days ago ({date})",
     "stamps": "{count, plural, one {# stamp} other {# stamps}}",
-    "noAccount": "No account: call them",
+    "noAccount": "No confirmed account: call them",
     "remind": "Send a reminder",
     "remindedOn": "Reminder sent on {date}",
     "reminded": "Reminder sent. The client will see it in the app.",
@@ -638,6 +641,33 @@
     "androidConfirm": "Confirm.",
     "inAppIos": "You are inside another app. Open this page in Safari first, from the ••• menu.",
     "inAppAndroid": "You are inside another app. Open this page in Chrome first, from the ⋮ menu."
+  },
+  "Phone": {
+    "waitingTitle": "Number to confirm",
+    "waiting": "Your stamps and the appointments booked by phone will show once your number {phone} is confirmed.",
+    "inShop": "It is free and quick: ask the shop to confirm it at your next visit.",
+    "sendSms": "Get a code by SMS",
+    "sending": "Sending…",
+    "codeSent": "A code was sent by SMS to {phone}.",
+    "code": "6-digit code",
+    "confirm": "Confirm",
+    "resend": "Send another code",
+    "recaptcha": "Protected by Google reCAPTCHA.",
+    "errors": {
+      "wait": "Wait a minute before asking for another code.",
+      "too_many": "Too many codes asked for today. Ask the shop to confirm your number.",
+      "daily_limit": "No SMS left for today. Try again tomorrow or ask the shop to confirm your number.",
+      "send_failed": "The SMS could not be sent. Ask the shop to confirm your number.",
+      "wrong_code": "Wrong code.",
+      "code_expired": "This code is no longer valid. Ask for another one.",
+      "nothing_to_confirm": "Nothing to confirm. Reload the page.",
+      "unexpected": "Something went wrong. Try again."
+    },
+    "staffTitle": "Account number to confirm: {phone}",
+    "staffHow": "Call this number in front of the client: if their phone rings, confirm. They will then see their stamps and the appointments booked by phone.",
+    "staffConfirm": "Confirm the number",
+    "staffConfirmed": "Number confirmed",
+    "staffUndo": "Undo the confirmation"
   },
   "Nav": {
     "label": "Main navigation",

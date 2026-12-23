@@ -50,6 +50,15 @@ export async function newClient(page: Page, locale: "fr" | "ar") {
   await expect(page.getByTestId("user-name")).toBeVisible({ timeout: 15_000 });
 }
 
+/** The seeded client, whose phone number is confirmed: the loyalty card shows. */
+export async function confirmedClient(page: Page, locale: "fr" | "ar") {
+  await page.goto(`/${locale}/login`);
+  await page.locator('input[name="identifier"]').fill("0550000004");
+  await page.locator('input[name="password"]').fill("Password123!");
+  await page.locator('button[type="submit"]').click();
+  await expect(page.getByTestId("user-name")).toBeVisible({ timeout: 15_000 });
+}
+
 /**
  * Clicks a random free slot of the open day; if another test took it meanwhile
  * ("slot taken"), tries again with the fresh slots. Returns the day booked.

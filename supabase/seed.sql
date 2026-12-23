@@ -71,3 +71,5 @@ insert into public.stock_movements (shop_id, product_id, delta, reason, note) va
 
 -- Loyalty card on for local development (off by default for a real shop).
 update public.shops set loyalty_enabled = true where id = '00000000-0000-0000-0000-000000000001';
+-- The test client's phone number is already confirmed: their loyalty card shows.
+update public.profiles set phone_confirmed_at = now() where id = '10000000-0000-0000-0000-000000000004';

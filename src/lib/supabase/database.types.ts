@@ -353,17 +353,23 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"email": string | null,"full_name": string,"id": string,"locale": string,"phone": string | null,"role": Database["public"]['Enums']["app_role"],"shop_id": string,"updated_at": string
+                    "created_at": string,"email": string | null,"full_name": string,"id": string,"locale": string,"phone": string | null,"phone_confirmed_at": string | null,"phone_confirmed_by": string | null,"role": Database["public"]['Enums']["app_role"],"shop_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"email"?: string | null,"full_name": string,"id": string,"locale"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"shop_id": string,"updated_at"?: string
+                    "created_at"?: string,"email"?: string | null,"full_name": string,"id": string,"locale"?: string,"phone"?: string | null,"phone_confirmed_at"?: string | null,"phone_confirmed_by"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"shop_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"email"?: string | null,"full_name"?: string,"id"?: string,"locale"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"shop_id"?: string,"updated_at"?: string
+                    "created_at"?: string,"email"?: string | null,"full_name"?: string,"id"?: string,"locale"?: string,"phone"?: string | null,"phone_confirmed_at"?: string | null,"phone_confirmed_by"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"shop_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "profiles_phone_confirmed_by_fkey"
+      columns: ["phone_confirmed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "profiles_shop_id_fkey"
       columns: ["shop_id"]
 isOneToOne: false
@@ -580,11 +586,17 @@ isOneToOne: false
               "appointment_id": string,"barber_name": string,"price_amount": number,"service_name_ar": string,"service_name_en": string,"service_name_fr": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"]
             }[]
                            },
+"confirm_client_phone":
+{ Args: { "p_client_id": string,"p_confirmed": boolean }; Returns: undefined
+                           },
+"confirm_phone_by_sms":
+{ Args: { "p_phone": string,"p_profile_id": string }; Returns: boolean
+                           },
 "loyalty_balance":
 { Args: { "p_client_id": string }; Returns: number
                            },
 "own_client_id":
-{ Args: never; Returns: string
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "redeem_loyalty_reward":
 { Args: { "p_client_id": string }; Returns: number
@@ -601,8 +613,14 @@ isOneToOne: false
 "reschedule_appointment":
 { Args: { "p_appointment_id": string,"p_starts_at": string }; Returns: undefined
                            },
+"reserve_phone_sms":
+{ Args: { "p_profile_id": string }; Returns: Json
+                           },
 "run_reminders":
 { Args: { "p_now"?: string }; Returns: number
+                           },
+"save_phone_sms":
+{ Args: { "p_id": string,"p_session_info": string }; Returns: undefined
                            },
 "search_clients":
 { Args: { "p_query": string }; Returns: {
@@ -629,6 +647,9 @@ isOneToOne: false
                            },
 "start_walk_in":
 { Args: { "p_barber_id"?: string,"p_walk_in_id": string }; Returns: string
+                           },
+"try_phone_sms":
+{ Args: { "p_profile_id": string }; Returns: string
                            }
           }
           Enums: {

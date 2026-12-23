@@ -5,6 +5,7 @@ import { Field } from "@/components/ui/field";
 import { serviceName } from "@/features/catalogue/schemas";
 import { addNoteAction, deleteNoteAction, updateClientAction } from "@/features/clients/actions";
 import { loadClient, loadHistory, loadNotes, totalSpent } from "@/features/clients/queries";
+import { StaffPhoneCheck } from "@/features/phone/components/staff-phone-check";
 import { redeemRewardAction } from "@/features/loyalty/actions";
 import { loadCard } from "@/features/loyalty/queries";
 import { Link } from "@/i18n/navigation";
@@ -15,8 +16,8 @@ import { formatMoney, money } from "@/lib/money";
 
 type Search = { done?: string; error?: string };
 
-const doneKeys = ["saved", "note", "noteDeleted", "reward"] as const;
-const errorKeys = ["form", "phoneTaken", "note", "reward"] as const;
+const doneKeys = ["saved", "note", "noteDeleted", "reward", "phone", "phoneUndone"] as const;
+const errorKeys = ["form", "phoneTaken", "note", "reward", "phone"] as const;
 
 export default async function ClientFilePage({ params, searchParams }: PageProps<"/[locale]/staff/clients/[id]">) {
   const { id } = await params;
@@ -63,6 +64,8 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
           {t(`error.${error}`)}
         </p>
       ) : null}
+
+      {client.account ? <StaffPhoneCheck clientId={client.id} {...client.account} /> : null}
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="choice-card">

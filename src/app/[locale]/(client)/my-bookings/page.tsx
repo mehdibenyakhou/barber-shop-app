@@ -7,6 +7,8 @@ import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { signOutAction } from "@/features/auth/actions";
 import { cancelBookingAction } from "@/features/booking/actions";
 import { loadBookingCatalogue, loadMyBookings } from "@/features/booking/queries";
+import { PhoneNotice } from "@/features/phone/components/phone-notice";
+import { phoneToConfirm } from "@/features/phone/queries";
 import { serviceName } from "@/features/catalogue/schemas";
 import { loadOwnCard } from "@/features/loyalty/queries";
 import { Link } from "@/i18n/navigation";
@@ -33,10 +35,11 @@ async function Bookings({ searchParams }: { searchParams: Promise<Search> }) {
   const userId = claims?.claims.sub;
   if (!userId) redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/my-bookings`)}`);
 
-  const [{ shop, services, barbers }, bookings, { data: profile }] = await Promise.all([
+  const [{ shop, services, barbers }, bookings, { data: profile }, unconfirmed] = await Promise.all([
     loadBookingCatalogue(),
     loadMyBookings(userId),
     supabase.from("profiles").select("full_name, phone, email").eq("id", userId).single(),
+    phoneToConfirm(userId),
   ]);
   const card = await loadOwnCard(userId);
   const now = new Date().getTime();
@@ -161,7 +164,8 @@ async function Bookings({ searchParams }: { searchParams: Promise<Search> }) {
         </div>
 
         <aside className="flex flex-col gap-6">
-          {card?.rules.enabled ? (
+          {unconfirmed ? <PhoneNotice phone={unconfirmed} /> : null}
+          {card?.rules.enabled && !unconfirmed ? (
             <section className="stamp-card flex flex-col gap-4 rounded-xl p-6" aria-labelledby="loyalty">
               <div className="flex items-baseline justify-between gap-4">
                 <h2 id="loyalty" className="section-title">
