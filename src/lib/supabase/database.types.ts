@@ -543,6 +543,9 @@ isOneToOne: false
 "loyalty_balance":
 { Args: { "p_client_id": string }; Returns: number
                            },
+"own_client_id":
+{ Args: never; Returns: string
+                           },
 "redeem_loyalty_reward":
 { Args: { "p_client_id": string }; Returns: number
                            },

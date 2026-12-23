@@ -47,7 +47,7 @@ export async function bookAction(formData: FormData): Promise<void> {
     p_starts_at: startsAt,
   });
   if (error || !id) {
-    const reason = error?.code === "23P01" ? "taken" : "unavailable";
+    const reason = error?.code === "23P01" ? "taken" : error?.code === "P0011" ? "limit" : "unavailable";
     redirect(`${back}&error=${reason}`);
   }
   redirect(`/${locale}/book/confirmed?id=${id}`);
