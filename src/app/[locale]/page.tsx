@@ -109,7 +109,7 @@ async function Services({ services, currency, photos }: { services: HomeService[
   return (
     <section id="services" className="wrap py-(--section)" aria-labelledby="home-services">
       <SectionHead id="home-services" title={t("servicesTitle")} text={t("servicesSubtitle")} />
-      <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {services.map((s, i) => {
           const kind = serviceKind(s);
           const wide = wideCard(i, services.length);
@@ -123,7 +123,7 @@ async function Services({ services, currency, photos }: { services: HomeService[
                   className="h-72 rounded-xl lg:h-96"
                 />
                 <span className="mt-5 flex items-baseline justify-between gap-4">
-                  <span className="section-title">{serviceName(s, locale)}</span>
+                  <span className="section-title min-w-0 wrap-anywhere">{serviceName(s, locale)}</span>
                   <span className="shrink-0 text-lg text-gold tabular-nums">{formatMoney({ amount: s.priceAmount, currency }, locale)}</span>
                 </span>
                 <span className="mt-2 mb-5 max-w-md text-neutral-600">{tServices(kind)}</span>
