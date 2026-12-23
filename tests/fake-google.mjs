@@ -13,7 +13,7 @@ createServer(async (request, response) => {
     const hidden = [...url.searchParams].map(([k, v]) => `<input type="hidden" name="${escape(k)}" value="${escape(v)}">`).join("");
     response.setHeader("content-type", "text/html; charset=utf-8");
     return response.end(`<title>Fake Google</title><form action="/choose">${hidden}
-      <input name="sub" aria-label="sub"><input name="email" aria-label="email"><input name="name" aria-label="name">
+      <input name="sub" aria-label="sub"><input name="email" aria-label="email"><input name="name" aria-label="name"><input name="hd" aria-label="hd">
       <button name="answer" value="ok">Allow</button><button name="answer" value="no">Cancel</button></form>`);
   }
   if (url.pathname === "/choose") {
@@ -43,6 +43,7 @@ createServer(async (request, response) => {
     const claims = {
       iss: "https://accounts.google.com", aud: asked.client_id, exp: Math.floor(Date.now() / 1000) + 3600,
       nonce: asked.nonce, sub: asked.sub, email: asked.email, email_verified: true, name: asked.name,
+      ...(asked.hd ? { hd: asked.hd } : {}),
     };
     const part = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
     return response.end(JSON.stringify({ id_token: `${part({ alg: "none" })}.${part(claims)}.fake` }));

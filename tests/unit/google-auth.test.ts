@@ -55,7 +55,19 @@ describe("Google's answer", () => {
 
   it("gives the person's identity", async () => {
     answer(good);
-    expect(await exchange()).toEqual({ sub: "123", email: "amine@gmail.com", name: "Amine" });
+    expect(await exchange()).toEqual({ sub: "123", email: "amine@gmail.com", name: "Amine", ownsEmail: true });
+  });
+
+  it("says whether Google runs the mailbox", async () => {
+    const cases = [
+      [{ email: "a@salon.example", hd: "salon.example" }, true],
+      [{ email: "a@yahoo.example" }, false],
+      [{ email: "a@gmail.com.evil.example" }, false],
+    ] as const;
+    for (const [change, ownsEmail] of cases) {
+      answer({ ...good, ...change });
+      expect((await exchange()).ownsEmail, change.email).toBe(ownsEmail);
+    }
   });
 
   it("is refused when any check fails", async () => {

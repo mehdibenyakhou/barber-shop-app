@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { disposeTree, makeComb, makeScissors, makeStripeTexture } from "@/components/three/barber-props";
+import { disposeTree, hasHardwareWebGL, makeComb, makeScissors, makeStripeTexture } from "@/components/three/barber-props";
 
 /**
  * Original 3D hero: a glass barber pole with turning stripes, chrome caps,
@@ -18,12 +18,13 @@ export function BarberPoleScene({ className }: { className?: string }) {
     let cleanup = () => {};
 
     (async () => {
+      // Without a real GPU the scene freezes the page: keep the gradient instead.
+      if (!hasHardwareWebGL()) return;
       const THREE = await import("three");
       const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
       if (disposed) return;
 
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      // Software-only WebGL (no GPU) would make the page sluggish: keep the gradient instead.
       const renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: true,
