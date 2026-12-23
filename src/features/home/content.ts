@@ -31,7 +31,7 @@ export type HomeService = {
   priceAmount: number;
 };
 
-export type HomeData = { currency: string; content: HomeContent; services: HomeService[] };
+export type HomeData = { shopName: string | null; currency: string; content: HomeContent; services: HomeService[] };
 
 /**
  * Public data of the home page, cached and refreshed when the owner saves
@@ -51,7 +51,7 @@ export async function loadHomeData(): Promise<HomeData> {
   }
 }
 
-export const EMPTY_HOME: HomeData = { currency: "DZD", content: {}, services: [] };
+export const EMPTY_HOME: HomeData = { shopName: null, currency: "DZD", content: {}, services: [] };
 
 async function fetchHomeData(): Promise<HomeData> {
   const env = publicEnv();
@@ -60,7 +60,7 @@ async function fetchHomeData(): Promise<HomeData> {
   });
   const { data: shop, error } = await supabase
     .from("shops")
-    .select("id, currency, home_content")
+    .select("id, name, currency, home_content")
     .eq("slug", env.NEXT_PUBLIC_SHOP_SLUG)
     .maybeSingle();
   if (error) throw error;
@@ -76,6 +76,7 @@ async function fetchHomeData(): Promise<HomeData> {
   if (servicesError) throw servicesError;
   const content = homeContentSchema.safeParse(shop.home_content);
   return {
+    shopName: shop.name,
     currency: shop.currency,
     content: content.success ? content.data : {},
     services: (services ?? []).map((s) => ({

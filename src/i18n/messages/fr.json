@@ -459,5 +459,18 @@
     "remindedOn": "Rappel envoyé le {date}",
     "reminded": "Rappel envoyé. Le client le verra dans l'application.",
     "remindError": "Rappel impossible : client revenu ou déjà relancé cette semaine."
+  },
+  "Install": {
+    "button": "Ajouter à l'écran d'accueil",
+    "hint": "Ouvrez {shop} en un geste, sans passer par le navigateur.",
+    "done": "C'est fait ! L'icône du salon est sur votre écran d'accueil.",
+    "iosShare": "Touchez le bouton Partager. S'il n'est pas visible, touchez d'abord ••• en bas de l'écran.",
+    "iosAdd": "Faites défiler la liste, puis touchez « Sur l'écran d'accueil ».",
+    "iosConfirm": "Touchez « Ajouter ».",
+    "androidMenu": "Ouvrez le menu ⋮ du navigateur.",
+    "androidAdd": "Touchez « Ajouter à l'écran d'accueil » ou « Installer l'application ».",
+    "androidConfirm": "Confirmez.",
+    "inAppIos": "Vous êtes dans une autre application. Ouvrez d'abord cette page dans Safari, depuis le menu •••.",
+    "inAppAndroid": "Vous êtes dans une autre application. Ouvrez d'abord cette page dans Chrome, depuis le menu ⋮."
   }
 }
