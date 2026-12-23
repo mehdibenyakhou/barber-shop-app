@@ -108,5 +108,8 @@ export async function resetPasswordForShopUser(params: {
   const { error } = await params.admin.auth.admin.updateUserById(params.targetUserId, {
     password: params.newPassword,
   });
-  return error ? { ok: false, error: "unexpected" } : { ok: true };
+  if (error) return { ok: false, error: "unexpected" };
+  // A linked Google account would still open the account: it must prove the new password again.
+  const { error: unlinkError } = await params.admin.from("google_accounts").delete().eq("profile_id", params.targetUserId);
+  return unlinkError ? { ok: false, error: "unexpected" } : { ok: true };
 }
