@@ -24,6 +24,12 @@ export function chooseService(page: Page, id: string) {
   return page.locator(`[data-testid="choose-service"][href*="service=${id}"]`).click();
 }
 
+/** Picks a free time (the first one by default), then confirms the appointment. */
+export async function bookSlot(page: Page, slot = page.getByTestId("slot").first()) {
+  await slot.click();
+  await page.getByTestId("confirm-booking").click();
+}
+
 /** On a phone the account links and sign-out sit behind the header's menu button. */
 export async function openHeaderMenu(page: Page) {
   const button = page.getByTestId("header-menu-button");
@@ -37,7 +43,7 @@ export async function newClient(page: Page, locale: "fr" | "ar") {
   // Pages from browser.newPage() skip the fixture: wait for hydration here too.
   await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
   await page.locator('input[name="fullName"]').fill("Client E2E");
-  await page.locator('input[name="phone"]').fill(phone);
+  await page.locator('input[name="identifier"]').fill(phone);
   await page.locator('input[name="password"]').fill("Password123!");
   await page.locator('button[type="submit"]').click();
   // Creating the account is slower than a sign-in when several tests run at once.
@@ -66,7 +72,7 @@ export async function bookAFreeSlot(page: Page): Promise<string> {
       await openDayWithSlots(page, 1);
       continue;
     }
-    await slots.nth(Math.floor(Math.random() * count)).click();
+    await bookSlot(page, slots.nth(Math.floor(Math.random() * count)));
     // Inside <main>: Next.js's route announcer also has role="alert".
     await expect(page.getByTestId("confirmation").or(page.getByRole("main").getByRole("alert"))).toBeVisible({ timeout: 15_000 });
     if (await page.getByTestId("confirmation").isVisible()) return day;

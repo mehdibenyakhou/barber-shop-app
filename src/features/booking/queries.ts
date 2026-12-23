@@ -77,6 +77,14 @@ export async function loadDaySlots(params: {
   });
 }
 
+/** ISO weekdays on which at least one of the barbers works. */
+export async function loadOpenWeekdays(barberIds: string[]): Promise<Set<number>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("working_hours").select("weekday").in("barber_id", barberIds);
+  if (error) throw error;
+  return new Set(data.map((h) => h.weekday));
+}
+
 /** The next `count` calendar days in the shop time zone, starting today. */
 export function nextDays(now: Date, timeZone: string, count: number): string[] {
   const days: string[] = [];

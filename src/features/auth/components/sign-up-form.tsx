@@ -17,8 +17,7 @@ export function SignUpForm() {
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="next" value={next} />
       <FormField label={t("fullName")} name="fullName" autoComplete="name" required />
-      <FormField label={t("phone")} name="phone" type="tel" autoComplete="tel" required dir="ltr" hint={t("phoneHint")} />
-      <FormField label={t("emailOptional")} name="email" type="email" autoComplete="email" dir="ltr" />
+      <FormField label={t("identifier")} name="identifier" autoComplete="username" required dir="ltr" hint={t("identifierHint")} />
       <FormField label={t("password")} name="password" type="password" autoComplete="new-password" required hint={t("passwordHint")} />
       {state.error ? (
         <p role="alert" className="text-sm text-red-700">

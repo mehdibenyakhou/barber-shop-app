@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { normalizeEmail, normalizePhone } from "@/lib/auth/identifier";
+import { parseIdentifier } from "@/lib/auth/identifier";
 import { locales } from "@/i18n/routing";
 
 export const MIN_PASSWORD_LENGTH = 8;
@@ -7,10 +7,12 @@ export const MIN_PASSWORD_LENGTH = 8;
 const locale = z.enum(locales);
 
 /** Only same-site paths such as /fr/book?..., never another site. */
-const safeNext = z
+export const safeNext = z
   .string()
   .optional()
   .transform((value) => (value && /^\/(fr|ar|en)(\/|\?|$)/.test(value) && !value.startsWith("//") ? value : undefined));
+
+const fullNameField = z.string().trim().min(1).max(120);
 
 export const signInSchema = z.object({
   locale,
@@ -19,34 +21,32 @@ export const signInSchema = z.object({
   next: safeNext,
 });
 
-export const signUpSchema = z.object({
-  locale,
-  fullName: z.string().trim().min(1).max(120),
-  phone: z
-    .string()
-    .transform((value, ctx) => {
-      const phone = normalizePhone(value);
-      if (!phone) {
-        ctx.addIssue({ code: "custom", message: "invalid_phone" });
-        return z.NEVER;
-      }
-      return phone;
-    }),
-  email: z
-    .string()
-    .optional()
-    .transform((value, ctx) => {
-      if (!value || value.trim() === "") return undefined;
-      const email = normalizeEmail(value);
-      if (!email) {
-        ctx.addIssue({ code: "custom", message: "invalid_email" });
-        return z.NEVER;
-      }
-      return email;
-    }),
-  password: z.string().min(MIN_PASSWORD_LENGTH, "password_too_short").max(200),
-  next: safeNext,
-});
+const newPasswordField = z.string().min(MIN_PASSWORD_LENGTH, "password_too_short").max(200);
 
-export type SignInInput = z.infer<typeof signInSchema>;
-export type SignUpInput = z.infer<typeof signUpSchema>;
+/** One identifier is enough: an e-mail or a phone number, as on the login page. */
+export const signUpSchema = z
+  .object({
+    locale,
+    fullName: fullNameField,
+    identifier: z.string().transform((value, ctx) => {
+      const parsed = parseIdentifier(value);
+      if (!parsed) {
+        ctx.addIssue({ code: "custom", message: "invalid_identifier" });
+        return z.NEVER;
+      }
+      return parsed;
+    }),
+    password: newPasswordField,
+    next: safeNext,
+  })
+  .transform(({ identifier, ...rest }) => ({
+    ...rest,
+    phone: identifier.kind === "phone" ? identifier.phone : undefined,
+    email: identifier.kind === "email" ? identifier.email : undefined,
+  }));
+
+/** After Google, when an account already uses the address. */
+export const googleLinkSchema = signInSchema.pick({ locale: true, password: true });
+
+/** After Google, to replace a password it removed. */
+export const googlePasswordSchema = z.object({ locale, password: newPasswordField });

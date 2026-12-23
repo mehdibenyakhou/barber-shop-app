@@ -18,7 +18,7 @@ for (const locale of ["fr", "ar"] as const) {
     await client.goto(`/${locale}/signup`);
     await client.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
     await client.locator('input[name="fullName"]').fill(clientName);
-    await client.locator('input[name="phone"]').fill(`07${Math.floor(Math.random() * 1e8).toString().padStart(8, "0")}`);
+    await client.locator('input[name="identifier"]').fill(`07${Math.floor(Math.random() * 1e8).toString().padStart(8, "0")}`);
     await client.locator('input[name="password"]').fill("Password123!");
     await client.locator('button[type="submit"]').click();
     await expect(client.getByTestId("user-name")).toHaveText(clientName, { timeout: 15_000 });

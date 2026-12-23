@@ -47,11 +47,11 @@ export default async function ServicesPage() {
 
   return (
     <main className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <h1 className="page-title">{t("title")}</h1>
 
       <ul className="flex flex-col gap-3">
         {(services ?? []).map((service) => (
-          <li key={service.id} className="rounded-lg border border-neutral-200 p-4" data-testid="service-row">
+          <li key={service.id} className="card" data-testid="service-row">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="font-medium">{serviceName(service, locale)}</span>{" "}
@@ -81,8 +81,8 @@ export default async function ServicesPage() {
         ))}
       </ul>
 
-      <section className="rounded-lg border border-dashed border-neutral-300 p-4">
-        <h2 className="mb-3 font-medium">{t("add")}</h2>
+      <section className="card border-dashed!">
+        <h2 className="section-title mb-3">{t("add")}</h2>
         <ActionForm action={saveServiceAction} submitLabel={t("create")} resetOnSuccess>
           {fields()}
         </ActionForm>

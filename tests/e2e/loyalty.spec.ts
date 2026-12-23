@@ -16,7 +16,7 @@ test("a paid visit puts a stamp on the client's card", async ({ page, browser })
   const name = `Fidèle ${Date.now().toString(36)}`;
   await page.goto("/fr/signup");
   await page.locator('input[name="fullName"]').fill(name);
-  await page.locator('input[name="phone"]').fill(phone);
+  await page.locator('input[name="identifier"]').fill(phone);
   await page.locator('input[name="password"]').fill("Password123!");
   await page.locator('button[type="submit"]').click();
   await expect(page.getByTestId("user-name")).toBeVisible({ timeout: 15_000 });

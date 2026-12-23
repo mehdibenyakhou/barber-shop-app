@@ -36,7 +36,7 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
     return (
       <main className="flex max-w-xl flex-col gap-3">
         <h1 className="text-xl font-semibold">{t("newBooking")}</h1>
-        <h2 className="font-medium">{tBooking("step1")}</h2>
+        <h2 className="section-title">{tBooking("step1")}</h2>
         {services.map((s) => (
           <Link key={s.id} href={href({ service: s.id })} className={choice} data-testid="choose-service" data-id={s.id}>
             {serviceName(s, locale)} · {tBooking("minutes", { count: s.duration_minutes })}
@@ -51,7 +51,7 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
       <main className="flex max-w-xl flex-col gap-3">
         <h1 className="text-xl font-semibold">{t("newBooking")}</h1>
         <p className="text-sm text-neutral-600">{serviceName(service, locale)}</p>
-        <h2 className="font-medium">{tBooking("step2")}</h2>
+        <h2 className="section-title">{tBooking("step2")}</h2>
         {barbers.map((b) => (
           <Link key={b.id} href={href({ service: service.id, barber: b.id })} className={choice} data-testid="choose-barber">
             {b.display_name}

@@ -1,6 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseIdentifier, phoneAuthEmail } from "@/lib/auth/identifier";
-import type { SignUpInput } from "./schemas";
 
 export type AuthError =
   | "invalid_credentials"
@@ -46,16 +45,19 @@ export async function signUpClient(params: {
   supabase: SupabaseClient;
   admin: SupabaseClient;
   shopSlug: string;
-  input: Omit<SignUpInput, "next">;
+  /** At least one of phone and email. */
+  input: { locale: string; fullName: string; password: string; phone?: string; email?: string };
 }): Promise<AuthResult> {
   const { input } = params;
+  const email = input.email ?? (input.phone && phoneAuthEmail(input.phone));
+  if (!email) return { ok: false, error: "invalid_identifier" };
 
-  if (await authEmailForPhone(params.admin, input.phone)) {
+  if (input.phone && (await authEmailForPhone(params.admin, input.phone))) {
     return { ok: false, error: "phone_taken" };
   }
 
   const { error } = await params.supabase.auth.signUp({
-    email: input.email ?? phoneAuthEmail(input.phone),
+    email,
     password: input.password,
     options: {
       data: {
@@ -108,5 +110,9 @@ export async function resetPasswordForShopUser(params: {
   const { error } = await params.admin.auth.admin.updateUserById(params.targetUserId, {
     password: params.newPassword,
   });
-  return error ? { ok: false, error: "unexpected" } : { ok: true };
+  if (error) return { ok: false, error: "unexpected" };
+  // A Google account linked earlier must not outlive the reset: only the holder of the account's
+  // own address, or of the new password, can link again.
+  const { error: unlinkError } = await params.admin.from("google_accounts").delete().eq("profile_id", params.targetUserId);
+  return unlinkError ? { ok: false, error: "unexpected" } : { ok: true };
 }

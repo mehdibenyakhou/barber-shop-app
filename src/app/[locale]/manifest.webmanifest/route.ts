@@ -20,8 +20,8 @@ export async function GET(_request: Request, { params }: RouteContext<"/[locale]
     start_url: `/${locale}`,
     scope: "/",
     display: "standalone",
-    background_color: "#0c0b0a",
-    theme_color: "#0c0b0a",
+    background_color: "#090909",
+    theme_color: "#090909",
     icons: (["any", "maskable"] as const).flatMap((purpose) =>
       [192, 512].map((size) => ({ src: `/icons/icon-${size}.png`, sizes: `${size}x${size}`, type: "image/png", purpose })),
     ),

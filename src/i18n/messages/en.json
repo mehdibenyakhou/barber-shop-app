@@ -1,20 +1,63 @@
 {
   "Metadata": {
     "title": "Barber Shop",
-    "description": "Book your haircut online and run the shop."
+    "description": "Haircuts, beard trims and grooming. Book your barber online."
   },
   "Home": {
-    "title": "Welcome to the shop",
-    "subtitle": "Book your haircut in seconds.",
-    "bookCta": "Book an appointment",
+    "title": "LOOK SHARP.\nFEEL GREAT.",
+    "subtitle": "Expert haircuts, precision beard trims and premium grooming services.",
+    "bookCta": "Book your appointment",
     "eyebrow": "Barber shop",
     "feature1": "Haircut",
     "feature2": "Beard",
     "feature3": "Book online 24/7",
-    "servicesTitle": "Our services",
-    "servicesSubtitle": "Indicative prices, book online in seconds.",
+    "servicesTitle": "Cut, shaved and finished by hand.",
+    "servicesSubtitle": "Indicative prices. You pay at the shop, after your visit.",
     "bookService": "Book",
-    "minutes": "{count} min"
+    "minutes": "{count} min",
+    "exploreCta": "Explore services",
+    "barbersTitle": "Meet your barber.",
+    "barbersSubtitle": "Always book the same barber, or let us find the first one free.",
+    "years": "{count, plural, one {# year in the trade} other {# years in the trade}}",
+    "barberRole": "Barber",
+    "bookWith": "Book with {name}",
+    "galleryTitle": "The atmosphere",
+    "photoNote": "Illustrative photos.",
+    "gallery": {
+      "interior": "Barber chairs in a shop",
+      "fade": "Fade cut with clippers",
+      "beard": "A trimmed and shaped beard",
+      "tools": "Barber's tools",
+      "shave": "Traditional shave",
+      "cut": "Scissor cut"
+    },
+    "reviewsTitle": "They say it better than we do.",
+    "rating": "{count} out of 5",
+    "whyTitle": "Why choose us",
+    "why": {
+      "quality": {
+        "title": "Premium quality",
+        "text": "One slot per client, for the time announced. Nobody is rushed."
+      },
+      "barbers": {
+        "title": "Experienced barbers",
+        "text": "You choose yours, and find them again at every visit."
+      },
+      "booking": {
+        "title": "Easy online booking",
+        "text": "Live free times, day and night. Move or cancel from your account."
+      },
+      "service": {
+        "title": "Professional service",
+        "text": "Price and duration shown before you book, and a reminder before you come."
+      },
+      "satisfaction": {
+        "title": "Your satisfaction first",
+        "text": "We adjust until you like what the mirror shows."
+      }
+    },
+    "closingTitle": "Your chair is waiting.",
+    "galleryOwn": "Photo of the shop {n}"
   },
   "LanguageSwitcher": {
     "label": "Language",
@@ -24,7 +67,8 @@
   },
   "NotFound": {
     "title": "Page not found",
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "text": "This address leads nowhere."
   },
   "Auth": {
     "signInTitle": "Sign in",
@@ -38,22 +82,62 @@
     "password": "Password",
     "passwordHint": "At least 8 characters",
     "fullName": "Full name",
-    "phone": "Phone number",
-    "phoneHint": "Example: 0555 12 34 56",
-    "emailOptional": "Email (optional)",
     "noAccount": "No account yet?",
     "haveAccount": "Already have an account?",
     "errors": {
       "invalid_credentials": "Wrong identifier or password.",
       "invalid_identifier": "Enter a valid email or phone number.",
-      "invalid_phone": "Invalid phone number.",
-      "invalid_email": "Invalid email address.",
       "password_too_short": "The password must be at least 8 characters.",
       "phone_taken": "This number is already used by an account.",
       "email_taken": "This email is already used by an account.",
       "forbidden": "Action not allowed.",
       "invalid_form": "Check the form fields.",
       "unexpected": "Something went wrong. Please try again."
+    },
+    "welcomeTitle": "A chair is waiting for you.",
+    "welcomeText": "Book, move your appointments and follow your loyalty card from one account."
+  },
+  "Google": {
+    "or": "or",
+    "button": "Continue with Google",
+    "inApp": "To use Google, open this page in Chrome or Safari: tap the menu at the top of the screen, then “Open in browser”.",
+    "linkTitle": "Link my account",
+    "passwordTitle": "You are signed in",
+    "signedInAs": "Signed in to Google as",
+    "emailKnown": "An account already uses this email. Enter its password once: after that, Google is enough.",
+    "link": "Link and sign in",
+    "passwordRemoved": "Your account now opens with Google. To protect it, we turned off its old password.",
+    "continue": "Continue",
+    "choosePassword": "Choose a new password (optional)",
+    "newPassword": "New password",
+    "savePassword": "Save and continue",
+    "errors": {
+      "google_cancelled": "Sign-in with Google was cancelled.",
+      "google_expired": "The sign-in with Google expired. Please try again.",
+      "google_failed": "Google could not sign you in. Try again, or use your password."
+    }
+  },
+  "Privacy": {
+    "title": "Privacy",
+    "data": {
+      "title": "What we keep",
+      "text": "Your name, your email or phone number, your visits, your payments at the shop, your loyalty stamps and the shop's notes about your haircuts. Your password is encrypted: nobody can read it. No bank card data is stored."
+    },
+    "google": {
+      "title": "If you use Google",
+      "text": "Google gives us your name, your email address and the ID of your Google account. They are only used to create your account and sign you in. We cannot see your messages, your contacts or your Google password."
+    },
+    "use": {
+      "title": "What it is for",
+      "text": "To manage your visits, your loyalty card and your account. Your data is not sold or used for advertising. Only the shop's team sees it."
+    },
+    "storage": {
+      "title": "Where it is",
+      "text": "With our hosting providers: Supabase for the database and Vercel for the site. The site's cookies are for signing in and for the language, not for ad tracking. If you add your loyalty card to Google Wallet or Apple Wallet, your name and stamps are saved there too."
+    },
+    "rights": {
+      "title": "Your choices",
+      "text": "Ask the shop to see, correct or delete your data. You can also remove this site's access in your Google account settings."
     }
   },
   "Owner": {
@@ -127,8 +211,8 @@
       "newPassword": "New password"
     },
     "home": {
-      "title": "Home page",
-      "description": "Home page texts and the services it shows.",
+      "title": "Details and home page",
+      "description": "Name, address, phone, social links, texts, barbers and reviews.",
       "view": "View home page",
       "intro": "What clients see when they open the site. Empty fields keep the default text.",
       "language": {
@@ -149,7 +233,25 @@
       "hide": "Hide",
       "inactive": "deactivated",
       "servicesSaved": "Home page services updated.",
-      "error": "Could not save. Check the fields."
+      "error": "Could not save. Check the fields.",
+      "contact": "Shop details",
+      "contactHint": "An empty field does not show on the site.",
+      "address": "Address",
+      "phone": "Shop phone",
+      "maps": "Google Maps link",
+      "linkHint": "Starts with https://",
+      "barbers": "Barber profiles",
+      "specialty": "Specialty ({language})",
+      "since": "Barber since (year)",
+      "reviews": "Client reviews",
+      "reviewsHint": "Copy real reviews you received, with the client's consent. With none, the section stays hidden.",
+      "reviewName": "Client {n}",
+      "reviewText": "Review {n}",
+      "reviewRating": "Rating out of 5 (optional)",
+      "shopName": "Shop name",
+      "hours": "Hours shown",
+      "hoursHint": "The shop is open whenever a barber works.",
+      "hoursEdit": "Change the barbers' hours"
     },
     "products": {
       "title": "Products and stock",
@@ -217,6 +319,34 @@
       "rewardHint": "Leave empty to keep the suggested text.",
       "absentAfter": "Client absent after (days)",
       "absentAfterHint": "After this long without a visit, they appear in Schedule, Clients, Absent clients."
+    },
+    "photos": {
+      "title": "Photos",
+      "description": "Change the pictures of the site and add the barbers' portraits.",
+      "intro": "Tap \"Change\" and choose a photo on your phone or computer. It shows on the site at once. Keep the subject in the middle: the edges are cropped a little differently on each screen.",
+      "view": "View the site",
+      "main": "Large photos",
+      "gallery": "Gallery \"The atmosphere\"",
+      "services": "Services",
+      "barbers": "Barber portraits",
+      "hero": "Large home photo",
+      "why": "Why choose us",
+      "closing": "Bottom of the home page",
+      "login": "Sign-in page",
+      "galleryItem": "Photo {n}",
+      "change": "Change",
+      "choose": "Choose a photo: {name}",
+      "working": "Sending…",
+      "reset": "Restore the original",
+      "remove": "Remove",
+      "own": "Your photo",
+      "builtIn": "Default",
+      "saved": "Photo is live.",
+      "errors": {
+        "forbidden": "Only the owner can change the photos.",
+        "badFile": "This file cannot be read. Choose a JPEG, PNG or WebP photo.",
+        "unexpected": "Sending failed. Check your connection and try again."
+      }
     }
   },
   "Weekdays": {
@@ -231,15 +361,14 @@
   "Booking": {
     "title": "Book an appointment",
     "loading": "Loading…",
-    "step1": "1. Choose a service",
-    "step2": "2. Choose a barber",
-    "step3": "3. Choose the day and time",
+    "step1": "Choose a service",
+    "step2": "Choose a barber",
+    "step3": "Choose a date",
     "anyBarber": "Any barber",
     "minutes": "{count} min",
     "back": "Back",
     "chooseDay": "Choose the day",
     "noSlots": "No free time that day. Try another day.",
-    "tapToConfirm": "Tap a time to confirm. You need to be signed in.",
     "errorTaken": "This time was just taken. Here are the times still free.",
     "errorUnavailable": "This time is no longer available. Choose another one.",
     "errorLimit": "You already have 5 upcoming appointments. Cancel one or call the shop.",
@@ -247,8 +376,33 @@
     "notFound": "Appointment not found.",
     "home": "Back to home",
     "rescheduleTitle": "Move the appointment",
-    "rescheduleHint": "Tap the new time. The barber and price stay the same.",
-    "myBookings": "See my appointments"
+    "rescheduleHint": "The barber and price stay the same.",
+    "myBookings": "See my appointments",
+    "steps": {
+      "label": "Booking steps",
+      "service": "Service",
+      "barber": "Barber",
+      "date": "Date",
+      "time": "Time",
+      "confirm": "Confirm"
+    },
+    "step4": "Choose a time",
+    "step5": "Check and confirm",
+    "anyBarberHint": "The first one free at the time you choose.",
+    "from": "From {price}",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "closedDay": "closed",
+    "summary": "Your appointment",
+    "duration": "Duration",
+    "price": "Price",
+    "payAtShop": "You pay at the shop.",
+    "change": "Change",
+    "confirmCta": "Confirm appointment",
+    "confirming": "Confirming…",
+    "signInHint": "You need to be signed in to confirm.",
+    "seeYou": "See you soon at the shop. You can move or cancel this appointment from your account."
   },
   "MyBookings": {
     "title": "My appointments",
@@ -272,7 +426,18 @@
     "errorTooLate": "Too late to change it online. Please call the shop.",
     "errorFailed": "That didn't work. Please try again.",
     "hours": "{count, plural, one {# hour} other {# hours}}",
-    "minutesShort": "{count} min"
+    "minutesShort": "{count} min",
+    "welcome": "Welcome, {name}",
+    "nextVisit": "{count, plural, =0 {No visit planned right now.} one {You have one upcoming appointment.} other {You have # upcoming appointments.}}",
+    "rebook": "Book again",
+    "profile": "My profile",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "profileHint": "To correct these details, ask the shop.",
+    "settings": "Account settings",
+    "openCard": "See my card",
+    "tabs": "My account"
   },
   "Staff": {
     "title": "Schedule",
@@ -503,5 +668,36 @@
     "staffConfirm": "Confirm the number",
     "staffConfirmed": "Number confirmed",
     "staffUndo": "Undo the confirmation"
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "services": "Services",
+    "barbers": "Our barbers",
+    "gallery": "Gallery",
+    "reviews": "Reviews",
+    "contact": "Contact",
+    "book": "Book now",
+    "account": "My account",
+    "close": "Close",
+    "skip": "Skip to content"
+  },
+  "Services": {
+    "cut": "Scissor or clipper cut, finished to your style.",
+    "fade": "Gradual fade, clean outlines and an invisible blend.",
+    "beard": "Beard trimmed, outlined and balanced.",
+    "cutBeard": "Hair and beard in one visit, for a look that holds together.",
+    "shave": "A close shave, the traditional barber's way.",
+    "kids": "A careful cut for younger clients, with patience.",
+    "care": "A moment of care for a clean, rested face."
+  },
+  "Footer": {
+    "visit": "Visit the shop",
+    "hours": "Opening hours",
+    "closed": "Closed",
+    "explore": "Explore",
+    "follow": "Follow us",
+    "map": "Get directions",
+    "privacy": "Privacy"
   }
 }

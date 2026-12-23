@@ -8,7 +8,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { signInSchema, signUpSchema } from "./schemas";
 import { signInWithIdentifier, signUpClient, type AuthError } from "./service";
 
-export type FormState = { error?: AuthError | "invalid_phone" | "invalid_email" | "password_too_short" | "invalid_form" };
+export type FormState = { error?: AuthError | "password_too_short" | "invalid_form" };
 
 function formLocale(formData: FormData): Locale {
   const value = formData.get("locale");
@@ -33,7 +33,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   const parsed = signUpSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     const code = parsed.error.issues[0]?.message;
-    if (code === "invalid_phone" || code === "invalid_email" || code === "password_too_short") {
+    if (code === "invalid_identifier" || code === "password_too_short") {
       return { error: code };
     }
     return { error: "invalid_form" };

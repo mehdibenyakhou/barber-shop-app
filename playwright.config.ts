@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3000;
 const FIREBASE_PORT = 9099;
+const GOOGLE_PORT = 9098;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -37,12 +38,23 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
+      command: "node tests/fake-google.mjs",
+      port: GOOGLE_PORT,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
       command: "npm run build && npm run start",
       port: PORT,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
-      // SMS codes: a local stand-in for Google, nothing is sent.
-      env: { FIREBASE_API_KEY: "fake-key", FIREBASE_AUTH_EMULATOR_HOST: `127.0.0.1:${FIREBASE_PORT}` },
+      // Local stand-ins for Google: no SMS is sent and nothing leaves this machine.
+      env: {
+        FIREBASE_API_KEY: "fake-key",
+        FIREBASE_AUTH_EMULATOR_HOST: `127.0.0.1:${FIREBASE_PORT}`,
+        GOOGLE_AUTH_CLIENT_ID: "e2e.apps.googleusercontent.com",
+        GOOGLE_AUTH_CLIENT_SECRET: "e2e-fake-secret",
+        GOOGLE_AUTH_EMULATOR_ORIGIN: `http://127.0.0.1:${GOOGLE_PORT}`,
+      },
     },
   ],
 });

@@ -33,7 +33,7 @@ test("Android: the button opens the browser's install dialog", async ({ page }) 
     window.dispatchEvent(event);
   });
   await page.getByTestId("header-menu-button").click();
-  await page.getByRole("link", { name: "Ma carte de fidélité" }).click();
+  await page.locator("#header-menu").getByRole("link", { name: "Ma carte de fidélité" }).click();
   await block(page).getByRole("button", { name: "Ajouter à l'écran d'accueil" }).click();
   await expect(page.getByText("L'icône du salon est sur votre écran d'accueil")).toBeVisible();
   await expect(block(page)).toHaveCount(0);

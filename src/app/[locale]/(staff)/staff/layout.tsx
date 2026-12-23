@@ -27,7 +27,7 @@ export default async function StaffLayout({ children }: LayoutProps<"/[locale]/s
     { href: "/staff/clients", label: t("clients") },
   ];
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 p-4">
+    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
       <Suspense fallback={<NavTabsFallback tabs={tabs} label={t("title")} />}>
         <NavTabs tabs={tabs} label={t("title")} />
       </Suspense>

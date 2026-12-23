@@ -73,7 +73,7 @@ export async function ReminderBanner() {
   const text = notificationText(reminder, locale, shop.timezone);
   const dismiss = markReadAction.bind(null, reminder.id);
   return (
-    <div className="mx-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold/50 bg-gold/10 p-3 text-sm" role="status" data-testid="reminder-banner">
+    <div className="wrap relative z-10 flex flex-wrap items-center justify-between gap-3 border-y border-line bg-surface py-3 text-sm" role="status" data-testid="reminder-banner">
       <span>{t(text.key, text.values)}</span>
       <div className="flex gap-2">
         {reminder.kind === "absent_client" ? (

@@ -7,8 +7,8 @@ import { SmsForm } from "./sms-form";
 export async function PhoneNotice({ phone }: { phone: string }) {
   const t = await getTranslations("Phone");
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-gold/50 bg-gold/10 p-4 text-sm" data-testid="phone-notice">
-      <h2 className="font-medium">{t("waitingTitle")}</h2>
+    <section className="card flex flex-col gap-4 border-gold/50 text-sm" data-testid="phone-notice">
+      <h2 className="section-title">{t("waitingTitle")}</h2>
       <p>{t("waiting", { phone: ltr(phone) })}</p>
       <p>{t("inShop")}</p>
       {firebaseConfig() ? <SmsForm phone={phone} /> : null}
