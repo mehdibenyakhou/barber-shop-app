@@ -126,7 +126,7 @@ async function Services({ services, currency }: { services: HomeService[]; curre
                 <span className="mt-2 mb-5 max-w-md text-neutral-600">{tServices(kind)}</span>
                 <span className="mt-auto flex items-center justify-between gap-4 border-t border-line pt-4">
                   <span className="text-sm text-neutral-600">{t("minutes", { count: s.durationMinutes })}</span>
-                  <span className="btn btn-secondary btn-sm group-hover:border-gold group-hover:bg-gold group-hover:text-ink">{t("bookService")}</span>
+                  <span className="btn btn-secondary btn-sm group-hover:border-gold group-hover:bg-left group-hover:text-ink">{t("bookService")}</span>
                 </span>
               </Link>
             </li>

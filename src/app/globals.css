@@ -77,6 +77,9 @@
   --radius-2xl: 4px;
   --radius-3xl: 6px;
 
+  /* Buttons and chips: a full curve on one line, still tidy when the label wraps. */
+  --radius-button: 1.75rem;
+
   /* Display sizes. Text sizes keep Tailwind's scale. */
   --text-hero: clamp(3rem, 7.6vw, 8.5rem);
   --text-hero--line-height: 0.94;
@@ -185,66 +188,62 @@ a {
   }
 
   /* ---------------------------------------------------------------- buttons */
+  /* On hover the --fill colour crosses the button along a slant, like the hero. */
   .btn {
-    position: relative;
-    overflow: hidden;
+    --fill: var(--color-gold);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.625rem;
-    min-height: 2.75rem;
-    border-radius: var(--radius-md);
+    min-height: 2.875rem;
+    border-radius: var(--radius-button);
     border: 1px solid transparent;
-    padding: 0.625rem 1.5rem;
+    padding: 0.625rem 1.75rem;
     font-size: 0.9375rem;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.25;
     text-align: center;
     cursor: pointer;
+    background-image: linear-gradient(115deg, var(--fill) 50%, transparent 50.2%);
+    background-size: 260% 100%;
+    background-position: 100% 0;
+    background-repeat: no-repeat;
     transition:
-      background-color 250ms ease,
-      border-color 250ms ease,
-      color 250ms ease;
+      background-position 500ms var(--ease-out),
+      border-color 300ms ease,
+      color 300ms ease;
+  }
+  .btn:hover:not(:disabled) {
+    background-position: 0 0;
   }
   .btn:active:not(:disabled) {
-    transform: scale(0.985);
+    transform: scale(0.98);
   }
   .btn:disabled {
     cursor: not-allowed;
     opacity: 0.5;
   }
   .btn-primary {
+    --fill: var(--color-foreground);
     color: var(--color-ink);
+    border-color: var(--color-gold);
     background-color: var(--color-gold);
-  }
-  /* Light running along a blade. */
-  .btn-primary::after {
-    content: "";
-    position: absolute;
-    inset-block: -20%;
-    left: 0;
-    width: 32%;
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
-    transform: translateX(-160%) skewX(-24deg);
-    pointer-events: none;
+    font-weight: 600;
   }
   .btn-primary:hover:not(:disabled) {
-    background-color: var(--color-gold-light);
-  }
-  .btn-primary:hover:not(:disabled)::after {
-    transform: translateX(460%) skewX(-24deg);
-    transition: transform 750ms var(--ease-out);
+    border-color: var(--color-foreground);
   }
   .btn-secondary {
     color: var(--color-foreground);
     border-color: var(--line-strong);
+    background-color: rgb(9 9 9 / 0.4);
   }
   .btn-secondary:hover:not(:disabled) {
     color: var(--color-ink);
     border-color: var(--color-gold);
-    background-color: var(--color-gold);
   }
   .btn-ghost {
+    --fill: rgb(214 166 79 / 0.12);
     color: var(--color-neutral-700);
     border-color: var(--color-neutral-300);
   }
@@ -253,22 +252,22 @@ a {
     border-color: var(--color-gold);
   }
   .btn-danger {
+    --fill: rgb(122 43 43 / 0.35);
     color: var(--color-red-700);
     border-color: var(--color-red-300);
     background-color: rgb(122 43 43 / 0.12);
   }
   .btn-danger:hover:not(:disabled) {
     border-color: #b54545;
-    background-color: rgb(122 43 43 / 0.3);
   }
   .btn-sm {
     min-height: 2.25rem;
-    padding: 0.375rem 0.875rem;
+    padding: 0.375rem 1.125rem;
     font-size: 0.8125rem;
   }
   .btn-lg {
     min-height: 3.5rem;
-    padding: 0.875rem 2.25rem;
+    padding: 0.875rem 2.5rem;
     font-size: 1rem;
   }
   .icon-btn {
@@ -345,10 +344,10 @@ a {
     align-items: center;
     justify-content: center;
     min-height: 2.5rem;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-button);
     border: 1px solid var(--color-neutral-300);
     background-color: var(--color-surface);
-    padding: 0.375rem 1rem;
+    padding: 0.375rem 1.125rem;
     font-size: 0.875rem;
     cursor: pointer;
     transition:

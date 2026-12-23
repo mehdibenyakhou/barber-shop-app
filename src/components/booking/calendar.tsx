@@ -56,7 +56,7 @@ export async function BookingCalendar({ days, selected, openWeekdays, timeZone, 
               aria-label={`${format(day, { weekday: "long", day: "numeric", month: "long" })}${closed ? `, ${t("closedDay")}` : ""}`}
               data-testid="day"
               data-day={day}
-              className={`grid aspect-square max-h-16 w-full place-items-center rounded-md border text-lg tabular-nums transition-colors ${
+              className={`grid aspect-square max-h-16 w-full place-items-center rounded-button border text-lg tabular-nums transition-colors ${
                 active
                   ? "border-gold bg-gold font-semibold text-ink"
                   : closed
