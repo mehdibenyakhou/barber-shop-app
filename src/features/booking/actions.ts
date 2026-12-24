@@ -6,6 +6,10 @@ import { createClient } from "@/lib/supabase/server";
 
 const locale = z.enum(["fr", "ar", "en"]);
 
+/** Database error codes that the booking page explains; any other one means "unavailable". */
+const REASONS: Record<string, string> = { "23P01": "taken", P0011: "limit", P0012: "changes" };
+const reasonFor = (code = "") => REASONS[code] ?? "unavailable";
+
 const bookSchema = z.object({
   locale,
   serviceId: z.guid(),
@@ -37,7 +41,7 @@ export async function bookAction(formData: FormData): Promise<void> {
   if (reschedule) {
     const { error } = await supabase.rpc("reschedule_appointment", { p_appointment_id: reschedule, p_starts_at: startsAt });
     if (error?.code === "P0010") redirect(`/${locale}/my-bookings?error=too_late`);
-    if (error) redirect(`${back}&error=${error.code === "23P01" ? "taken" : "unavailable"}`);
+    if (error) redirect(`${back}&error=${reasonFor(error.code)}`);
     redirect(`/${locale}/my-bookings?done=rescheduled`);
   }
 
@@ -47,10 +51,7 @@ export async function bookAction(formData: FormData): Promise<void> {
     p_barber_id: (barber === "any" ? null : barber) as string,
     p_starts_at: startsAt,
   });
-  if (error || !id) {
-    const reason = error?.code === "23P01" ? "taken" : error?.code === "P0011" ? "limit" : "unavailable";
-    redirect(`${back}&error=${reason}`);
-  }
+  if (error || !id) redirect(`${back}&error=${reasonFor(error?.code)}`);
   redirect(`/${locale}/book/confirmed?id=${id}`);
 }
 

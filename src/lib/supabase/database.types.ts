@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "appointments": {
                   Row: {
-                    "barber_id": string,"client_id": string,"client_name": string | null,"client_phone": string | null,"client_profile_id": string | null,"created_at": string,"created_by": string | null,"ends_at": string,"id": string,"price_amount": number,"service_id": string,"shop_id": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"],"updated_at": string
+                    "barber_id": string,"client_id": string,"client_moves": number,"client_name": string | null,"client_phone": string | null,"client_profile_id": string | null,"created_at": string,"created_by": string | null,"ends_at": string,"id": string,"price_amount": number,"service_id": string,"shop_id": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "barber_id": string,"client_id": string,"client_name"?: string | null,"client_phone"?: string | null,"client_profile_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"price_amount": number,"service_id": string,"shop_id": string,"starts_at": string,"status"?: Database["public"]['Enums']["appointment_status"],"updated_at"?: string
+                    "barber_id": string,"client_id": string,"client_moves"?: number,"client_name"?: string | null,"client_phone"?: string | null,"client_profile_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"price_amount": number,"service_id": string,"shop_id": string,"starts_at": string,"status"?: Database["public"]['Enums']["appointment_status"],"updated_at"?: string
                   }
                   Update: {
-                    "barber_id"?: string,"client_id"?: string,"client_name"?: string | null,"client_phone"?: string | null,"client_profile_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"price_amount"?: number,"service_id"?: string,"shop_id"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["appointment_status"],"updated_at"?: string
+                    "barber_id"?: string,"client_id"?: string,"client_moves"?: number,"client_name"?: string | null,"client_phone"?: string | null,"client_profile_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"price_amount"?: number,"service_id"?: string,"shop_id"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["appointment_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -393,14 +393,14 @@ isOneToOne: false
                   ]
                 },"shops": {
                   Row: {
-                    "absent_after_days": number,"cancel_cutoff_minutes": number,"created_at": string,"currency": string,"default_locale": string,"home_content": NonNullable<Json>,"id": string,"loyalty_enabled": boolean,"loyalty_reward_ar": string | null,"loyalty_reward_en": string | null,"loyalty_reward_fr": string | null,"loyalty_stamps_required": number,"name": string,"reminder_day_before": boolean,"reminder_same_day": boolean,"slug": string,"timezone": string,"updated_at": string
+                    "absent_after_days": number,"booking_days_ahead": number,"cancel_cutoff_minutes": number,"created_at": string,"currency": string,"default_locale": string,"home_content": NonNullable<Json>,"id": string,"loyalty_enabled": boolean,"loyalty_reward_ar": string | null,"loyalty_reward_en": string | null,"loyalty_reward_fr": string | null,"loyalty_stamps_required": number,"name": string,"reminder_day_before": boolean,"reminder_same_day": boolean,"slug": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "absent_after_days"?: number,"cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"loyalty_enabled"?: boolean,"loyalty_reward_ar"?: string | null,"loyalty_reward_en"?: string | null,"loyalty_reward_fr"?: string | null,"loyalty_stamps_required"?: number,"name": string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug": string,"timezone"?: string,"updated_at"?: string
+                    "absent_after_days"?: number,"booking_days_ahead"?: number,"cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"loyalty_enabled"?: boolean,"loyalty_reward_ar"?: string | null,"loyalty_reward_en"?: string | null,"loyalty_reward_fr"?: string | null,"loyalty_stamps_required"?: number,"name": string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug": string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "absent_after_days"?: number,"cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"loyalty_enabled"?: boolean,"loyalty_reward_ar"?: string | null,"loyalty_reward_en"?: string | null,"loyalty_reward_fr"?: string | null,"loyalty_stamps_required"?: number,"name"?: string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug"?: string,"timezone"?: string,"updated_at"?: string
+                    "absent_after_days"?: number,"booking_days_ahead"?: number,"cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"loyalty_enabled"?: boolean,"loyalty_reward_ar"?: string | null,"loyalty_reward_en"?: string | null,"loyalty_reward_fr"?: string | null,"loyalty_stamps_required"?: number,"name"?: string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     

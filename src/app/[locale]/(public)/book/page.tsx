@@ -163,7 +163,7 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
 
   // Steps 3 and 4: day, then time
   const openWeekdays = await loadOpenWeekdays(chosenBarbers);
-  const days = nextDays(now, shop.timezone, 14);
+  const days = nextDays(now, shop.timezone, shop.bookingDaysAhead);
   const asked = days.find((d) => d === search.day);
   const slotsOf = (d: string) => loadDaySlots({ shop, day: d, durationMinutes: service.duration_minutes, barberIds: chosenBarbers, now });
   const openDays = days.filter((d) => openWeekdays.has(isoWeekday(d)));
@@ -254,7 +254,13 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
           </h2>
           {error ? (
             <p role="alert" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-              {error === "taken" ? t("errorTaken") : error === "limit" ? t("errorLimit") : t("errorUnavailable")}
+              {error === "taken"
+                ? t("errorTaken")
+                : error === "limit"
+                  ? t("errorLimit")
+                  : error === "changes"
+                    ? t("errorChanges")
+                    : t("errorUnavailable")}
             </p>
           ) : null}
           <BookingCalendar

@@ -377,6 +377,7 @@
     "errorTaken": "Ce créneau vient d'être pris. Voici les créneaux encore libres.",
     "errorUnavailable": "Ce créneau n'est plus disponible. Choisissez-en un autre.",
     "errorLimit": "Vous avez déjà 5 rendez-vous à venir. Annulez-en un ou appelez le salon.",
+    "errorChanges": "Vous avez fait beaucoup de changements. Appelez le salon pour modifier vos rendez-vous.",
     "confirmed": "Rendez-vous confirmé !",
     "notFound": "Rendez-vous introuvable.",
     "home": "Retour à l'accueil",
