@@ -33,7 +33,7 @@ test("the owner checks out a walk-in visit with a product and a tip", async ({ p
   await page.getByText("Carte (terminal)").click();
   await page.getByLabel("Pourboire (DZD, facultatif)").fill("200");
   await page.getByLabel("Quantité de Gel coiffant").fill("1");
-  await expect(page.getByTestId("to-collect")).toContainText(/[\d\s  ]+,00/);
+  await expect(page.getByTestId("to-collect")).toContainText(/\d[\d\s  ]*DA/);
 
   await page.getByRole("button", { name: "Enregistrer le paiement" }).click();
   await expect(page.getByRole("status")).toHaveText("Paiement enregistré, visite terminée.");

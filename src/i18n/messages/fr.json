@@ -6,7 +6,7 @@
   "Home": {
     "title": "ALLURE NETTE.\nCONFIANCE TOTALE.",
     "subtitle": "Coupes expertes, barbes taillées avec précision et soins haut de gamme.",
-    "bookCta": "Prendre rendez-vous",
+    "bookCta": "Réserver",
     "eyebrow": "Salon de barbier",
     "feature1": "Coupe",
     "feature2": "Barbe",
@@ -35,25 +35,17 @@
     "rating": "{count} sur 5",
     "whyTitle": "Pourquoi nous choisir",
     "why": {
-      "quality": {
-        "title": "Une qualité haut de gamme",
-        "text": "Un créneau par client et la durée annoncée : personne n'est pressé."
-      },
       "barbers": {
-        "title": "Des barbiers d'expérience",
-        "text": "Vous choisissez le vôtre et vous le retrouvez à chaque visite."
+        "title": "Votre barbier attitré",
+        "text": "Vous choisissez votre barbier et vous le retrouvez à chaque visite."
       },
       "booking": {
-        "title": "La réservation en ligne, simplement",
-        "text": "Les créneaux libres en direct, de jour comme de nuit. Déplacez ou annulez depuis votre compte."
+        "title": "Une réservation à toute heure",
+        "text": "Les créneaux libres s'affichent en direct. Déplacez ou annulez depuis votre compte."
       },
       "service": {
-        "title": "Un service professionnel",
-        "text": "Prix et durée affichés avant de réserver, et un rappel avant votre rendez-vous."
-      },
-      "satisfaction": {
-        "title": "Votre satisfaction d'abord",
-        "text": "On ajuste jusqu'à ce que le miroir vous plaise."
+        "title": "Prix et durée connus d'avance",
+        "text": "Vous les voyez avant de réserver, et vous payez au salon."
       }
     },
     "closingTitle": "Votre fauteuil vous attend.",
@@ -442,7 +434,7 @@
     "upcoming": "À venir",
     "past": "Passés et annulés",
     "none": "Aucun rendez-vous à venir.",
-    "book": "Prendre rendez-vous",
+    "book": "Réserver",
     "cancel": "Annuler",
     "cancelConfirm": "Confirmer l'annulation",
     "cancelWarning": "Un rendez-vous annulé ne peut pas être rétabli.",
@@ -643,7 +635,7 @@
     "reminder_day_before": "Rappel : votre rendez-vous {service} avec {barber} est demain, {when}.",
     "reminder_same_day": "Rappel : votre rendez-vous {service} avec {barber} est aujourd'hui à {time}.",
     "absent_client": "Ça fait un moment ! {shop} serait content de vous revoir.",
-    "bookAgain": "Prendre rendez-vous"
+    "bookAgain": "Réserver"
   },
   "Loyalty": {
     "title": "Ma carte de fidélité",
@@ -657,7 +649,7 @@
     "extra": "{count, plural, one {# tampon compte déjà pour la prochaine carte.} other {# tampons comptent déjà pour la prochaine carte.}}",
     "how": "Un tampon s'ajoute à chaque visite payée au salon.",
     "off": "Le salon ne propose pas encore de carte de fidélité.",
-    "book": "Prendre rendez-vous",
+    "book": "Réserver",
     "addGoogle": "Ajouter à Google Wallet",
     "addApple": "Ajouter à Apple Wallet",
     "appleHint": "Sur iPhone, ajoutez de nouveau la carte pour voir vos derniers tampons.",

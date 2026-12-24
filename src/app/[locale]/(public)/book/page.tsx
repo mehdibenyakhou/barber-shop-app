@@ -104,6 +104,7 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
   // Step 2: barber
   if (!barberChoice) {
     const { barbers: profiles, photos } = await loadHomeData();
+    const frame = barbers.some((b) => photos[`barber-${b.id}`]) ? "aspect-square" : "aspect-3/2";
     return (
       <>
         <BookingStepper current="barber" links={{ service: "/book" }} />
@@ -129,16 +130,16 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
             {barbers.map((b) => {
               const profile = profiles.find((p) => p.id === b.id);
               return (
-                <li key={b.id}>
+                <li key={b.id} className="min-w-0">
                   <Link
                     href={href({ service: service.id, barber: b.id })}
                     className="choice-card group flex h-full flex-col overflow-hidden p-0!"
                     data-testid="choose-barber"
                   >
-                    <BarberPortrait src={photos[`barber-${b.id}`]} name={b.display_name} sizes="(min-width: 768px) 20rem, 50vw" className="aspect-square" />
+                    <BarberPortrait src={photos[`barber-${b.id}`]} name={b.display_name} sizes="(min-width: 768px) 20rem, 50vw" className={frame} />
                     <span className="flex flex-1 flex-col gap-1 p-4">
-                      <span className="section-title" dir="auto">
-                        {b.display_name}
+                      <span className="section-title wrap-anywhere">
+                        <bdi>{b.display_name}</bdi>
                       </span>
                       <span className="text-sm text-neutral-600">{profile?.specialty[locale] ?? tHome("barberRole")}</span>
                       {profile?.years ? <span className="text-sm text-neutral-600">{tHome("years", { count: profile.years })}</span> : null}
