@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { createVerify, generateKeyPairSync } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,12 +10,10 @@ import type { PassContent } from "@/features/wallet/pass-content";
 
 vi.mock("server-only", () => ({}));
 
-const { privateKey, publicKey } = generateKeyPairSync("rsa", {
-  modulusLength: 2048,
-  privateKeyEncoding: { type: "pkcs8", format: "pem" },
-  publicKeyEncoding: { type: "spki", format: "pem" },
-});
-const google = { issuerId: "3388000000000000001", clientEmail: "wallet@test.iam.gserviceaccount.com", privateKey };
+vi.mock("@vercel/oidc", () => ({ getVercelOidcToken: async () => "vercel-token" }));
+
+const PROVIDER = "projects/123456789/locations/global/workloadIdentityPools/vercel/providers/vercel";
+const google = { issuerId: "3388000000000000001", clientEmail: "wallet@test.iam.gserviceaccount.com", identityProvider: PROVIDER };
 const text = (rewardText: string) => ({ program: "Carte", stamps: "Tampons", reward: "Récompense", rewardText, client: "Client" });
 const content: PassContent = {
   clientId: "50000000-0000-0000-0000-000000000001",
@@ -28,24 +25,33 @@ const content: PassContent = {
 };
 const ORIGIN = "https://salon.example";
 
-const claimsOf = (jwt: string) => JSON.parse(Buffer.from(jwt.split(".")[1]!, "base64url").toString());
-
 afterEach(() => vi.unstubAllGlobals());
 
-/** Google's two services, answering `statuses` in order for the Wallet API. */
-function fakeGoogle(statuses: number[]) {
-  const calls: { method: string; url: string; body: Record<string, unknown> }[] = [];
+type Call = { method: string; url: string; auth: string | undefined; body: Record<string, unknown> };
+
+/** Google's services: identity (`auth`), then the Wallet API (`wallet`) answering `statuses` in order. */
+function fakeGoogle(statuses: number[], identityStatus = 200) {
+  const auth: Call[] = [];
+  const wallet: Call[] = [];
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
-    if (url.startsWith("https://oauth2.googleapis.com/")) return Response.json({ access_token: "token" });
-    calls.push({ method: init.method!, url, body: JSON.parse(String(init.body)) });
-    return Response.json({}, { status: statuses.shift() ?? 200 });
+    const call = {
+      method: init.method!, url, body: JSON.parse(String(init.body)),
+      auth: (init.headers as Record<string, string>).authorization,
+    };
+    if (url.startsWith("https://walletobjects.googleapis.com/")) {
+      wallet.push(call);
+      return Response.json({}, { status: statuses.shift() ?? 200 });
+    }
+    auth.push(call);
+    if (url.startsWith("https://sts.googleapis.com/")) return Response.json({ access_token: "federated" }, { status: identityStatus });
+    return Response.json(url.endsWith(":signJwt") ? { signedJwt: "signed.by.google" } : { accessToken: "wallet-token" });
   });
-  return calls;
+  return { auth, wallet };
 }
 
 describe("Google Wallet", () => {
   it("creates the program and the card, then returns a signed save link", async () => {
-    const calls = fakeGoogle([200, 200]);
+    const { auth, wallet: calls } = fakeGoogle([200, 200]);
     const url = await googleSaveUrl(google, content, ORIGIN);
 
     expect(calls.map((c) => `${c.method} ${c.url.split("/v1/")[1]}`)).toEqual(["POST loyaltyClass", "POST loyaltyObject"]);
@@ -56,24 +62,41 @@ describe("Google Wallet", () => {
       barcode: { type: "QR_CODE", value: `${ORIGIN}/fr/staff/clients/${content.clientId}` },
     });
 
-    expect(url.startsWith("https://pay.google.com/gp/v/save/")).toBe(true);
-    const jwt = url.split("/save/")[1]!;
-    const [head, body, signature] = jwt.split(".");
-    expect(createVerify("RSA-SHA256").update(`${head}.${body}`).verify(publicKey, signature!, "base64url")).toBe(true);
-    expect(claimsOf(jwt)).toMatchObject({
+    expect(calls.every((c) => c.auth === "Bearer wallet-token")).toBe(true);
+
+    // The link is signed by Google, as the service account: the site holds no key.
+    expect(url).toBe("https://pay.google.com/gp/v/save/signed.by.google");
+    const signature = auth.find((c) => c.url.endsWith(`/${google.clientEmail}:signJwt`))!;
+    expect(signature.auth).toBe("Bearer federated");
+    expect(JSON.parse(String(signature.body.payload))).toMatchObject({
       iss: google.clientEmail, aud: "google", typ: "savetowallet", origins: [ORIGIN],
       payload: { loyaltyObjects: [{ id: `${google.issuerId}.${content.clientId}` }] },
     });
   });
 
+  it("proves who it is with Vercel's token, limited to the Wallet API", async () => {
+    const { auth } = fakeGoogle([200]);
+    await updateGoogleCard(google, content);
+    expect(auth.map((c) => c.body)).toMatchObject([
+      { subjectToken: "vercel-token", audience: `//iam.googleapis.com/${PROVIDER}` },
+      { scope: ["https://www.googleapis.com/auth/wallet_object.issuer"] },
+    ]);
+  });
+
+  it("stops when Google does not trust the deployment", async () => {
+    const { wallet } = fakeGoogle([], 403);
+    await expect(googleSaveUrl(google, content, ORIGIN)).rejects.toThrow("identity check failed: 403");
+    expect(wallet).toEqual([]);
+  });
+
   it("refreshes a program and a card that already exist (409)", async () => {
-    const calls = fakeGoogle([409, 200, 409, 200]);
+    const { wallet: calls } = fakeGoogle([409, 200, 409, 200]);
     await googleSaveUrl(google, content, ORIGIN);
     expect(calls.map((c) => c.method)).toEqual(["POST", "PATCH", "POST", "PATCH"]);
   });
 
   it("updates the stamps; a client without a Google card is not an error", async () => {
-    const calls = fakeGoogle([404]);
+    const { wallet: calls } = fakeGoogle([404]);
     await expect(updateGoogleCard(google, { ...content, balance: "4/10" })).resolves.toBeUndefined();
     expect(calls[0]).toMatchObject({ method: "PATCH", body: { loyaltyPoints: { balance: { string: "4/10" } } } });
   });
@@ -123,16 +146,15 @@ describe("wallet settings", () => {
   it("are off when missing or unusable, so the buttons stay hidden", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(googleWalletConfig({})).toBeNull();
-    expect(googleWalletConfig({ GOOGLE_WALLET_ISSUER_ID: google.issuerId, GOOGLE_WALLET_SERVICE_ACCOUNT_JSON: "{oops" })).toBeNull();
+    expect(googleWalletConfig({ GOOGLE_WALLET_ISSUER_ID: google.issuerId, GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL: google.clientEmail })).toBeNull();
     expect(appleWalletConfig({})).toBeNull();
     expect(appleWalletConfig({ APPLE_WALLET_PASS_TYPE_ID: "pass.x" })).toBeNull();
   });
 
-  it("reads the service account file, also with escaped line breaks", () => {
-    const json = JSON.stringify({ client_email: google.clientEmail, private_key: privateKey.replace(/\n/g, "\\n") });
-    expect(googleWalletConfig({ GOOGLE_WALLET_ISSUER_ID: google.issuerId, GOOGLE_WALLET_SERVICE_ACCOUNT_JSON: json })).toEqual({
-      ...google, privateKey: privateKey.trim(),
-    });
+  it.each([PROVIDER, `https://iam.googleapis.com/${PROVIDER}`, `//iam.googleapis.com/${PROVIDER}`])("accepts the provider as %s", (provider) => {
+    expect(googleWalletConfig({
+      GOOGLE_WALLET_ISSUER_ID: google.issuerId, GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL: google.clientEmail, GOOGLE_WALLET_IDENTITY_PROVIDER: provider,
+    })).toEqual(google);
   });
 
   it("uses the production address on Vercel", () => {
