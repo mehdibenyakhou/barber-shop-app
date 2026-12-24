@@ -4,7 +4,7 @@ import { BEARD, bookSlot, chooseService, HAIRCUT, newClient, openDayWithSlots } 
 test("a client books in 5 steps (French)", async ({ page }) => {
   await newClient(page, "fr");
   await page.goto("/fr");
-  await page.getByRole("link", { name: "Prendre rendez-vous" }).click();
+  await page.getByTestId("hero").getByRole("link", { name: "Réserver" }).click();
   await chooseService(page, HAIRCUT); // step 1
   await page.getByTestId("choose-barber").filter({ hasText: "Karim" }).click(); // step 2
   await openDayWithSlots(page);
