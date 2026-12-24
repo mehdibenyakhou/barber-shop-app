@@ -6,14 +6,14 @@
   "Home": {
     "title": "LOOK SHARP.\nFEEL GREAT.",
     "subtitle": "Expert haircuts, precision beard trims and premium grooming services.",
-    "bookCta": "Book your appointment",
+    "bookCta": "Book now",
     "eyebrow": "Barber shop",
     "feature1": "Haircut",
     "feature2": "Beard",
     "feature3": "Book online 24/7",
     "servicesTitle": "Cut, shaved and finished by hand.",
     "servicesSubtitle": "Indicative prices. You pay at the shop, after your visit.",
-    "bookService": "Book",
+    "bookService": "Book now",
     "minutes": "{count} min",
     "exploreCta": "Explore services",
     "barbersTitle": "Meet your barber.",
@@ -35,25 +35,17 @@
     "rating": "{count} out of 5",
     "whyTitle": "Why choose us",
     "why": {
-      "quality": {
-        "title": "Premium quality",
-        "text": "One slot per client, for the time announced. Nobody is rushed."
-      },
       "barbers": {
-        "title": "Experienced barbers",
-        "text": "You choose yours, and find them again at every visit."
+        "title": "Your own barber",
+        "text": "You choose your barber, and find them again at every visit."
       },
       "booking": {
-        "title": "Easy online booking",
-        "text": "Live free times, day and night. Move or cancel from your account."
+        "title": "Book at any hour",
+        "text": "Free times are shown live. Move or cancel from your account."
       },
       "service": {
-        "title": "Professional service",
-        "text": "Price and duration shown before you book, and a reminder before you come."
-      },
-      "satisfaction": {
-        "title": "Your satisfaction first",
-        "text": "We adjust until you like what the mirror shows."
+        "title": "Price and duration up front",
+        "text": "You see them before you book, and you pay at the shop."
       }
     },
     "closingTitle": "Your chair is waiting.",
@@ -419,7 +411,7 @@
     "upcoming": "Upcoming",
     "past": "Past and cancelled",
     "none": "No upcoming appointments.",
-    "book": "Book an appointment",
+    "book": "Book now",
     "cancel": "Cancel",
     "cancelConfirm": "Confirm cancellation",
     "cancelWarning": "A cancelled appointment cannot be restored.",
@@ -604,7 +596,7 @@
     "reminder_day_before": "Reminder: your {service} appointment with {barber} is tomorrow, {when}.",
     "reminder_same_day": "Reminder: your {service} appointment with {barber} is today at {time}.",
     "absent_client": "It's been a while! {shop} would love to see you again.",
-    "bookAgain": "Book an appointment"
+    "bookAgain": "Book now"
   },
   "Loyalty": {
     "title": "My loyalty card",
@@ -618,7 +610,7 @@
     "extra": "{count, plural, one {# stamp already counts towards your next card.} other {# stamps already count towards your next card.}}",
     "how": "You get a stamp for every visit paid at the shop.",
     "off": "The shop doesn't offer a loyalty card yet.",
-    "book": "Book an appointment",
+    "book": "Book now",
     "addGoogle": "Add to Google Wallet",
     "addApple": "Add to Apple Wallet",
     "appleHint": "On iPhone, add the card again to see your latest stamps.",
