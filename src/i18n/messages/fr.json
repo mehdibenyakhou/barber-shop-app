@@ -129,7 +129,7 @@
     "title": "Confidentialité",
     "data": {
       "title": "Ce que nous gardons",
-      "text": "Votre nom, votre e-mail ou votre numéro de téléphone, vos rendez-vous, vos paiements au salon, vos tampons de fidélité et les notes du salon sur vos coupes. Votre mot de passe est chiffré : personne ne peut le lire. Aucune donnée de carte bancaire n'est enregistrée."
+      "text": "Votre nom, votre e-mail ou votre numéro de téléphone, vos rendez-vous, vos paiements au salon, vos tampons de fidélité et les notes du salon sur vos coupes. Votre mot de passe est chiffré : personne ne peut le lire. Aucune donnée de carte bancaire n'est enregistrée. Si vous réservez sans compte : votre nom, votre numéro et ce rendez-vous."
     },
     "google": {
       "title": "Si vous utilisez Google",
@@ -410,8 +410,28 @@
     "change": "Modifier",
     "confirmCta": "Confirmer le rendez-vous",
     "confirming": "Confirmation…",
-    "signInHint": "Vous devrez être connecté pour confirmer.",
-    "seeYou": "À bientôt au salon. Vous pouvez déplacer ou annuler ce rendez-vous depuis votre compte."
+    "seeYou": "À bientôt au salon. Vous pouvez déplacer ou annuler ce rendez-vous depuis votre compte.",
+    "signInCta": "Se connecter et confirmer"
+  },
+  "Guest": {
+    "open": "Continuer sans compte",
+    "name": "Votre nom",
+    "phone": "Votre numéro de téléphone",
+    "phoneHint": "Exemple : 0555 12 34 56. Le salon peut vous appeler pour confirmer.",
+    "submit": "Réserver sans compte",
+    "sending": "Réservation…",
+    "noStamps": "Sans compte, vous ne voyez pas votre carte de fidélité ni vos anciens rendez-vous.",
+    "title": "Mon rendez-vous",
+    "booked": "Rendez-vous réservé !",
+    "call": "Le salon peut vous appeler pour confirmer.",
+    "saveHint": "Gardez ce lien : c'est le seul moyen de revoir ou d'annuler ce rendez-vous en ligne.",
+    "save": "Garder le lien",
+    "copied": "Lien copié",
+    "errors": {
+      "phone": "Vérifiez le numéro de téléphone. Exemple : 0555 12 34 56",
+      "form": "Vérifiez votre nom.",
+      "refused": "Nous ne pouvons pas enregistrer cette réservation en ligne. Appelez le salon ou connectez-vous."
+    }
   },
   "MyBookings": {
     "title": "Mes rendez-vous",
@@ -496,7 +516,8 @@
     "chooseClientHint": "Pour un client sans compte, demandez à l'administrateur.",
     "changeClient": "Changer de client",
     "bookForClient": "Nouveau rendez-vous",
-    "errorConfirm": "Impossible : ce rendez-vous n'est plus actif."
+    "errorConfirm": "Impossible : ce rendez-vous n'est plus actif.",
+    "noAccount": "Sans compte"
   },
   "Clients": {
     "title": "Clients",
@@ -538,7 +559,8 @@
     "absent": "Clients absents",
     "resetPassword": "Réinitialiser le mot de passe",
     "resetPasswordHint": "Pour un client qui a oublié son mot de passe. Vérifiez d'abord que c'est bien lui. Choisissez un nouveau mot de passe et donnez-le-lui : il est déconnecté partout, et Google est détaché du compte.",
-    "newPassword": "Nouveau mot de passe"
+    "newPassword": "Nouveau mot de passe",
+    "guestPhone": "numéro donné sans compte"
   },
   "Queue": {
     "title": "File d'attente",

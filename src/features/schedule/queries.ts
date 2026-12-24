@@ -14,6 +14,7 @@ export type ScheduleAppointment = {
   clientName: string;
   clientPhone: string | null;
   online: boolean;
+  hasAccount: boolean;
   /** A payment was recorded at checkout (T15). */
   paid: boolean;
   /** The client said yes on the phone, or the staff booked it with them. */
@@ -50,6 +51,7 @@ export async function loadSchedule(params: { timeZone: string; firstDay: string;
       clientId: a.client_id,
       clientName: a.client?.full_name ?? a.client_name ?? "",
       clientPhone: a.client?.phone ?? a.client_phone,
+      hasAccount: a.client_profile_id !== null,
       online: a.client_profile_id !== null && a.client_name === null,
       paid: Array.isArray(a.payments) ? a.payments.length > 0 : a.payments !== null,
       confirmed: a.confirmed_at ? { at: new Date(a.confirmed_at), byName: a.confirmer?.full_name ?? null } : null,

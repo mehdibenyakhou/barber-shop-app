@@ -74,6 +74,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
           </>
         ) : null}
         {a.online ? <span className="text-xs text-neutral-500"> · {t("online")}</span> : null}
+        {a.hasAccount ? null : <span className="text-xs text-neutral-500"> · {t("noAccount")}</span>}
       </p>
       <p className="text-xs text-neutral-600" data-testid="appointment-status">{t(`status.${a.status}`)}</p>
       {a.status === "booked" && a.confirmed ? (

@@ -153,14 +153,14 @@ isOneToOne: false
                   ]
                 },"clients": {
                   Row: {
-                    "created_at": string,"email": string | null,"full_name": string,"id": string,"phone": string | null,"profile_id": string | null,"shop_id": string,"updated_at": string
+                    "created_at": string,"email": string | null,"full_name": string,"guest_phone": string | null,"id": string,"phone": string | null,"profile_id": string | null,"shop_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"email"?: string | null,"full_name": string,"id"?: string,"phone"?: string | null,"profile_id"?: string | null,"shop_id": string,"updated_at"?: string
+                    "created_at"?: string,"email"?: string | null,"full_name": string,"guest_phone"?: string | null,"id"?: string,"phone"?: string | null,"profile_id"?: string | null,"shop_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"email"?: string | null,"full_name"?: string,"id"?: string,"phone"?: string | null,"profile_id"?: string | null,"shop_id"?: string,"updated_at"?: string
+                    "created_at"?: string,"email"?: string | null,"full_name"?: string,"guest_phone"?: string | null,"id"?: string,"phone"?: string | null,"profile_id"?: string | null,"shop_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -573,6 +573,9 @@ isOneToOne: false
 "book_for_client":
 { Args: { "p_barber_id": string,"p_client_id": string,"p_service_id": string,"p_starts_at": string }; Returns: string
                            },
+"book_guest_appointment":
+{ Args: { "p_barber_id": string,"p_key_hash": string,"p_name": string,"p_phone": string,"p_service_id": string,"p_shop_slug": string,"p_starts_at": string }; Returns: string
+                           },
 "busy_intervals":
 { Args: { "p_from": string,"p_shop_id": string,"p_to": string }; Returns: {
               "barber_id": string,"ends_at": string,"starts_at": string
@@ -580,6 +583,9 @@ isOneToOne: false
                            },
 "cancel_appointment":
 { Args: { "p_appointment_id": string }; Returns: undefined
+                           },
+"cancel_guest_appointment":
+{ Args: { "p_key_hash": string }; Returns: undefined
                            },
 "checkout_visit":
 { Args: { "p_appointment_id": string,"p_items"?: Json,"p_method": Database["public"]['Enums']["payment_method"],"p_service_amount": number,"p_tip_amount"?: number }; Returns: string
@@ -599,6 +605,11 @@ isOneToOne: false
                            },
 "give_back_auth_attempt":
 { Args: { "p_attempt_id": string }; Returns: undefined
+                           },
+"guest_appointment":
+{ Args: { "p_key_hash": string }; Returns: {
+              "barber_name": string,"can_cancel": boolean,"cancel_cutoff_minutes": number,"currency": string,"price_amount": number,"service_name_ar": string,"service_name_en": string,"service_name_fr": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"],"timezone": string
+            }[]
                            },
 "loyalty_balance":
 { Args: { "p_client_id": string }; Returns: number
@@ -626,7 +637,7 @@ isOneToOne: false
                            },
 "search_clients":
 { Args: { "p_query": string,"p_with_account"?: boolean }; Returns: {
-              "full_name": string,"id": string,"phone": string,"profile_id": string
+              "full_name": string,"guest_phone": string,"id": string,"phone": string,"profile_id": string
             }[]
                            },
 "set_appointment_status":

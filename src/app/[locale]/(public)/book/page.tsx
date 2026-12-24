@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { BookingCalendar } from "@/components/booking/calendar";
 import { BookingStepper } from "@/components/booking/steps";
+import { GuestForm } from "@/components/booking/guest-form";
 import { BookingSummary } from "@/components/booking/summary";
 import { BarberPortrait } from "@/components/home/barber-portrait";
 import { Photo } from "@/components/ui/photo";
@@ -204,6 +205,7 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
   );
 
   if (slot) {
+    const visitor = !moving && !(await getCurrentProfile());
     return (
       <>
         <BookingStepper current="confirm" links={links} />
@@ -220,14 +222,15 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
             <input type="hidden" name="day" value={day} />
             {moving ? <input type="hidden" name="reschedule" value={moving.id} /> : null}
             <SubmitButton pendingLabel={t("confirming")} testId="confirm-booking">
-              {t("confirmCta")}
+              {visitor ? t("signInCta") : t("confirmCta")}
             </SubmitButton>
             {moving ? (
               <p className="text-center text-sm text-neutral-500">{t("rescheduleHint")}</p>
-            ) : (await getCurrentProfile()) ? null : (
-              <p className="text-center text-sm text-neutral-500">{t("signInHint")}</p>
-            )}
+            ) : null}
           </form>
+          {visitor ? (
+            <GuestForm booking={{ locale, serviceId: service.id, barber: barberChoice, startsAt: slot.start.toISOString(), day }} />
+          ) : null}
           <Link href={links.time} className="link self-center">
             {t("back")}
           </Link>

@@ -50,6 +50,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
               {client.phone}
             </a>
           ) : null}
+          {client.guestPhoneOnly ? ` · ${t("guestPhone")}` : ""}
           {client.hasAccount ? ` · ${t("hasAccount")}` : ""}
         </p>
         {client.hasAccount ? (
@@ -174,7 +175,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="id" value={client.id} />
             <Field label={t("fullName")} name="fullName" required maxLength={120} defaultValue={client.fullName} />
-            <Field label={t("phone")} name="phone" type="tel" dir="ltr" maxLength={30} defaultValue={client.phone ?? ""} />
+            <Field label={t("phone")} name="phone" type="tel" dir="ltr" maxLength={30} defaultValue={client.guestPhoneOnly ? "" : (client.phone ?? "")} />
             <Field label={t("email")} name="email" type="email" dir="ltr" maxLength={200} defaultValue={client.email ?? ""} />
             <button type="submit" className="btn btn-primary self-start">
               {t("save")}
