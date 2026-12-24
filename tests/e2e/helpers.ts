@@ -48,6 +48,7 @@ export async function newClient(page: Page, locale: "fr" | "ar") {
   await page.locator('button[type="submit"]').click();
   // Creating the account is slower than a sign-in when several tests run at once.
   await expect(page.getByTestId("user-name")).toBeVisible({ timeout: 15_000 });
+  return phone;
 }
 
 /**

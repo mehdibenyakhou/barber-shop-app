@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { Field } from "@/components/ui/field";
 import { serviceName } from "@/features/catalogue/schemas";
-import { addNoteAction, deleteNoteAction, updateClientAction } from "@/features/clients/actions";
+import { addNoteAction, deleteNoteAction, resetClientPasswordAction, updateClientAction } from "@/features/clients/actions";
 import { loadClient, loadHistory, loadNotes, totalSpent } from "@/features/clients/queries";
 import { redeemRewardAction } from "@/features/loyalty/actions";
 import { loadCard } from "@/features/loyalty/queries";
@@ -15,8 +15,8 @@ import { formatMoney, money } from "@/lib/money";
 
 type Search = { done?: string; error?: string };
 
-const doneKeys = ["saved", "note", "noteDeleted", "reward"] as const;
-const errorKeys = ["form", "phoneTaken", "note", "reward"] as const;
+const doneKeys = ["saved", "note", "noteDeleted", "reward", "password"] as const;
+const errorKeys = ["form", "phoneTaken", "note", "reward", "password"] as const;
 
 export default async function ClientFilePage({ params, searchParams }: PageProps<"/[locale]/staff/clients/[id]">) {
   const { id } = await params;
@@ -171,6 +171,21 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
           </button>
         </form>
       </section>
+
+      {client.hasAccount && profile.role === "owner" ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="section-title">{t("resetPassword")}</h2>
+          <p className="text-sm text-neutral-600">{t("resetPasswordHint")}</p>
+          <form action={resetClientPasswordAction} className="flex max-w-md flex-col gap-3">
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="id" value={client.id} />
+            <Field label={t("newPassword")} name="newPassword" type="password" autoComplete="new-password" minLength={8} maxLength={200} required />
+            <button type="submit" className="btn btn-primary self-start">
+              {t("resetPassword")}
+            </button>
+          </form>
+        </section>
+      ) : null}
     </main>
   );
 }

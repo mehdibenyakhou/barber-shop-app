@@ -1,10 +1,13 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "../actions";
+import { giveBackAttempt, takeSignInAttempt } from "../attempts";
 import { googleLinkSchema, googlePasswordSchema } from "../schemas";
+import { visitorKey } from "../visitor";
 import { googleAuthConfig } from "./config";
 import { clearGoogleCookie, readGoogleCookie } from "./cookies";
 import { linkGoogle, profileForGoogle } from "./service";
@@ -22,8 +25,12 @@ export async function googleLinkAction(_prev: FormState, formData: FormData): Pr
   if (!parsed.success) return { error: "invalid_form" };
   const { locale, password } = parsed.data;
   const google = await pendingGoogle(locale, "link");
-  const result = await linkGoogle({ supabase: await createClient(), admin: createAdminClient(), google, password });
+  const admin = createAdminClient();
+  const attempt = await takeSignInAttempt(admin, visitorKey(await headers()), google.email);
+  if (!attempt.allowed) return { error: "too_many_attempts" };
+  const result = await linkGoogle({ supabase: await createClient(), admin, google, password });
   if (!result.ok) return { error: result.error };
+  await giveBackAttempt(admin, attempt);
   await clearGoogleCookie("pending");
   redirect(google.next ?? `/${locale}`);
 }

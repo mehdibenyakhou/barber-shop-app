@@ -7,6 +7,9 @@ export type AuthError =
   | "phone_taken"
   | "email_taken"
   | "forbidden"
+  | "too_many_attempts"
+  | "too_many_sign_ups"
+  | "robot"
   | "unexpected";
 
 export type AuthResult = { ok: true } | { ok: false; error: AuthError };
@@ -40,7 +43,11 @@ export async function signInWithIdentifier(params: {
   return error ? { ok: false, error: "invalid_credentials" } : { ok: true };
 }
 
-/** Creates a *client* account. The database trigger ignores any role in metadata. */
+/**
+ * Creates a *client* account and signs it in. The database trigger ignores any role in metadata.
+ * The account is made with the secret key, so public sign-up can stay closed in Supabase:
+ * scripts cannot go around our checks by calling Supabase directly.
+ */
 export async function signUpClient(params: {
   supabase: SupabaseClient;
   admin: SupabaseClient;
@@ -56,24 +63,24 @@ export async function signUpClient(params: {
     return { ok: false, error: "phone_taken" };
   }
 
-  const { error } = await params.supabase.auth.signUp({
+  const { error } = await params.admin.auth.admin.createUser({
     email,
     password: input.password,
-    options: {
-      data: {
-        shop_slug: params.shopSlug,
-        full_name: input.fullName,
-        phone: input.phone,
-        locale: input.locale,
-      },
+    email_confirm: true, // no e-mail is sent, as before
+    user_metadata: {
+      shop_slug: params.shopSlug,
+      full_name: input.fullName,
+      phone: input.phone,
+      locale: input.locale,
     },
   });
-
-  if (!error) return { ok: true };
-  if (error.code === "user_already_exists" || error.code === "email_exists") {
-    return { ok: false, error: "email_taken" };
+  if (error) {
+    const taken = error.code === "user_already_exists" || error.code === "email_exists";
+    return { ok: false, error: taken ? "email_taken" : "unexpected" };
   }
-  return { ok: false, error: "unexpected" };
+
+  const { error: signInError } = await params.supabase.auth.signInWithPassword({ email, password: input.password });
+  return signInError ? { ok: false, error: "unexpected" } : { ok: true };
 }
 
 /**
