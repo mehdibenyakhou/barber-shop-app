@@ -4,8 +4,10 @@
 
 # Barber Shop · gestion du salon
 
-**Réservation en ligne, plannings, file d'attente, caisse, stock et notifications.**
+**Réservation en ligne, plannings, file d'attente, caisse, stock, fidélité et notifications.**
 Interface noire et dorée, en français, arabe (de droite à gauche) et anglais.
+
+<sub>🇬🇧 Barber shop management: online booking, staff schedules, walk-in queue, checkout, stock and loyalty card, in French, Arabic (RTL) and English.</sub>
 
 [**Voir le site en ligne →**](https://barber-shop-app-plum.vercel.app)
 
@@ -26,6 +28,9 @@ Un salon de nuit : fond noir (`#090909`), titres en Bodoni Moda, filets bronze e
 <div align="center">
 <img src="docs/images/book.jpg" alt="Réservation : choix du jour et de l'heure, avec le récapitulatif" width="720" />
 <br/><sub>Réservation en 5 étapes : service, barbier, jour, heure, confirmation</sub>
+<br/><br/>
+<img src="docs/images/connexion.jpg" alt="Page de connexion : e-mail ou téléphone et mot de passe, ou bouton Continuer avec Google" width="720" />
+<br/><sub>Connexion en un clic avec Google, ou par e-mail ou téléphone</sub>
 </div>
 
 <table>
@@ -47,11 +52,11 @@ Un salon de nuit : fond noir (`#090909`), titres en Bodoni Moda, filets bronze e
 
 | Pour qui | Ce qu'on peut faire |
 | --- | --- |
-| **Clients** | Réserver en 5 étapes (service, barbier, jour, heure, confirmation), voir, déplacer ou annuler ses rendez-vous, recevoir un rappel la veille et le jour même |
-| **Barbiers** | Planning du jour ou de la semaine, rendez-vous par téléphone, file d'attente, encaissement, fiches clients et notes |
-| **Propriétaire** | Services et prix (y compris par barbier), horaires et congés, produits et stock, photos, textes et coordonnées du site, réglages du salon, alertes de stock bas |
+| **Clients** | Réserver en 5 étapes (service, barbier, jour, heure, confirmation), voir, déplacer ou annuler ses rendez-vous, recevoir un rappel la veille et le jour même, cumuler des tampons sur la carte de fidélité, ajouter le site à l'écran d'accueil du téléphone |
+| **Barbiers** | Planning du jour ou de la semaine, rendez-vous par téléphone, file d'attente, encaissement, fiches clients et notes, liste des clients absents |
+| **Propriétaire** | Services et prix (y compris par barbier), horaires et congés, produits et stock, photos, textes et coordonnées du site, réglages du salon et de la carte de fidélité, alertes de stock bas |
 
-Connexion par e-mail **ou** numéro de téléphone avec un mot de passe, sans SMS. Les montants sont stockés en centimes entiers, et la devise se choisit dans les réglages (DZD, EUR, MAD, TND, USD…).
+Connexion en un clic **avec Google**, ou par e-mail **ou** numéro de téléphone avec un mot de passe. Les montants sont stockés en centimes entiers, et la devise se choisit dans les réglages (DZD, EUR, MAD, TND, USD…).
 
 ## Sécurité
 
@@ -66,6 +71,7 @@ Next.js 16 (App Router, Cache Components) · React 19 · TypeScript strict · Ta
 
 - Spécification : [SPEC.md](SPEC.md)
 - Plan d'implémentation : [docs/PLAN.md](docs/PLAN.md)
+- Photographies et crédits : [docs/PHOTOS.md](docs/PHOTOS.md)
 - Carte de fidélité dans Google Wallet et Apple Wallet : [docs/WALLET.md](docs/WALLET.md)
 - Connexion avec Google : [docs/GOOGLE-LOGIN.md](docs/GOOGLE-LOGIN.md)
 
@@ -78,7 +84,7 @@ npm run env:local         # écrit .env.local avec les clés locales
 npm run dev               # http://localhost:3000
 ```
 
-Les comptes de démo (propriétaire, barbiers Karim et Yacine, client) sont créés par [`supabase/seed.sql`](supabase/seed.sql).
+Les comptes de démo (propriétaire, barbiers Karim et Yacine, client) sont créés par [`supabase/seed.sql`](supabase/seed.sql). Ils sont réservés à la base locale : ne chargez jamais ce fichier sur une base en ligne.
 
 ## Commandes
 
