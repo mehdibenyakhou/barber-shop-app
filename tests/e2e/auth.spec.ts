@@ -42,3 +42,27 @@ test("a new client signs up with a phone number only (Arabic)", async ({ page })
   await page.getByRole("button", { name: "إنشاء حساب" }).click();
   await expect(page.getByTestId("user-name")).toHaveText("عميل جديد");
 });
+
+for (const [path, label, show] of [
+  ["/fr/login", "Mot de passe", "Afficher le mot de passe"],
+  ["/ar/signup", "كلمة المرور", "إظهار كلمة المرور"],
+] as const) {
+  test(`the password can be shown and hidden again (${path})`, async ({ page }) => {
+    await page.goto(path);
+    const password = page.getByLabel(label);
+    const toggle = page.getByRole("button", { name: show });
+    await password.fill("Password123!");
+    await expect(password).toHaveAttribute("type", "password");
+
+    // The first click can land before the page is interactive.
+    await expect(async () => {
+      if ((await toggle.getAttribute("aria-pressed")) === "false") await toggle.click();
+      await expect(password).toHaveAttribute("type", "text", { timeout: 500 });
+    }).toPass();
+    await expect(password).toHaveValue("Password123!");
+
+    await toggle.click();
+    await expect(password).toHaveAttribute("type", "password");
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  });
+}
