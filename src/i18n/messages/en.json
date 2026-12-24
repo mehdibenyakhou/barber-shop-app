@@ -78,6 +78,7 @@
     "identifierHint": "Example: 0555 12 34 56 or name@example.com",
     "password": "Password",
     "passwordHint": "At least 8 characters",
+    "showPassword": "Show password",
     "fullName": "Full name",
     "noAccount": "No account yet?",
     "haveAccount": "Already have an account?",
