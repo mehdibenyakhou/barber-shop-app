@@ -53,9 +53,9 @@ const giveStamps = async (profileId: string, clientId: string, count: number) =>
 describe("stamps", () => {
   it("a paid visit adds one stamp; a free one adds none", async () => {
     const { client, profileId, clientId } = await newClient();
-    const karim = await signedIn(SEED.barber.email);
+    const owner = await signedIn(SEED.owner.email);
     const pay = async (amount: number) =>
-      karim.rpc("checkout_visit", { p_appointment_id: await visit(profileId, 5), p_method: "cash", p_service_amount: amount });
+      owner.rpc("checkout_visit", { p_appointment_id: await visit(profileId, 5), p_method: "cash", p_service_amount: amount });
 
     expect((await pay(80000)).error).toBeNull();
     expect(await balance(clientId)).toBe(1);
@@ -90,15 +90,18 @@ describe("stamps", () => {
 });
 
 describe("reward", () => {
-  it("needs a full card, takes its stamps once, and only the staff gives it", async () => {
+  it("needs a full card, takes its stamps once, and only the owner gives it", async () => {
     const { client, profileId, clientId } = await newClient();
-    const karim = await signedIn(SEED.barber.email);
-    const redeem = () => karim.rpc("redeem_loyalty_reward", { p_client_id: clientId });
+    const owner = await signedIn(SEED.owner.email);
+    const redeem = () => owner.rpc("redeem_loyalty_reward", { p_client_id: clientId });
 
     await giveStamps(profileId, clientId, 9);
     expect((await redeem()).error?.code).toBe("22023");
     await giveStamps(profileId, clientId, 2);
     expect((await client.rpc("redeem_loyalty_reward", { p_client_id: clientId })).error?.code).toBe("42501");
+
+    const karim = await signedIn(SEED.barber.email);
+    expect((await karim.rpc("redeem_loyalty_reward", { p_client_id: clientId })).error?.code).toBe("42501");
 
     // Two taps at the same time: one reward, the 11th stamp stays.
     const results = await Promise.all([redeem(), redeem()]);
@@ -131,11 +134,15 @@ describe("absent clients", () => {
     await visit(returning.profileId, 3000, "done");
     await visit(returning.profileId, -40);
 
-    const ids = await absentIds(await signedIn(SEED.barber2.email)); // visits were with another barber
+    const ids = await absentIds(await signedIn(SEED.owner.email));
     expect(ids).toContain(gone.clientId);
     expect(ids).not.toContain(recent.clientId);
     expect(ids).not.toContain(returning.clientId);
-    expect((await gone.client.rpc("absent_clients")).error?.code).toBe("42501");
+    const karim = await signedIn(SEED.barber.email);
+    for (const other of [gone.client, karim]) {
+      expect((await other.rpc("absent_clients")).error?.code).toBe("42501");
+    }
+    expect((await karim.rpc("remind_absent_client", { p_client_id: gone.clientId })).error?.code).toBe("42501");
   });
 
   it("reminds once a week, in the app only", async () => {

@@ -6,7 +6,7 @@ import type { PaymentMethod } from "@/features/checkout/form";
 import { loadCard } from "@/features/loyalty/queries";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getShop, requireStaff } from "@/lib/auth/session";
+import { getShop, requireOwner } from "@/lib/auth/session";
 import { formatShopDateTime } from "@/lib/dates";
 import { formatMoney, toDecimalString } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -20,7 +20,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
   const t = await getTranslations("Checkout");
   const tLoyalty = await getTranslations("Loyalty");
   const locale = (await getLocale()) as Locale;
-  const profile = await requireStaff();
+  const profile = await requireOwner();
   const shop = await getShop(profile.shopId);
   const back = search.back && BACK.test(search.back) ? search.back : `/${locale}/staff`;
 

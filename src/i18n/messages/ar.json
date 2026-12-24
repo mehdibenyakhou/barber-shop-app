@@ -478,7 +478,18 @@
     "queue": "قائمة الانتظار",
     "checkout": "الدفع",
     "paid": "مدفوع",
-    "paidDone": "تم تسجيل الدفع وانتهت الزيارة."
+    "paidDone": "تم تسجيل الدفع وانتهت الزيارة.",
+    "toConfirm": "بانتظار التأكيد",
+    "confirmed": "أكّده {name} · {when}",
+    "confirmedShort": "مؤكَّد",
+    "confirm": "تم التأكيد",
+    "unconfirm": "إلغاء التأكيد",
+    "call": "اتصال",
+    "chooseClient": "اختر زبونًا لديه حساب",
+    "chooseClientHint": "للزبون الذي ليس لديه حساب، اطلب ذلك من المدير.",
+    "changeClient": "تغيير الزبون",
+    "bookForClient": "موعد جديد",
+    "errorConfirm": "غير ممكن: هذا الموعد لم يعد قائمًا."
   },
   "Clients": {
     "title": "الزبائن",

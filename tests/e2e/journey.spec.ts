@@ -5,8 +5,8 @@ import { bookAFreeSlot, chooseService, HAIRCUT, openDayWithSlots } from "./helpe
 
 const messages = { fr, ar } as const;
 
-// The whole v1 loop, in French and in Arabic: a client books online, the barber sees the
-// visit in their schedule, takes the payment, and the visit ends up done and paid.
+// The whole v1 loop, in French and in Arabic: a client books online, the barber calls
+// to confirm and marks the visit done, the owner takes the payment, and the visit ends up done and paid.
 for (const locale of ["fr", "ar"] as const) {
   test(`full journey: booking → schedule → payment (${locale})`, async ({ browser }) => {
     test.slow();
@@ -44,17 +44,35 @@ for (const locale of ["fr", "ar"] as const) {
     const visit = barber.getByTestId("appointment").filter({ hasText: clientName });
     await expect(visit.getByTestId("appointment-status")).toHaveText(m.Staff.status.booked);
 
-    // 3. He takes the payment (cash, the default method).
-    await visit.getByRole("link", { name: m.Staff.checkout }).click();
-    await expect(barber.getByRole("heading", { name: m.Checkout.title })).toBeVisible();
-    await barber.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
-    await barber.getByRole("button", { name: m.Checkout.submit }).click();
+    // 3. He calls the client, confirms, and marks the visit done. Payment is not his.
+    await expect(visit.getByRole("link", { name: m.Staff.call })).toHaveAttribute("href", /^tel:\+2137/);
+    await visit.getByRole("button", { name: m.Staff.confirm, exact: true }).click();
+    await expect(visit.getByTestId("confirmation")).toContainText("Karim");
+    await visit.getByRole("button", { name: m.Staff.markDone, exact: true }).click();
+    await expect(visit.getByTestId("appointment-status")).toHaveText(m.Staff.status.done);
+    await expect(visit.getByRole("link", { name: m.Staff.checkout })).toHaveCount(0);
+    await barber.close();
 
-    // 4. Back on the schedule: done and paid.
-    await expect(barber.getByRole("status")).toHaveText(m.Staff.paidDone);
-    const paid = barber.getByTestId("appointment").filter({ hasText: clientName });
+    // 4. The owner takes the payment (cash, the default method).
+    const owner = await browser.newPage();
+    await owner.goto(`/${locale}/login`);
+    await owner.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
+    await owner.locator('input[name="identifier"]').fill("owner@salon.test");
+    await owner.locator('input[name="password"]').fill("Password123!");
+    await owner.locator('button[type="submit"]').click();
+    await expect(owner.getByTestId("user-name")).toBeVisible({ timeout: 15_000 });
+    await owner.goto(`/${locale}/staff?day=${day}`);
+    await owner.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
+    await owner.getByTestId("appointment").filter({ hasText: clientName }).getByRole("link", { name: m.Staff.checkout }).click();
+    await expect(owner.getByRole("heading", { name: m.Checkout.title })).toBeVisible();
+    await owner.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
+    await owner.getByRole("button", { name: m.Checkout.submit }).click();
+
+    // 5. Back on the schedule: done and paid.
+    await expect(owner.getByRole("status")).toHaveText(m.Staff.paidDone);
+    const paid = owner.getByTestId("appointment").filter({ hasText: clientName });
     await expect(paid.getByTestId("appointment-status")).toHaveText(m.Staff.status.done);
     await expect(paid.getByTestId("paid")).toBeVisible();
-    await barber.close();
+    await owner.close();
   });
 }

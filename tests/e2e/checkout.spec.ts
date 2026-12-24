@@ -9,7 +9,7 @@ async function signIn(page: Page, identifier: string) {
   await expect(page.getByTestId("user-name")).toBeVisible();
 }
 
-test("a barber checks out a walk-in visit with a product and a tip", async ({ page }) => {
+test("the owner checks out a walk-in visit with a product and a tip", async ({ page }) => {
   const client = `Caisse ${Date.now().toString(36)}`;
   await signIn(page, "owner@salon.test");
 

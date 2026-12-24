@@ -9,7 +9,7 @@ async function signIn(page: Page, identifier: string, next = "") {
 
 // The layout is not rendered again between two tabs, so each page must check the session itself.
 for (const { who, from, tabs } of [
-  { who: "karim@salon.test", from: "/fr/staff/queue", tabs: ["/fr/staff", "/fr/staff/clients"] },
+  { who: "karim@salon.test", from: "/fr/staff/new", tabs: ["/fr/staff", "/fr/staff/clients"] },
   { who: "owner@salon.test", from: "/fr/owner/services", tabs: ["/fr/owner/photos", "/fr/owner/barbers"] },
 ]) {
   for (const tab of tabs) {

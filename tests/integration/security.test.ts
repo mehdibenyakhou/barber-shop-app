@@ -101,7 +101,8 @@ describe("signing up with someone else's phone", () => {
     const phone = randomPhone();
     await owner.from("clients").insert({ shop_id: SHOP, full_name: "Vraie Personne", phone, email: "vraie@test.dev" });
     const { client } = await newAccount(phone);
-    expect((await client.from("clients").select("full_name, email")).data).toEqual([]);
+    expect((await client.from("clients").select("full_name, phone")).data).toEqual([]);
+    expect((await client.from("clients").select("email")).error?.code).toBe("42501");
   });
 });
 

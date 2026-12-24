@@ -478,7 +478,18 @@
     "queue": "Walk-ins",
     "checkout": "Check out",
     "paid": "Paid",
-    "paidDone": "Payment recorded, visit done."
+    "paidDone": "Payment recorded, visit done.",
+    "toConfirm": "To confirm",
+    "confirmed": "Confirmed by {name} · {when}",
+    "confirmedShort": "Confirmed",
+    "confirm": "Confirmed",
+    "unconfirm": "Back to “To confirm”",
+    "call": "Call",
+    "chooseClient": "Choose a client who has an account",
+    "chooseClientHint": "For a client without an account, ask the admin.",
+    "changeClient": "Change client",
+    "bookForClient": "New appointment",
+    "errorConfirm": "Not possible: this appointment is no longer active."
   },
   "Clients": {
     "title": "Clients",

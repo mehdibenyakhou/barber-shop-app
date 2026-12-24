@@ -27,6 +27,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
   const tLoyalty = await getTranslations("Loyalty");
   const locale = (await getLocale()) as Locale;
   const profile = await requireStaff();
+  const isOwner = profile.role === "owner";
   const [client, shop] = await Promise.all([loadClient(id), getShop(profile.shopId)]);
   if (!client) notFound();
   const [notes, history, card] = await Promise.all([loadNotes(id), loadHistory(id), loadCard(id)]);
@@ -51,6 +52,11 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
           ) : null}
           {client.hasAccount ? ` · ${t("hasAccount")}` : ""}
         </p>
+        {client.hasAccount ? (
+          <Link href={`/staff/new?client=${client.id}`} className="btn btn-secondary btn-sm mt-2 self-start">
+            {tStaff("bookForClient")}
+          </Link>
+        ) : null}
       </div>
 
       {done ? (
@@ -69,12 +75,14 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
           <dt className="text-xs text-neutral-600">{t("visits")}</dt>
           <dd className="text-lg font-semibold" data-testid="visit-count">{visits}</dd>
         </div>
-        <div className="choice-card">
-          <dt className="text-xs text-neutral-600">{t("totalSpent")}</dt>
-          <dd className="text-lg font-semibold" data-testid="total-spent">
-            {formatMoney(money(totalSpent(history), shop.currency), locale)}
-          </dd>
-        </div>
+        {isOwner ? (
+          <div className="choice-card">
+            <dt className="text-xs text-neutral-600">{t("totalSpent")}</dt>
+            <dd className="text-lg font-semibold" data-testid="total-spent">
+              {formatMoney(money(totalSpent(history), shop.currency), locale)}
+            </dd>
+          </div>
+        ) : null}
         {card?.rules.enabled ? (
           <div className="choice-card">
             <dt className="text-xs text-neutral-600">{tLoyalty("title")}</dt>
@@ -86,7 +94,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
         ) : null}
       </dl>
 
-      {card?.rules.enabled && card.progress.full ? (
+      {isOwner && card?.rules.enabled && card.progress.full ? (
         <form action={redeemRewardAction} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold/50 bg-surface p-3 text-sm">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="clientId" value={client.id} />
@@ -121,7 +129,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
                   <span>
                     {n.authorName ?? ""} · {when(n.createdAt)}
                   </span>
-                  {n.authorId === profile.id || profile.role === "owner" ? (
+                  {n.authorId === profile.id || isOwner ? (
                     <form action={deleteNoteAction}>
                       <input type="hidden" name="locale" value={locale} />
                       <input type="hidden" name="clientId" value={client.id} />
@@ -150,7 +158,8 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
                   {when(v.startsAt)} · {serviceName(v.service, locale)} · {v.barberName}
                 </span>
                 <span className="text-neutral-600">
-                  {tStaff(`status.${v.status}`)} · {formatMoney(money(v.priceAmount, shop.currency), locale)}
+                  {tStaff(`status.${v.status}`)}
+                  {isOwner && v.priceAmount !== null ? ` · ${formatMoney(money(v.priceAmount, shop.currency), locale)}` : ""}
                 </span>
               </li>
             ))}
@@ -158,21 +167,23 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
         )}
       </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="section-title">{t("edit")}</h2>
-        <form action={updateClientAction} className="flex max-w-md flex-col gap-3">
-          <input type="hidden" name="locale" value={locale} />
-          <input type="hidden" name="id" value={client.id} />
-          <Field label={t("fullName")} name="fullName" required maxLength={120} defaultValue={client.fullName} />
-          <Field label={t("phone")} name="phone" type="tel" dir="ltr" maxLength={30} defaultValue={client.phone ?? ""} />
-          <Field label={t("email")} name="email" type="email" dir="ltr" maxLength={200} defaultValue={client.email ?? ""} />
-          <button type="submit" className="btn btn-primary self-start">
-            {t("save")}
-          </button>
-        </form>
-      </section>
+      {isOwner ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="section-title">{t("edit")}</h2>
+          <form action={updateClientAction} className="flex max-w-md flex-col gap-3">
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="id" value={client.id} />
+            <Field label={t("fullName")} name="fullName" required maxLength={120} defaultValue={client.fullName} />
+            <Field label={t("phone")} name="phone" type="tel" dir="ltr" maxLength={30} defaultValue={client.phone ?? ""} />
+            <Field label={t("email")} name="email" type="email" dir="ltr" maxLength={200} defaultValue={client.email ?? ""} />
+            <button type="submit" className="btn btn-primary self-start">
+              {t("save")}
+            </button>
+          </form>
+        </section>
+      ) : null}
 
-      {client.hasAccount && profile.role === "owner" ? (
+      {client.hasAccount && isOwner ? (
         <section className="flex flex-col gap-3">
           <h2 className="section-title">{t("resetPassword")}</h2>
           <p className="text-sm text-neutral-600">{t("resetPasswordHint")}</p>

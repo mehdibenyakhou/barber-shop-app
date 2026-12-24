@@ -1,8 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
-/** Goes through the day chips until one has free slots. */
 /** Opens the first day with a free slot; `skipDays` skips today etc. (cancel cutoff). */
-export async function openDayWithSlots(page: Page, skipDays = 0) {
+export async function openDayWithSlots(page: Page, skipDays = 0, minSlots = 1) {
   const days = page.getByTestId("day");
   await expect(days.first()).toBeVisible();
   const count = await days.count();
@@ -12,7 +11,7 @@ export async function openDayWithSlots(page: Page, skipDays = 0) {
     await chip.click();
     await expect(page.locator(`[data-testid="day"][data-day="${day}"]`)).toHaveAttribute("aria-current", "date");
     await expect(page.getByTestId("slot").first().or(page.getByTestId("no-slots"))).toBeVisible();
-    if ((await page.getByTestId("slot").count()) > 0) return;
+    if ((await page.getByTestId("slot").count()) >= minSlots) return;
   }
   throw new Error("no free slot in the next 14 days");
 }
