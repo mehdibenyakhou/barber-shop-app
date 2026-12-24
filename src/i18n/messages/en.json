@@ -377,6 +377,7 @@
     "errorTaken": "This time was just taken. Here are the times still free.",
     "errorUnavailable": "This time is no longer available. Choose another one.",
     "errorLimit": "You already have 5 upcoming appointments. Cancel one or call the shop.",
+    "errorChanges": "You have made many changes. Please call the shop to change your appointments.",
     "confirmed": "Appointment confirmed!",
     "notFound": "Appointment not found.",
     "home": "Back to home",

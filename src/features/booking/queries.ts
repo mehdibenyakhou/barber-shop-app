@@ -4,7 +4,7 @@ import { addMinutes, parseShopDateTime, shopDayKey } from "@/lib/dates";
 import { publicEnv } from "@/lib/env";
 import { computeSlots, isoWeekday, type BarberAvailability, type Slot } from "./slots";
 
-export type BookingShop = { id: string; name: string; currency: string; timezone: string; cancelCutoffMinutes: number };
+export type BookingShop = { id: string; name: string; currency: string; timezone: string; cancelCutoffMinutes: number; bookingDaysAhead: number };
 export type BookingService = { id: string; name_fr: string; name_ar: string; name_en: string; duration_minutes: number; price_amount: number };
 export type BookingBarber = { id: string; display_name: string };
 
@@ -13,7 +13,7 @@ export async function loadBookingCatalogue() {
   const supabase = await createClient();
   const { data: shop, error } = await supabase
     .from("shops")
-    .select("id, name, currency, timezone, cancel_cutoff_minutes")
+    .select("id, name, currency, timezone, cancel_cutoff_minutes, booking_days_ahead")
     .eq("slug", publicEnv().NEXT_PUBLIC_SHOP_SLUG)
     .single();
   if (error) throw error;
@@ -25,7 +25,14 @@ export async function loadBookingCatalogue() {
   ]);
 
   return {
-    shop: { id: shop.id, name: shop.name, currency: shop.currency, timezone: shop.timezone, cancelCutoffMinutes: shop.cancel_cutoff_minutes } satisfies BookingShop,
+    shop: {
+      id: shop.id,
+      name: shop.name,
+      currency: shop.currency,
+      timezone: shop.timezone,
+      cancelCutoffMinutes: shop.cancel_cutoff_minutes,
+      bookingDaysAhead: shop.booking_days_ahead,
+    } satisfies BookingShop,
     services: (services ?? []) as BookingService[],
     barbers: (barbers ?? []) as BookingBarber[],
     prices: prices ?? [],

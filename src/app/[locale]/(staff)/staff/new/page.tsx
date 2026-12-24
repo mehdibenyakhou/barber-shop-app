@@ -62,7 +62,7 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
   }
 
   const now = new Date();
-  const days = nextDays(now, shop.timezone, 14);
+  const days = nextDays(now, shop.timezone, shop.bookingDaysAhead);
   const day = search.day && days.includes(search.day) ? search.day : days[0]!;
   const slots = await loadDaySlots({ shop, day, durationMinutes: service.duration_minutes, barberIds: [barber.id], now });
   const back = `/${locale}${href({ service: service.id, barber: barber.id, day })}`;
