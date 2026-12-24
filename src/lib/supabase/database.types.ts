@@ -580,6 +580,9 @@ isOneToOne: false
               "appointment_id": string,"barber_name": string,"price_amount": number,"service_name_ar": string,"service_name_en": string,"service_name_fr": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"]
             }[]
                            },
+"give_back_auth_attempt":
+{ Args: { "p_attempt_id": string }; Returns: undefined
+                           },
 "loyalty_balance":
 { Args: { "p_client_id": string }; Returns: number
                            },
@@ -629,6 +632,9 @@ isOneToOne: false
                            },
 "start_walk_in":
 { Args: { "p_barber_id"?: string,"p_walk_in_id": string }; Returns: string
+                           },
+"take_auth_attempt":
+{ Args: { "p_buckets": (string)[],"p_limits": (number)[],"p_window_seconds": number }; Returns: string
                            }
           }
           Enums: {

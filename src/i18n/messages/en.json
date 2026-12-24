@@ -97,7 +97,10 @@
       "email_taken": "This email is already used by an account.",
       "forbidden": "Action not allowed.",
       "invalid_form": "Check the form fields.",
-      "unexpected": "Something went wrong. Please try again."
+      "unexpected": "Something went wrong. Please try again.",
+      "too_many_attempts": "Too many tries. Wait 15 minutes, or ask the shop for a new password.",
+      "robot": "We could not check that you are a person. Reload the page and try again, or continue with Google.",
+      "too_many_sign_ups": "Too many accounts were created from your connection. Try again in an hour."
     },
     "welcomeTitle": "A chair is waiting for you.",
     "welcomeText": "Book, move your appointments and follow your loyalty card from one account."
@@ -511,15 +514,20 @@
       "saved": "File saved.",
       "note": "Note added.",
       "noteDeleted": "Note deleted.",
-      "reward": "Reward given. The stamps were taken off the card."
+      "reward": "Reward given. The stamps were taken off the card.",
+      "password": "Password changed."
     },
     "error": {
       "form": "Check the name, phone and email.",
       "phoneTaken": "This number already belongs to another file.",
       "note": "Could not save the note.",
-      "reward": "The card is not full."
+      "reward": "The card is not full.",
+      "password": "The password was not changed. It needs at least 8 characters."
     },
-    "absent": "Absent clients"
+    "absent": "Absent clients",
+    "resetPassword": "Reset password",
+    "resetPasswordHint": "For a client who forgot their password. First make sure it is really them. Choose a new password and give it to them: they are signed out everywhere, and Google is unlinked from the account.",
+    "newPassword": "New password"
   },
   "Queue": {
     "title": "Walk-in queue",

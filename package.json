@@ -21,6 +21,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "@vercel/oidc": "^6.0.8",
+    "botid": "^1.5.17",
     "next": "16.5.1",
     "next-intl": "^4.17.2",
     "passkit-generator": "^3.7.2",

@@ -97,7 +97,10 @@
       "email_taken": "Cet e-mail est déjà utilisé par un compte.",
       "forbidden": "Action non autorisée.",
       "invalid_form": "Vérifiez les champs du formulaire.",
-      "unexpected": "Une erreur est survenue. Réessayez."
+      "unexpected": "Une erreur est survenue. Réessayez.",
+      "too_many_attempts": "Trop d'essais. Attendez 15 minutes, ou demandez un nouveau mot de passe au salon.",
+      "robot": "Nous n'avons pas pu vérifier que vous êtes une personne. Rechargez la page et réessayez, ou continuez avec Google.",
+      "too_many_sign_ups": "Trop de comptes ont été créés depuis votre connexion. Réessayez dans une heure."
     },
     "welcomeTitle": "Une place vous attend.",
     "welcomeText": "Réservez, déplacez vos rendez-vous et suivez votre fidélité depuis un seul compte."
@@ -511,15 +514,20 @@
       "saved": "Fiche enregistrée.",
       "note": "Note ajoutée.",
       "noteDeleted": "Note supprimée.",
-      "reward": "Récompense donnée. Les tampons ont été retirés de la carte."
+      "reward": "Récompense donnée. Les tampons ont été retirés de la carte.",
+      "password": "Mot de passe modifié."
     },
     "error": {
       "form": "Vérifiez le nom, le téléphone et l'e-mail.",
       "phoneTaken": "Ce numéro appartient déjà à une autre fiche.",
       "note": "Impossible d'enregistrer la note.",
-      "reward": "La carte n'est pas pleine."
+      "reward": "La carte n'est pas pleine.",
+      "password": "Le mot de passe n'a pas été modifié. Il faut au moins 8 caractères."
     },
-    "absent": "Clients absents"
+    "absent": "Clients absents",
+    "resetPassword": "Réinitialiser le mot de passe",
+    "resetPasswordHint": "Pour un client qui a oublié son mot de passe. Vérifiez d'abord que c'est bien lui. Choisissez un nouveau mot de passe et donnez-le-lui : il est déconnecté partout, et Google est détaché du compte.",
+    "newPassword": "Nouveau mot de passe"
   },
   "Queue": {
     "title": "File d'attente",

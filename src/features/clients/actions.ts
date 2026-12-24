@@ -2,7 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { MIN_PASSWORD_LENGTH } from "@/features/auth/schemas";
+import { resetPasswordForShopUser } from "@/features/auth/service";
 import { normalizePhone } from "@/lib/auth/identifier";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 const locale = z.enum(["fr", "ar", "en"]);
@@ -75,4 +78,27 @@ export async function deleteNoteAction(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("client_notes").delete().eq("id", id).select("id");
   redirect(fileUrl(lang, clientId, error || !data?.length ? "error=note" : "done=noteDeleted"));
+}
+
+const resetSchema = z.object({ locale, id: z.guid(), newPassword: z.string().min(MIN_PASSWORD_LENGTH).max(200) });
+
+/** The owner gives a client who forgot their password a new one. The service checks the role and the shop. */
+export async function resetClientPasswordAction(formData: FormData): Promise<void> {
+  const parsed = resetSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    const lang = locale.safeParse(formData.get("locale")).data ?? "fr";
+    const id = z.guid().safeParse(formData.get("id")).data;
+    redirect(id ? fileUrl(lang, id, "error=password") : `/${lang}/staff/clients`);
+  }
+  const { locale: lang, id, newPassword } = parsed.data;
+  const supabase = await createClient();
+  const { data: file } = await supabase.from("clients").select("profile_id").eq("id", id).maybeSingle();
+  if (!file?.profile_id) redirect(fileUrl(lang, id, "error=password"));
+  const result = await resetPasswordForShopUser({
+    supabase,
+    admin: createAdminClient(),
+    targetUserId: file.profile_id,
+    newPassword,
+  });
+  redirect(fileUrl(lang, id, result.ok ? "done=password" : "error=password"));
 }
