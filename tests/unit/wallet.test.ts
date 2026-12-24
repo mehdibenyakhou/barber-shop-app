@@ -7,6 +7,7 @@ import { applePass } from "@/features/wallet/apple";
 import { appleWalletConfig, googleWalletConfig, siteOrigin } from "@/features/wallet/config";
 import { googleSaveUrl, updateGoogleCard } from "@/features/wallet/google";
 import type { PassContent } from "@/features/wallet/pass-content";
+import { parseStamps, stampsImagePath, stampsSvg } from "@/features/wallet/stamps-image";
 
 vi.mock("server-only", () => ({}));
 
@@ -21,6 +22,8 @@ const content: PassContent = {
   shopName: "Mon Salon",
   shopSlug: "mon-salon",
   balance: "3/10",
+  stamps: 3,
+  required: 10,
   texts: { fr: text("Une coupe offerte"), ar: text("قصة شعر مجانية"), en: text("A free haircut") },
 };
 const ORIGIN = "https://salon.example";
@@ -59,7 +62,9 @@ describe("Google Wallet", () => {
       id: `${google.issuerId}.${content.clientId}`,
       accountName: "Sofiane",
       loyaltyPoints: { balance: { string: "3/10" } },
-      barcode: { type: "QR_CODE", value: `${ORIGIN}/fr/staff/clients/${content.clientId}` },
+      barcode: { type: "QR_CODE", value: `${ORIGIN}/fr/staff/clients/${content.clientId}`, alternateText: "Sofiane" },
+      heroImage: { sourceUri: { uri: `${ORIGIN}/api/wallet/stamps/3-10.png` } },
+      accountId: "50000000",
     });
 
     expect(calls.every((c) => c.auth === "Bearer wallet-token")).toBe(true);
@@ -76,7 +81,7 @@ describe("Google Wallet", () => {
 
   it("proves who it is with Vercel's token, limited to the Wallet API", async () => {
     const { auth } = fakeGoogle([200]);
-    await updateGoogleCard(google, content);
+    await updateGoogleCard(google, content, ORIGIN);
     expect(auth.map((c) => c.body)).toMatchObject([
       { subjectToken: "vercel-token", audience: `//iam.googleapis.com/${PROVIDER}` },
       { scope: ["https://www.googleapis.com/auth/wallet_object.issuer"] },
@@ -97,13 +102,32 @@ describe("Google Wallet", () => {
 
   it("updates the stamps; a client without a Google card is not an error", async () => {
     const { wallet: calls } = fakeGoogle([404]);
-    await expect(updateGoogleCard(google, { ...content, balance: "4/10" })).resolves.toBeUndefined();
-    expect(calls[0]).toMatchObject({ method: "PATCH", body: { loyaltyPoints: { balance: { string: "4/10" } } } });
+    await expect(updateGoogleCard(google, { ...content, balance: "4/10", stamps: 4 }, ORIGIN)).resolves.toBeUndefined();
+    expect(calls[0]).toMatchObject({ method: "PATCH", body: { loyaltyPoints: { balance: { string: "4/10" } }, heroImage: { sourceUri: { uri: `${ORIGIN}/api/wallet/stamps/4-10.png` } } } });
   });
 
   it("reports a refusal from Google", async () => {
     fakeGoogle([403]);
     await expect(googleSaveUrl(google, content, ORIGIN)).rejects.toThrow("403");
+  });
+});
+
+describe("picture of the stamps", () => {
+  it.each([[0, 10], [3, 10], [10, 10], [2, 2], [7, 20]])("draws %i of %i, all inside the picture", (stamps, required) => {
+    const svg = stampsSvg(stamps, required);
+    expect(svg.match(/url\(#coin\)/g) ?? []).toHaveLength(stamps);
+    expect(svg.match(/stroke-dasharray/g) ?? []).toHaveLength(required - stamps);
+    for (const [, x, y, r] of svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="url/g)) {
+      expect(Number(x) - Number(r)).toBeGreaterThanOrEqual(0);
+      expect(Number(x) + Number(r)).toBeLessThanOrEqual(1032);
+      expect(Number(y) - Number(r)).toBeGreaterThanOrEqual(0);
+      expect(Number(y) + Number(r)).toBeLessThanOrEqual(812);
+    }
+  });
+
+  it("only answers to cards a shop can have", () => {
+    expect(parseStamps(stampsImagePath(3, 10).split("/").pop()!)).toEqual({ stamps: 3, required: 10 });
+    for (const file of ["11-10.png", "0-1.png", "0-21.png", "3-10", "a-10.png", "-1-10.png"]) expect(parseStamps(file)).toBeNull();
   });
 });
 

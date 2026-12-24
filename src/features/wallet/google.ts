@@ -1,6 +1,7 @@
 import type { GoogleWalletConfig } from "./config";
 import { federatedToken, signJwt, walletToken } from "./google-auth";
 import type { PassContent, PassTexts } from "./pass-content";
+import { stampsImagePath } from "./stamps-image";
 
 const API = "https://walletobjects.googleapis.com/walletobjects/v1";
 
@@ -25,26 +26,35 @@ export function loyaltyClass(config: GoogleWalletConfig, content: PassContent, o
   };
 }
 
-/** What changes with each stamp or reward. */
-export function cardState(content: PassContent) {
+/**
+ * What is sent again with each stamp or reward. The QR code opens the client file, for the
+ * staff only; Google writes the name under it, and would write the account number otherwise.
+ */
+export function cardState(content: PassContent, origin: string) {
+  const stamps = localized(content, "stamps");
+  const spoken = (text: { language: string; value: string }) => ({ ...text, value: `${text.value} ${content.balance}` });
   return {
     accountName: content.clientName,
-    loyaltyPoints: { localizedLabel: localized(content, "stamps"), balance: { string: content.balance } },
+    accountId: content.clientId.slice(0, 8).toUpperCase(),
+    barcode: { type: "QR_CODE", value: `${origin}/fr/staff/clients/${content.clientId}`, alternateText: content.clientName },
+    heroImage: {
+      sourceUri: { uri: `${origin}${stampsImagePath(content.stamps, content.required)}` },
+      contentDescription: { defaultValue: spoken(stamps.defaultValue), translatedValues: stamps.translatedValues.map(spoken) },
+    },
+    loyaltyPoints: { localizedLabel: stamps, balance: { string: content.balance } },
     textModulesData: [
       { id: "reward", localizedHeader: localized(content, "reward"), localizedBody: localized(content, "rewardText") },
     ],
   };
 }
 
-/** One client's card. The QR code opens the client file, for the staff only. */
+/** One client's card. */
 export function loyaltyObject(config: GoogleWalletConfig, content: PassContent, origin: string) {
   return {
     id: objectId(config, content.clientId),
     classId: classId(config, content),
     state: "ACTIVE",
-    accountId: content.clientId,
-    barcode: { type: "QR_CODE", value: `${origin}/fr/staff/clients/${content.clientId}` },
-    ...cardState(content),
+    ...cardState(content, origin),
   };
 }
 
@@ -86,7 +96,7 @@ export async function googleSaveUrl(config: GoogleWalletConfig, content: PassCon
 }
 
 /** Shows the new stamps on a card already saved. A client without a Google card (404) is fine. */
-export async function updateGoogleCard(config: GoogleWalletConfig, content: PassContent): Promise<void> {
+export async function updateGoogleCard(config: GoogleWalletConfig, content: PassContent, origin: string): Promise<void> {
   const token = await walletToken(config, await federatedToken(config));
-  await call(token, "PATCH", `loyaltyObject/${encodeURIComponent(objectId(config, content.clientId))}`, cardState(content));
+  await call(token, "PATCH", `loyaltyObject/${encodeURIComponent(objectId(config, content.clientId))}`, cardState(content, origin));
 }

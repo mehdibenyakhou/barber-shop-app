@@ -13,6 +13,8 @@ export type PassContent = {
   shopSlug: string;
   /** e.g. "3/10" */
   balance: string;
+  stamps: number;
+  required: number;
   texts: Record<Locale, PassTexts>;
 };
 
@@ -36,6 +38,8 @@ export async function passContent(card: LoyaltyCard): Promise<PassContent> {
     shopName: card.shop.name,
     shopSlug: card.shop.slug,
     balance: `${card.progress.stamps}/${card.progress.required}`,
+    stamps: card.progress.stamps,
+    required: card.progress.required,
     texts: Object.fromEntries(texts) as Record<Locale, PassTexts>,
   };
 }
