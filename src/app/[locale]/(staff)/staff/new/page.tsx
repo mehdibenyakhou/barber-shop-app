@@ -12,7 +12,7 @@ import { requireStaff } from "@/lib/auth/session";
 import { formatShopDateTime, formatShopTime, parseShopDateTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 
-type Search = { q?: string; client?: string; service?: string; barber?: string; day?: string; error?: string };
+type Search = { q?: string; client?: string; service?: string; barber?: string; day?: string; time?: string; error?: string };
 
 const choice = "choice-card";
 
@@ -25,6 +25,11 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
   const profile = await requireStaff();
   const [{ shop, services }, barbers] = await Promise.all([loadBookingCatalogue(), loadVisibleBarbers(profile)]);
   if (barbers.length === 0) return <p className="text-sm text-neutral-600">{t("noBarber")}</p>;
+
+  // Chosen on the schedule by tapping a free time: kept through the steps.
+  const picked = { barber: search.barber, day: search.day, time: search.time };
+  const withPicked = (params: Search) =>
+    `/staff/new?${new URLSearchParams(Object.entries({ ...picked, ...params }).filter(([, v]) => v) as [string, string][])}`;
 
   // A barber books for clients with an account; the owner may also type a name and a number.
   const clientId = z.guid().safeParse(search.client).data;
@@ -39,6 +44,7 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
         <h1 className="text-xl font-semibold">{t("newBooking")}</h1>
         <h2 className="section-title">{t("chooseClient")}</h2>
         <form action={`/${locale}/staff/new`} className="flex gap-2" role="search">
+          {Object.entries(picked).map(([name, value]) => (value ? <input key={name} type="hidden" name={name} value={value} /> : null))}
           <input
             name="q"
             type="search"
@@ -54,7 +60,7 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
         </form>
         {q ? <p className="text-sm text-neutral-600">{tClients("results", { count: found.length })}</p> : null}
         {found.map((c) => (
-          <Link key={c.id} href={`/staff/new?client=${c.id}`} className={choice} data-testid="choose-client">
+          <Link key={c.id} href={withPicked({ client: c.id })} className={choice} data-testid="choose-client">
             {c.fullName}
             {c.phone ? (
               <>
@@ -71,7 +77,7 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
   const clientLine = client ? (
     <p className="text-sm" data-testid="booking-client">
       {client.fullName} ·{" "}
-      <Link href="/staff/new" className="link">
+      <Link href={withPicked({})} className="link">
         {t("changeClient")}
       </Link>
     </p>
@@ -92,7 +98,7 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
         {clientLine}
         <h2 className="section-title">{tBooking("step1")}</h2>
         {services.map((s) => (
-          <Link key={s.id} href={href({ service: s.id })} className={choice} data-testid="choose-service" data-id={s.id}>
+          <Link key={s.id} href={withPicked({ client: client?.id, service: s.id })} className={choice} data-testid="choose-service" data-id={s.id}>
             {serviceName(s, locale)} · {tBooking("minutes", { count: s.duration_minutes })}
           </Link>
         ))}
@@ -108,7 +114,7 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
         <p className="text-sm text-neutral-600">{serviceName(service, locale)}</p>
         <h2 className="section-title">{tBooking("step2")}</h2>
         {barbers.map((b) => (
-          <Link key={b.id} href={href({ service: service.id, barber: b.id })} className={choice} data-testid="choose-barber">
+          <Link key={b.id} href={withPicked({ client: client?.id, service: service.id, barber: b.id })} className={choice} data-testid="choose-barber">
             {b.display_name}
           </Link>
         ))}
@@ -121,7 +127,9 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
   const day = search.day && days.includes(search.day) ? search.day : days[0]!;
   const slots = await loadDaySlots({ shop, day, durationMinutes: service.duration_minutes, barberIds: [barber.id], now });
   const back = `/${locale}${href({ service: service.id, barber: barber.id, day })}`;
-  const errorText = { taken: t("errorTaken"), unavailable: t("errorUnavailable"), form: t("errorForm") }[search.error ?? ""];
+  const pickedSlot = slots.findIndex((s) => s.start.toISOString() === search.time);
+  const error = search.error ?? (search.time && pickedSlot < 0 ? "unavailable" : "");
+  const errorText = { taken: t("errorTaken"), unavailable: t("errorUnavailable"), form: t("errorForm") }[error];
 
   return (
     <main className="flex max-w-xl flex-col gap-4">
@@ -165,7 +173,7 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
               {slots.map((slot, i) => (
                 <label key={slot.start.toISOString()} className="chip slot py-2" data-testid="slot">
-                  <input type="radio" name="startsAt" value={slot.start.toISOString()} required defaultChecked={i === 0} className="sr-only" />
+                  <input type="radio" name="startsAt" value={slot.start.toISOString()} required defaultChecked={i === Math.max(pickedSlot, 0)} className="sr-only" />
                   {formatShopTime(slot.start, locale, shop.timezone)}
                 </label>
               ))}

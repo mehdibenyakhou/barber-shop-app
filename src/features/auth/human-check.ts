@@ -4,7 +4,7 @@ import { checkBotId } from "botid/server";
 const MAX_WAIT_MS = 4_000;
 
 /**
- * Invisible check that a person, not a script, sent the sign-up form (Vercel BotID, free level).
+ * Invisible check that a person, not a script, sent the sign-up or guest booking form (Vercel BotID, free level).
  * It exists only on Vercel; the browser side is in src/instrumentation-client.ts.
  */
 export async function looksLikeRobot(): Promise<boolean> {

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { HAIRCUT } from "./helpers";
+import { HAIRCUT, openVisit } from "./helpers";
 
 async function signIn(page: Page, identifier: string) {
   await page.goto("/fr/login");
@@ -25,7 +25,7 @@ test("the owner checks out a walk-in visit with a product and a tip", async ({ p
 
   await page.goto("/fr/staff");
   await page.waitForLoadState("networkidle");
-  const visit = page.getByTestId("appointment").filter({ hasText: client });
+  const visit = await openVisit(page, client);
   await visit.getByRole("link", { name: "Encaisser" }).click();
 
   await expect(page.getByRole("heading", { name: "Encaisser la visite" })).toBeVisible();
@@ -37,7 +37,7 @@ test("the owner checks out a walk-in visit with a product and a tip", async ({ p
 
   await page.getByRole("button", { name: "Enregistrer le paiement" }).click();
   await expect(page.getByRole("status")).toHaveText("Paiement enregistré, visite terminée.");
-  const paid = page.getByTestId("appointment").filter({ hasText: client });
+  const paid = await openVisit(page, client);
   await expect(paid.getByTestId("appointment-status")).toHaveText("Terminé");
   await expect(paid.getByTestId("paid")).toBeVisible();
   await expect(paid.getByRole("link", { name: "Encaisser" })).toHaveCount(0);

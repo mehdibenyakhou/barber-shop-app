@@ -11,6 +11,9 @@ export const SIGN_IN_LIMITS = { sameAccount: 8, visitor: 30, windowSeconds: 15 *
 /** Accounts one address may ask for in an hour. */
 export const SIGN_UP_LIMITS = { visitor: 10, windowSeconds: 60 * 60 } as const;
 
+/** Bookings without an account: per address in an hour, whoever they are for, and per phone number. */
+export const GUEST_LIMITS = { visitor: 10, phone: 3, windowSeconds: 60 * 60 } as const;
+
 type Buckets = { name: string; limit: number }[];
 export type Attempt = { allowed: boolean; id: string | null };
 
@@ -54,6 +57,18 @@ export async function takeSignInAttempt(admin: SupabaseClient, visitor: string |
 export async function takeSignUpAttempt(admin: SupabaseClient, visitor: string | null): Promise<Attempt> {
   if (visitor === null) return uncounted;
   return take(admin, [{ name: `up:${hash(visitor)}`, limit: SIGN_UP_LIMITS.visitor }], SIGN_UP_LIMITS.windowSeconds);
+}
+
+export async function takeGuestBookingAttempt(admin: SupabaseClient, visitor: string | null, phone: string): Promise<Attempt> {
+  if (visitor === null) return uncounted;
+  return take(
+    admin,
+    [
+      { name: `guest:${hash(visitor)}`, limit: GUEST_LIMITS.visitor },
+      { name: `guest-phone:${hash(phone)}`, limit: GUEST_LIMITS.phone },
+    ],
+    GUEST_LIMITS.windowSeconds,
+  );
 }
 
 /** After a success: good logins are never counted. */

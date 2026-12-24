@@ -122,7 +122,7 @@
     "title": "Privacy",
     "data": {
       "title": "What we keep",
-      "text": "Your name, your email or phone number, your visits, your payments at the shop, your loyalty stamps and the shop's notes about your haircuts. Your password is encrypted: nobody can read it. No bank card data is stored."
+      "text": "Your name, your email or phone number, your visits, your payments at the shop, your loyalty stamps and the shop's notes about your haircuts. Your password is encrypted: nobody can read it. No bank card data is stored. If you book without an account: your name, your number and that appointment."
     },
     "google": {
       "title": "If you use Google",
@@ -364,7 +364,7 @@
     "loading": "Loading…",
     "step1": "Choose a service",
     "step2": "Choose a barber",
-    "step3": "Choose a date",
+    "step3": "Choose the date and time",
     "anyBarber": "Any barber",
     "minutes": "{count} min",
     "back": "Back",
@@ -386,16 +386,12 @@
       "barber": "Barber",
       "date": "Date",
       "time": "Time",
-      "confirm": "Confirm"
+      "confirm": "Confirm",
+      "when": "Date and time"
     },
-    "step4": "Choose a time",
     "step5": "Check and confirm",
-    "anyBarberHint": "The first one free at the time you choose.",
+    "anyBarberHint": "See the free times of each barber.",
     "from": "From {price}",
-    "morning": "Morning",
-    "afternoon": "Afternoon",
-    "evening": "Evening",
-    "closedDay": "closed",
     "summary": "Your appointment",
     "duration": "Duration",
     "price": "Price",
@@ -403,8 +399,35 @@
     "change": "Change",
     "confirmCta": "Confirm appointment",
     "confirming": "Confirming…",
-    "signInHint": "You need to be signed in to confirm.",
-    "seeYou": "See you soon at the shop. You can move or cancel this appointment from your account."
+    "seeYou": "See you soon at the shop. You can move or cancel this appointment from your account.",
+    "signInCta": "Log in and confirm"
+  },
+  "Calendar": {
+    "free": "Free",
+    "taken": "Taken",
+    "closed": "Closed",
+    "previous": "Show earlier",
+    "next": "Show later"
+  },
+  "Guest": {
+    "open": "Continue without an account",
+    "name": "Your name",
+    "phone": "Your phone number",
+    "phoneHint": "Example: 0555 12 34 56. The shop may call you to confirm.",
+    "submit": "Book without an account",
+    "sending": "Booking…",
+    "noStamps": "Without an account you cannot see your loyalty card or your past appointments.",
+    "title": "My appointment",
+    "booked": "Appointment booked!",
+    "call": "The shop may call you to confirm.",
+    "saveHint": "Keep this link: it is the only way to see or cancel this appointment online.",
+    "save": "Keep the link",
+    "copied": "Link copied",
+    "errors": {
+      "phone": "Check the phone number. Example: 0555 12 34 56",
+      "form": "Check your name.",
+      "refused": "We cannot take this booking online. Call the shop or log in."
+    }
   },
   "MyBookings": {
     "title": "My appointments",
@@ -449,7 +472,6 @@
     "next": "Next",
     "dayView": "Day",
     "weekView": "Week",
-    "empty": "No appointments.",
     "markDone": "Done",
     "markNoShow": "No-show",
     "undo": "Undo status",
@@ -489,7 +511,12 @@
     "chooseClientHint": "For a client without an account, ask the admin.",
     "changeClient": "Change client",
     "bookForClient": "New appointment",
-    "errorConfirm": "Not possible: this appointment is no longer active."
+    "errorConfirm": "Not possible: this appointment is no longer active.",
+    "noAccount": "No account",
+    "cancelled": "Cancelled appointments",
+    "newAt": "New appointment at {time}",
+    "close": "Close",
+    "barberWeek": "Week of"
   },
   "Clients": {
     "title": "Clients",
@@ -531,7 +558,8 @@
     "absent": "Absent clients",
     "resetPassword": "Reset password",
     "resetPasswordHint": "For a client who forgot their password. First make sure it is really them. Choose a new password and give it to them: they are signed out everywhere, and Google is unlinked from the account.",
-    "newPassword": "New password"
+    "newPassword": "New password",
+    "guestPhone": "number given without an account"
   },
   "Queue": {
     "title": "Walk-in queue",

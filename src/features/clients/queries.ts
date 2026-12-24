@@ -4,13 +4,16 @@ import { createClient } from "@/lib/supabase/server";
 export type ClientFile = {
   id: string;
   fullName: string;
+  /** The number to call: the saved one, or the one typed when booking without an account. */
   phone: string | null;
+  /** Typed by a guest and not saved by the shop: nothing proves it is theirs. */
+  guestPhoneOnly: boolean;
   /** Always null for a barber: only the owner reads it (the database decides). */
   email: string | null;
   hasAccount: boolean;
 };
 
-type ClientRow = { id: string; full_name: string; phone: string | null; profile_id: string | null };
+type ClientRow = { id: string; full_name: string; phone: string | null; guest_phone: string | null; profile_id: string | null };
 
 async function withEmails(supabase: Awaited<ReturnType<typeof createClient>>, rows: ClientRow[]): Promise<ClientFile[]> {
   if (rows.length === 0) return [];
@@ -20,7 +23,8 @@ async function withEmails(supabase: Awaited<ReturnType<typeof createClient>>, ro
   return rows.map((c) => ({
     id: c.id,
     fullName: c.full_name,
-    phone: c.phone,
+    phone: c.phone ?? c.guest_phone,
+    guestPhoneOnly: c.phone === null && c.guest_phone !== null,
     email: emails.get(c.id) ?? null,
     hasAccount: c.profile_id !== null,
   }));
@@ -42,7 +46,7 @@ export async function recentClients(): Promise<ClientFile[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("clients")
-    .select("id, full_name, phone, profile_id")
+    .select("id, full_name, phone, guest_phone, profile_id")
     .order("created_at", { ascending: false })
     .limit(20);
   if (error) throw error;
@@ -53,7 +57,7 @@ export async function loadClient(id: string): Promise<ClientFile | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("clients")
-    .select("id, full_name, phone, profile_id")
+    .select("id, full_name, phone, guest_phone, profile_id")
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;

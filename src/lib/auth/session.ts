@@ -19,6 +19,7 @@ export type ShopSettings = {
   currency: string;
   timezone: string;
   absent_after_days: number;
+  booking_days_ahead: number;
 };
 
 /**
@@ -56,7 +57,7 @@ export const getShop = cache(async (shopId: string): Promise<ShopSettings> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("shops")
-    .select("id, name, currency, timezone, absent_after_days")
+    .select("id, name, currency, timezone, absent_after_days, booking_days_ahead")
     .eq("id", shopId)
     .single();
   if (error) throw error;

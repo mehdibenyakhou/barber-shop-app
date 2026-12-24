@@ -1,15 +1,15 @@
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { BookingCalendar } from "@/components/booking/calendar";
+import { BookingCalendar } from "@/components/booking/booking-calendar";
 import { BookingStepper } from "@/components/booking/steps";
+import { GuestForm } from "@/components/booking/guest-form";
 import { BookingSummary } from "@/components/booking/summary";
 import { BarberPortrait } from "@/components/home/barber-portrait";
 import { Photo } from "@/components/ui/photo";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { bookAction } from "@/features/booking/actions";
-import { loadBookingCatalogue, loadDaySlots, loadOpenWeekdays, loadOwnBooking, nextDays } from "@/features/booking/queries";
-import { isoWeekday } from "@/features/booking/slots";
+import { loadBookingCatalogue, loadCalendar, loadOwnBooking, nextDays } from "@/features/booking/queries";
 import { serviceKind } from "@/features/catalogue/presentation";
 import { serviceName } from "@/features/catalogue/schemas";
 import { loadHomeData } from "@/features/home/content";
@@ -17,17 +17,13 @@ import { servicePhotos } from "@/features/home/photos";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCurrentProfile } from "@/lib/auth/session";
-import { formatShopDateTime, formatShopTime, parseShopDateTime, toZonedParts } from "@/lib/dates";
+import { formatShopDateTime, formatShopTime, parseShopDateTime, shopDayKey } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 
-type Search = { service?: string; barber?: string; day?: string; time?: string; error?: string; reschedule?: string };
+type Search = { service?: string; barber?: string; day?: string; time?: string; error?: string; reschedule?: string; all?: string };
 
-/** Shop-time hours at which the afternoon and the evening start. */
-const DAY_PARTS = [
-  { key: "morning", until: 12 },
-  { key: "afternoon", until: 18 },
-  { key: "evening", until: 24 },
-] as const;
+/** Columns drawn at most, whatever the shop allows. */
+const MAX_DAYS = 60;
 
 async function BookingSteps({ searchParams }: { searchParams: Promise<Search> }) {
   const search = await searchParams;
@@ -162,34 +158,40 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
     );
   }
 
-  // Steps 3 and 4: day, then time
-  const openWeekdays = await loadOpenWeekdays(chosenBarbers);
-  const days = nextDays(now, shop.timezone, shop.bookingDaysAhead);
+  // Step 3: day and time, on a calendar. One barber: every day of the booking window. Any barber:
+  // one day, with a column for each of them.
+  const days = nextDays(now, shop.timezone, Math.min(shop.bookingDaysAhead, MAX_DAYS));
+  const calendarOf = (shown: string[]) =>
+    loadCalendar({ shop, days: shown, barberIds: chosenBarbers, durationMinutes: service.duration_minutes, now });
+  const hasFree = (columns: { free: unknown[] }[]) => columns.some((c) => c.free.length > 0);
   const asked = days.find((d) => d === search.day);
-  const slotsOf = (d: string) => loadDaySlots({ shop, day: d, durationMinutes: service.duration_minutes, barberIds: chosenBarbers, now });
-  const openDays = days.filter((d) => openWeekdays.has(isoWeekday(d)));
-  let day = asked ?? openDays[0] ?? days[0]!;
-  let slots = await slotsOf(day);
-  // Nothing left on the first open day (often today, in the evening): start on the next one.
-  if (!asked && slots.length === 0 && openDays[1]) {
-    day = openDays[1];
-    slots = await slotsOf(day);
+  const everyBarber = barberChoice === "any";
+  let day = asked ?? days[0]!;
+  let columns = await calendarOf(everyBarber ? [day] : days);
+  if (!asked && everyBarber) {
+    // Nothing left today (often in the evening, or a closed day): start on the next free day.
+    for (const next of days.slice(1)) {
+      if (hasFree(columns)) break;
+      day = next;
+      columns = await calendarOf([day]);
+    }
+  } else if (!asked) {
+    day = columns.find((c) => c.free.length > 0)?.day ?? day;
   }
-  const barberName = barberChoice === "any" ? t("anyBarber") : barbers.find((b) => b.id === barberChoice)?.display_name;
-  const dayLabel = formatShopDateTime(parseShopDateTime(day, "12:00", shop.timezone), locale, shop.timezone, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-  const chosen = { service: service.id, barber: barberChoice };
-  const links = moving
-    ? { date: href({ ...chosen }), time: href({ ...chosen, day }) }
-    : { service: "/book", barber: href({ service: service.id }), date: href({ ...chosen }), time: href({ ...chosen, day }) };
 
-  // Step 5 only for a time that is still free: the database has the last word when it is sent.
-  const slot = search.time ? slots.find((s) => s.start.toISOString() === search.time) : undefined;
+  // Last step only for a time that is still free: the database has the last word when it is sent.
+  const slot = search.time ? columns.flatMap((c) => c.free).find((s) => s.start.toISOString() === search.time) : undefined;
+  if (slot) day = shopDayKey(slot.start, shop.timezone);
   const error = search.error ?? (search.time && !slot ? "taken" : undefined);
-  const picked = slot || asked;
+
+  const barberName = everyBarber ? t("anyBarber") : barbers.find((b) => b.id === barberChoice)?.display_name;
+  const format = (d: string, options: Intl.DateTimeFormatOptions) =>
+    formatShopDateTime(parseShopDateTime(d, "12:00", shop.timezone), locale, shop.timezone, options);
+  const longDay = (d: string) => format(d, { weekday: "long", day: "numeric", month: "long" });
+  const chosen = { service: service.id, barber: barberChoice };
+  // A time picked among all the barbers leads back to all of them.
+  const when = href({ ...chosen, ...(search.all ? { barber: "any" } : {}), day });
+  const links = moving ? { when } : { service: "/book", barber: href({ service: service.id }), when };
 
   const summary = (
     <BookingSummary
@@ -197,14 +199,19 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
       rows={[
         { label: t("steps.service"), value: serviceLabel, changeHref: moving ? undefined : links.service },
         { label: t("steps.barber"), value: barberName ?? "", changeHref: moving ? undefined : links.barber },
-        ...(picked ? [{ label: t("steps.date"), value: dayLabel, changeHref: slot ? links.date : undefined }] : []),
-        ...(slot ? [{ label: t("steps.time"), value: formatShopTime(slot.start, locale, shop.timezone), changeHref: links.time }] : []),
+        ...(slot
+          ? [
+              { label: t("steps.date"), value: longDay(day), changeHref: links.when },
+              { label: t("steps.time"), value: formatShopTime(slot.start, locale, shop.timezone), changeHref: links.when },
+            ]
+          : []),
         { label: t("duration"), value: minutes(service.duration_minutes) },
       ]}
     />
   );
 
   if (slot) {
+    const visitor = !moving && !(await getCurrentProfile());
     return (
       <>
         <BookingStepper current="confirm" links={links} />
@@ -221,15 +228,16 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
             <input type="hidden" name="day" value={day} />
             {moving ? <input type="hidden" name="reschedule" value={moving.id} /> : null}
             <SubmitButton pendingLabel={t("confirming")} testId="confirm-booking">
-              {t("confirmCta")}
+              {visitor ? t("signInCta") : t("confirmCta")}
             </SubmitButton>
             {moving ? (
               <p className="text-center text-sm text-neutral-500">{t("rescheduleHint")}</p>
-            ) : (await getCurrentProfile()) ? null : (
-              <p className="text-center text-sm text-neutral-500">{t("signInHint")}</p>
-            )}
+            ) : null}
           </form>
-          <Link href={links.time} className="link self-center">
+          {visitor ? (
+            <GuestForm booking={{ locale, serviceId: service.id, barber: barberChoice, startsAt: slot.start.toISOString(), day }} />
+          ) : null}
+          <Link href={links.when} className="link self-center">
             {t("back")}
           </Link>
         </section>
@@ -237,17 +245,9 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
     );
   }
 
-  const parts = DAY_PARTS.map(({ key, until }, i) => ({
-    key,
-    slots: slots.filter((s) => {
-      const { hour } = toZonedParts(s.start, shop.timezone);
-      return hour < until && hour >= (DAY_PARTS[i - 1]?.until ?? 0);
-    }),
-  })).filter((part) => part.slots.length > 0);
-
   return (
     <>
-      <BookingStepper current={asked ? "time" : "date"} links={links} />
+      <BookingStepper current="when" links={links} />
       <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
         <section className="flex min-w-0 flex-col gap-6" aria-labelledby="step-title">
           <h2 id="step-title" className="section-title">
@@ -264,37 +264,53 @@ async function BookingSteps({ searchParams }: { searchParams: Promise<Search> })
                     : t("errorUnavailable")}
             </p>
           ) : null}
-          <BookingCalendar
-            days={days}
-            selected={day}
-            openWeekdays={openWeekdays}
-            timeZone={shop.timezone}
-            hrefFor={(d) => href({ ...chosen, day: d })}
-          />
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="section-title">{t("step4")}</h3>
-            <p className="text-neutral-600 first-letter:uppercase">{dayLabel}</p>
-          </div>
-          {parts.length === 0 ? (
+          {everyBarber ? (
+            <nav className="-my-1 flex gap-2 overflow-x-auto py-1" aria-label={t("chooseDay")}>
+              {days.map((d) => (
+                <Link
+                  key={d}
+                  href={href({ ...chosen, day: d })}
+                  scroll={false}
+                  aria-current={d === day ? "date" : undefined}
+                  data-testid="day"
+                  data-day={d}
+                  className={`chip shrink-0 ${d === day ? "chip-active" : ""}`}
+                >
+                  {format(d, { weekday: "short", day: "numeric", month: "short" })}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
+          {everyBarber ? <p className="section-title first-letter:uppercase">{longDay(day)}</p> : null}
+          {hasFree(columns) ? null : (
             <p className="card text-neutral-600" data-testid="no-slots">
               {t("noSlots")}
             </p>
-          ) : (
-            parts.map((part) => (
-              <section key={part.key} className="flex flex-col gap-3">
-                <h4 className="text-sm text-neutral-500">{t(part.key)}</h4>
-                <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
-                  {part.slots.map((s) => (
-                    <li key={s.start.toISOString()}>
-                      <Link href={href({ ...chosen, day, time: s.start.toISOString() })} className="chip slot w-full" data-testid="slot">
-                        {formatShopTime(s.start, locale, shop.timezone)}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))
           )}
+          <BookingCalendar
+            label={everyBarber ? longDay(day) : (barberName ?? "")}
+            current={everyBarber ? undefined : day}
+            timeZone={shop.timezone}
+            columns={columns.map((c) => {
+              const name = barbers.find((b) => b.id === c.barberId)?.display_name ?? "";
+              return everyBarber
+                ? { ...c, key: c.barberId, name, title: <bdi className="truncate">{name}</bdi> }
+                : {
+                    ...c,
+                    key: c.day,
+                    name: longDay(c.day),
+                    title: (
+                      <span>
+                        <span className="block text-xs text-neutral-500">{format(c.day, { weekday: "short" })}</span>
+                        {format(c.day, { day: "numeric", month: "short" })}
+                      </span>
+                    ),
+                  };
+            })}
+            hrefFor={(c, start) =>
+              href({ service: service.id, barber: c.barberId, day: c.day, time: start.toISOString(), all: everyBarber ? "1" : undefined })
+            }
+          />
           <Link href={moving ? "/my-bookings" : links.barber!} className="link self-start">
             {t("back")}
           </Link>
