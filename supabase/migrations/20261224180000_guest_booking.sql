@@ -68,6 +68,7 @@ declare
   v_client_id uuid;
   v_barber_id uuid;
   v_id uuid;
+  v_taken boolean := false;
 begin
   select id into v_shop_id from public.shops where slug = p_shop_slug;
   select * into v_service from public.services where id = p_service_id and shop_id = v_shop_id and active;
@@ -112,10 +113,13 @@ begin
       insert into private.guest_links (key_hash, appointment_id) values (p_key_hash, v_id);
       return v_id;
     exception when exclusion_violation then
-      null; -- taken meanwhile: try the next barber, if any
+      v_taken := true; -- meanwhile: try the next barber, if any
     end;
   end loop;
-  raise exception 'slot_taken' using errcode = '23P01';
+  if v_taken or p_barber_id is null then
+    raise exception 'slot_taken' using errcode = '23P01';
+  end if;
+  raise exception 'slot_unavailable' using errcode = 'P0001';
 end;
 $$;
 
