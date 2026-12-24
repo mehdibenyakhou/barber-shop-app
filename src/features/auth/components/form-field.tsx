@@ -1,3 +1,8 @@
+"use client";
+
+import { useId } from "react";
+import { PasswordInput } from "./password-input";
+
 type FormFieldProps = {
   label: string;
   name: string;
@@ -9,20 +14,21 @@ type FormFieldProps = {
   defaultValue?: string;
 };
 
-export function FormField({ label, name, type = "text", autoComplete, required, hint, dir, defaultValue }: FormFieldProps) {
+/** Field of the sign-in pages. Same height and curve as the large buttons under it. */
+export function FormField({ label, type = "text", hint, dir, ...rest }: FormFieldProps) {
+  const id = useId();
+  const input = { ...rest, id, "aria-describedby": hint ? `${id}-hint` : undefined };
   return (
-    <label className="flex flex-col gap-1">
-      <span className="text-sm font-medium">{label}</span>
-      <input
-        name={name}
-        type={type}
-        autoComplete={autoComplete}
-        required={required}
-        dir={dir}
-        defaultValue={defaultValue}
-        className="min-h-11 rounded-md border border-neutral-300 px-3 py-2"
-      />
-      {hint ? <span className="text-xs text-neutral-500">{hint}</span> : null}
-    </label>
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="self-start text-sm font-medium">
+        {label}
+      </label>
+      {type === "password" ? <PasswordInput {...input} /> : <input {...input} type={type} dir={dir} className="auth-input" />}
+      {hint ? (
+        <span id={`${id}-hint`} className="text-xs text-neutral-500">
+          {hint}
+        </span>
+      ) : null}
+    </div>
   );
 }

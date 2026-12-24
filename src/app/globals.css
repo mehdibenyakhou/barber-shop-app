@@ -81,7 +81,7 @@
   --radius-button: 1.75rem;
 
   /* Display sizes. Text sizes keep Tailwind's scale. */
-  --text-hero: clamp(3rem, 7.6vw, 8.5rem);
+  --text-hero: clamp(3rem, 5.6vw, 7rem);
   --text-hero--line-height: 0.94;
   --text-title: clamp(2.25rem, 5vw, 4.5rem);
   --text-title--line-height: 1.04;
@@ -533,7 +533,7 @@ a {
     box-shadow:
       0 0 0 3px rgb(12 11 10 / 0.25) inset,
       0 8px 18px -8px rgb(214 166 79 / 0.9);
-    animation: stamp-in 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    animation: stamp-in 420ms var(--ease-out) both;
   }
 }
 
@@ -541,6 +541,82 @@ a {
   from {
     opacity: 0;
     transform: scale(1.7) rotate(-18deg);
+  }
+}
+
+/* Sign-in pages: fields shaped like the large buttons, and the face that shows the password. */
+@layer components {
+  .auth-input {
+    width: 100%;
+    min-height: 3.5rem;
+    border-width: 1px;
+    border-radius: var(--radius-button);
+    padding: 0.75rem 1.5rem;
+  }
+  /* Edge draws its own eye: one is enough. */
+  .auth-input::-ms-reveal {
+    display: none;
+  }
+  .peek {
+    position: absolute;
+    inset-block: 0;
+    right: 0.375rem;
+    display: grid;
+    width: 3rem;
+    place-items: center;
+    border-radius: var(--radius-button);
+    cursor: pointer;
+  }
+  .peek-face {
+    width: 1.875rem;
+    height: 1.875rem;
+    transition: transform 200ms var(--ease-out);
+  }
+  .peek:hover .peek-face {
+    transform: scale(1.08);
+  }
+  .peek:active .peek-face {
+    transform: scale(0.88);
+  }
+  .peek-eyes {
+    transform: scaleY(0);
+    transform-origin: 16px 15px;
+    transition: transform 260ms ease-in;
+  }
+  .peek-lash {
+    transition: opacity 80ms linear 200ms;
+  }
+  .peek-brow {
+    opacity: 0;
+    transform: translateY(2.5px);
+    transition:
+      opacity 200ms ease,
+      transform 260ms ease-in;
+  }
+  /* Eyes open wide, then a glance at the password and back. */
+  .peek[aria-pressed="true"] .peek-eyes {
+    transform: none;
+    transition: transform 380ms cubic-bezier(0.2, 1.7, 0.4, 1);
+  }
+  .peek[aria-pressed="true"] .peek-lash {
+    opacity: 0;
+    transition-delay: 0ms;
+  }
+  .peek[aria-pressed="true"] .peek-brow {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 200ms ease,
+      transform 380ms cubic-bezier(0.2, 1.7, 0.4, 1);
+  }
+  .peek[aria-pressed="true"] .peek-pupils {
+    animation: peek-glance 1000ms ease-in-out 380ms;
+  }
+}
+@keyframes peek-glance {
+  25%,
+  65% {
+    transform: translateX(-1.3px);
   }
 }
 
