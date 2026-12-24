@@ -1,8 +1,10 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { recentClients, searchClients } from "@/features/clients/queries";
 import { Link } from "@/i18n/navigation";
+import { requireStaff } from "@/lib/auth/session";
 
 export default async function ClientsPage({ searchParams }: PageProps<"/[locale]/staff/clients">) {
+  await requireStaff();
   const { q } = (await searchParams) as { q?: string };
   const query = typeof q === "string" ? q.trim().slice(0, 60) : "";
   const t = await getTranslations("Clients");

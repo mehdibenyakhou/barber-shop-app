@@ -5,7 +5,7 @@ import { setStatusAction } from "@/features/schedule/actions";
 import { loadSchedule, loadVisibleBarbers, type ScheduleAppointment } from "@/features/schedule/queries";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getCurrentProfile, getShop } from "@/lib/auth/session";
+import { getShop, requireStaff } from "@/lib/auth/session";
 import { addDays, formatShopDateTime, formatShopTime, isDayKey, parseShopDateTime, shopDayKey, weekStart } from "@/lib/dates";
 
 type Search = { day?: string; view?: string; done?: string; error?: string };
@@ -22,7 +22,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
   await connection(); // "today" is per request
   const t = await getTranslations("Staff");
   const locale = (await getLocale()) as Locale;
-  const profile = (await getCurrentProfile())!; // the layout lets staff only
+  const profile = await requireStaff();
   const shop = await getShop(profile.shopId);
   const barbers = await loadVisibleBarbers(profile);
   if (barbers.length === 0) return <p className="text-sm text-neutral-600">{t("noBarber")}</p>;

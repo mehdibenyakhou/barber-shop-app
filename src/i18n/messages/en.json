@@ -70,6 +70,11 @@
     "backHome": "Back to home",
     "text": "This address leads nowhere."
   },
+  "Error": {
+    "title": "Something went wrong",
+    "text": "Try again, or go back to the home page.",
+    "retry": "Try again"
+  },
   "Auth": {
     "signInTitle": "Sign in",
     "signUpTitle": "Create an account",

@@ -1,19 +1,10 @@
 import { getTranslations } from "next-intl/server";
-import { locale as rootLocale } from "next/root-params";
-import { hasLocale } from "next-intl";
 import { Suspense, type ReactNode } from "react";
-import { redirect } from "@/i18n/navigation";
 import { NavTabs, NavTabsFallback } from "@/components/layout/nav-tabs";
-import { routing } from "@/i18n/routing";
-import { getCurrentProfile } from "@/lib/auth/session";
+import { requireStaff } from "@/lib/auth/session";
 
 async function StaffOnly({ children }: { children: ReactNode }) {
-  const profile = await getCurrentProfile();
-  if (profile?.role !== "owner" && profile?.role !== "barber") {
-    const requested = await rootLocale();
-    const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
-    redirect({ href: "/login", locale });
-  }
+  await requireStaff();
   return children;
 }
 

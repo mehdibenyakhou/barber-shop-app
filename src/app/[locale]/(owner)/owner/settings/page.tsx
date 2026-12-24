@@ -4,7 +4,7 @@ import { Field } from "@/components/ui/field";
 import { saveSettingsAction } from "@/features/settings/actions";
 import { cutoffChoices, timezoneChoices } from "@/features/settings/schemas";
 import type { Locale } from "@/i18n/routing";
-import { getCurrentProfile } from "@/lib/auth/session";
+import { requireOwner } from "@/lib/auth/session";
 import { formatMoney, SUPPORTED_CURRENCIES } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,8 +18,7 @@ export default async function SettingsPage() {
   const [tFr, tAr, tEn] = await Promise.all(
     (["fr", "ar", "en"] as const).map((l) => getTranslations({ locale: l, namespace: "Loyalty" })),
   ) as [LoyaltyT, LoyaltyT, LoyaltyT];
-  const profile = await getCurrentProfile();
-  if (!profile) return null;
+  const profile = await requireOwner();
   const supabase = await createClient();
   const { data: shop } = await supabase
     .from("shops")

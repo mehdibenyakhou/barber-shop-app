@@ -1,4 +1,7 @@
 import "server-only";
+import { getLocale } from "next-intl/server";
+import { cache } from "react";
+import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export type AppRole = "owner" | "barber" | "client";
@@ -18,8 +21,11 @@ export type ShopSettings = {
   absent_after_days: number;
 };
 
-/** Profile of the signed-in user, or null. Reads cookies: call inside <Suspense>. */
-export async function getCurrentProfile(): Promise<CurrentProfile | null> {
+/**
+ * Profile of the signed-in user, or null. Reads cookies: call inside <Suspense>.
+ * Read once per page, however many parts of it ask.
+ */
+export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims.sub;
@@ -31,9 +37,22 @@ export async function getCurrentProfile(): Promise<CurrentProfile | null> {
     .single();
   if (!profile) return null;
   return { id: profile.id, role: profile.role, shopId: profile.shop_id, fullName: profile.full_name };
-}
+});
 
-export async function getShop(shopId: string): Promise<ShopSettings> {
+/**
+ * The signed-in person when their role is allowed, otherwise the login page.
+ * Every staff and owner page calls this itself: a layout is not rendered again when
+ * moving between its pages, so it does not notice a session that ended meanwhile.
+ */
+async function requireRole(...roles: AppRole[]): Promise<CurrentProfile> {
+  const profile = await getCurrentProfile();
+  if (!profile || !roles.includes(profile.role)) return redirect({ href: "/login", locale: await getLocale() });
+  return profile;
+}
+export const requireStaff = () => requireRole("owner", "barber");
+export const requireOwner = () => requireRole("owner");
+
+export const getShop = cache(async (shopId: string): Promise<ShopSettings> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("shops")
@@ -42,4 +61,4 @@ export async function getShop(shopId: string): Promise<ShopSettings> {
     .single();
   if (error) throw error;
   return data;
-}
+});

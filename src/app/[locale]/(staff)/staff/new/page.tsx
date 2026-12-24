@@ -6,7 +6,7 @@ import { staffBookAction } from "@/features/schedule/actions";
 import { loadVisibleBarbers } from "@/features/schedule/queries";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getCurrentProfile } from "@/lib/auth/session";
+import { requireStaff } from "@/lib/auth/session";
 import { formatShopDateTime, formatShopTime, parseShopDateTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 
@@ -20,7 +20,7 @@ export default async function StaffNewBookingPage({ searchParams }: PageProps<"/
   const t = await getTranslations("Staff");
   const tBooking = await getTranslations("Booking");
   const locale = (await getLocale()) as Locale;
-  const profile = (await getCurrentProfile())!; // the layout lets staff only
+  const profile = await requireStaff();
   const [{ shop, services }, barbers] = await Promise.all([loadBookingCatalogue(), loadVisibleBarbers(profile)]);
   if (barbers.length === 0) return <p className="text-sm text-neutral-600">{t("noBarber")}</p>;
 

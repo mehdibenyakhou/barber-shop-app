@@ -70,6 +70,11 @@
     "backHome": "Retour à l'accueil",
     "text": "Cette adresse ne mène nulle part."
   },
+  "Error": {
+    "title": "Un problème est survenu",
+    "text": "Réessayez, ou revenez à l'accueil.",
+    "retry": "Réessayer"
+  },
   "Auth": {
     "signInTitle": "Connexion",
     "signUpTitle": "Créer un compte",

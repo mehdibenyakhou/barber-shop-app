@@ -3,14 +3,13 @@ import { ActionForm } from "@/components/ui/action-form";
 import { Field } from "@/components/ui/field";
 import { createBarberAction, toggleBarberAction } from "@/features/staff/actions";
 import { Link } from "@/i18n/navigation";
-import { getCurrentProfile } from "@/lib/auth/session";
+import { requireOwner } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function BarbersPage() {
   const t = await getTranslations("Owner.barbers");
   const locale = await getLocale();
-  const profile = await getCurrentProfile();
-  if (!profile) return null;
+  const profile = await requireOwner();
   const supabase = await createClient();
   const { data: barbers } = await supabase
     .from("barbers")
@@ -24,11 +23,11 @@ export default async function BarbersPage() {
       <h1 className="page-title">{t("title")}</h1>
       <ul className="flex flex-col gap-2">
         {(barbers ?? []).map((barber) => (
-          <li key={barber.id} className="flex items-center justify-between gap-3 rounded-lg border border-line p-3" data-testid="barber-row">
-            <Link href={`/owner/barbers/${barber.id}`} className="link font-medium">
+          <li key={barber.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3" data-testid="barber-row">
+            <Link href={`/owner/barbers/${barber.id}`} className="link min-w-0 font-medium wrap-anywhere">
               {barber.display_name}
             </Link>
-            <div className="flex items-center gap-3 text-sm">
+            <div className="flex flex-wrap items-center gap-3 text-sm">
               <span className="text-neutral-500">{barber.profile_id ? t("hasAccount") : t("noAccount")}</span>
               {!barber.active ? <span className="rounded bg-neutral-200 px-2 text-xs">{t("inactive")}</span> : null}
               <form action={toggleBarberAction}>

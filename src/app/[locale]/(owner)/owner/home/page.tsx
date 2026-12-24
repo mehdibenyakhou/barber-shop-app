@@ -6,7 +6,7 @@ import { saveHomeContentAction, toggleHomeServiceAction } from "@/features/home/
 import { homeContentSchema, loadHomeData, MAX_REVIEWS, NETWORK_NAMES, SOCIAL_NETWORKS } from "@/features/home/content";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getCurrentProfile } from "@/lib/auth/session";
+import { requireOwner } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 const languages = ["fr", "ar", "en"] as const;
@@ -15,7 +15,7 @@ export default async function OwnerHomeContentPage({ searchParams }: PageProps<"
   const search = (await searchParams) as { done?: string; error?: string };
   const t = await getTranslations("Owner.home");
   const locale = (await getLocale()) as Locale;
-  const profile = (await getCurrentProfile())!; // the layout lets the owner only
+  const profile = await requireOwner();
   const supabase = await createClient();
   const [{ data: shop }, { data: services }, { data: barbers }, { hours }] = await Promise.all([
     supabase.from("shops").select("name, home_content").eq("id", profile.shopId).single(),
