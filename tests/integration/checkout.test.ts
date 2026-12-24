@@ -17,11 +17,15 @@ function randomSlot(): string {
 
 async function bookedVisit(barberId = KARIM) {
   const owner = await signedIn(SEED.owner.email);
-  const { data, error } = await owner.rpc("book_appointment", {
-    p_service_id: HAIRCUT, p_barber_id: barberId, p_starts_at: randomSlot(), p_client_name: "Client caisse", p_client_phone: null,
-  });
-  if (error) throw error;
-  return data as string;
+  // Two visits can draw the same random time: draw again.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { data, error } = await owner.rpc("book_appointment", {
+      p_service_id: HAIRCUT, p_barber_id: barberId, p_starts_at: randomSlot(), p_client_name: "Client caisse", p_client_phone: null,
+    });
+    if (!error) return data as string;
+    if (error.code !== "23P01") throw error;
+  }
+  throw new Error("no free random time");
 }
 
 async function productWithStock(quantity: number, price = 70000) {
