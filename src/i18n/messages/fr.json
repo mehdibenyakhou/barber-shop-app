@@ -485,7 +485,18 @@
     "queue": "File d'attente",
     "checkout": "Encaisser",
     "paid": "Payé",
-    "paidDone": "Paiement enregistré, visite terminée."
+    "paidDone": "Paiement enregistré, visite terminée.",
+    "toConfirm": "À confirmer",
+    "confirmed": "Confirmé par {name} · {when}",
+    "confirmedShort": "Confirmé",
+    "confirm": "Confirmé",
+    "unconfirm": "Remettre à confirmer",
+    "call": "Appeler",
+    "chooseClient": "Choisissez un client qui a un compte",
+    "chooseClientHint": "Pour un client sans compte, demandez à l'administrateur.",
+    "changeClient": "Changer de client",
+    "bookForClient": "Nouveau rendez-vous",
+    "errorConfirm": "Impossible : ce rendez-vous n'est plus actif."
   },
   "Clients": {
     "title": "Clients",

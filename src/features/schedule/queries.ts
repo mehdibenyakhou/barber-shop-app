@@ -16,6 +16,8 @@ export type ScheduleAppointment = {
   online: boolean;
   /** A payment was recorded at checkout (T15). */
   paid: boolean;
+  /** The client said yes on the phone, or the staff booked it with them. */
+  confirmed: { at: Date; byName: string | null } | null;
 };
 
 /**
@@ -29,7 +31,7 @@ export async function loadSchedule(params: { timeZone: string; firstDay: string;
   const { data, error } = await supabase
     .from("appointments")
     .select(
-      "id, client_id, barber_id, starts_at, ends_at, status, price_amount, client_name, client_phone, client_profile_id, services(name_fr, name_ar, name_en), client:profiles!appointments_client_profile_id_fkey(full_name, phone), payments(id)",
+      "id, client_id, barber_id, starts_at, ends_at, status, price_amount, client_name, client_phone, client_profile_id, services(name_fr, name_ar, name_en), client:profiles!appointments_client_profile_id_fkey(full_name, phone), payments(id), confirmed_at, confirmer:profiles!appointments_confirmed_by_fkey(full_name)",
     )
     .in("barber_id", params.barberIds)
     .gte("starts_at", from.toISOString())
@@ -50,6 +52,7 @@ export async function loadSchedule(params: { timeZone: string; firstDay: string;
       clientPhone: a.client?.phone ?? a.client_phone,
       online: a.client_profile_id !== null && a.client_name === null,
       paid: Array.isArray(a.payments) ? a.payments.length > 0 : a.payments !== null,
+      confirmed: a.confirmed_at ? { at: new Date(a.confirmed_at), byName: a.confirmer?.full_name ?? null } : null,
     }),
   );
 }

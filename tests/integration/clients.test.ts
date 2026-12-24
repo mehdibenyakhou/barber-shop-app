@@ -76,7 +76,10 @@ describe("client files", () => {
     const { data: history, error } = await karim.rpc("client_history", { p_client_id: fileId });
     expect(error).toBeNull();
     expect(history).toHaveLength(3); // a barber sees visits with the other barbers too
-    const visits = history as { status: string; price_amount: number }[];
+    expect((history as { price_amount: number | null }[]).map((h) => h.price_amount)).toEqual([null, null, null]);
+
+    const { data: full } = await owner.rpc("client_history", { p_client_id: fileId });
+    const visits = full as { status: string; price_amount: number }[];
     const spent = visits.filter((h) => h.status === "done").reduce((sum, h) => sum + h.price_amount, 0);
     expect(spent).toBe(80000 + 50000);
   });
@@ -98,6 +101,48 @@ describe("who sees client files and notes", () => {
     expect((await client.from("client_notes").select("body").eq("client_id", fileId)).data).toEqual([]);
     expect((await client.from("client_notes").insert({ shop_id: SHOP, client_id: fileId, author_id: profileId, body: "x" })).error).not.toBeNull();
     expect((await client.rpc("client_history", { p_client_id: fileId })).error?.code).toBe("42501");
+  });
+
+  it("a barber reads the name and the phone, never the e-mail; the owner reads it", async () => {
+    const phone = randomPhone();
+    const email = `${unique()}@test.dev`;
+    const { data: file } = await admin.from("clients").insert({ shop_id: SHOP, full_name: "Fiche privée", phone, email }).select("id").single();
+    const ids = { p_client_ids: [file!.id] };
+    const karim = await signedIn(SEED.barber.email);
+    const owner = await signedIn(SEED.owner.email);
+
+    expect((await karim.from("clients").select("full_name, phone").eq("id", file!.id).single()).data).toEqual({ full_name: "Fiche privée", phone });
+    for (const table of ["clients", "profiles"]) {
+      expect((await karim.from(table).select("email").limit(1)).error?.code).toBe("42501");
+      expect((await karim.from(table).select("*").limit(1)).error?.code).toBe("42501");
+    }
+    // Filtering on the address would reveal it as well.
+    expect((await karim.from("clients").select("id").eq("email", email)).error?.code).toBe("42501");
+    expect((await karim.rpc("client_emails", ids)).data).toEqual([]);
+    const { data: found } = await karim.rpc("search_clients", { p_query: phone.slice(-8) });
+    expect(JSON.stringify(found)).toContain(phone);
+    expect(JSON.stringify(found)).not.toContain(email);
+
+    expect((await owner.rpc("client_emails", ids)).data).toEqual([{ client_id: file!.id, email }]);
+    const { client } = await newClientAccount();
+    expect((await client.rpc("client_emails", ids)).data).toEqual([]);
+    expect((await anonClient().rpc("client_emails", ids)).error).not.toBeNull();
+  });
+
+  it("only the owner edits a client file", async () => {
+    const phone = randomPhone();
+    const { data: file } = await admin.from("clients").insert({ shop_id: SHOP, full_name: "Avant", phone }).select("id").single();
+    const saved = async () => (await admin.from("clients").select("full_name, phone, email").eq("id", file!.id).single()).data;
+    const karim = await signedIn(SEED.barber.email);
+    for (const change of [{ full_name: "Changé" }, { phone: randomPhone() }, { email: "x@test.dev" }]) {
+      expect((await karim.from("clients").update(change).eq("id", file!.id).select("id")).data).toEqual([]);
+    }
+    expect(await saved()).toEqual({ full_name: "Avant", phone, email: null });
+
+    const owner = await signedIn(SEED.owner.email);
+    const { data } = await owner.from("clients").update({ full_name: "Après", email: "x@test.dev" }).eq("id", file!.id).select("id");
+    expect(data).toHaveLength(1);
+    expect(await saved()).toEqual({ full_name: "Après", phone, email: "x@test.dev" });
   });
 
   it("a client cannot read other client files", async () => {

@@ -54,8 +54,8 @@ test("a paid visit puts a stamp on the client's card", async ({ page, browser })
   await expect(page.getByTestId("reward")).toHaveText("قصة شعر مجانية");
 });
 
-test("the staff open the absent clients list", async ({ page }) => {
-  await signIn(page, "karim@salon.test");
+test("the owner opens the absent clients list", async ({ page }) => {
+  await signIn(page, "owner@salon.test");
   await page.goto("/fr/staff/clients");
   await page.getByRole("link", { name: "Clients absents" }).click();
   await expect(page.getByRole("heading", { name: "Clients absents" })).toBeVisible();

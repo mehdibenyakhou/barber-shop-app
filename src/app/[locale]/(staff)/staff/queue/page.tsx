@@ -8,7 +8,7 @@ import { loadBookingCatalogue } from "@/features/booking/queries";
 import { serviceName } from "@/features/catalogue/schemas";
 import type { Locale } from "@/i18n/routing";
 import { formatShopTime } from "@/lib/dates";
-import { requireStaff } from "@/lib/auth/session";
+import { requireOwner } from "@/lib/auth/session";
 
 type Search = { done?: string; error?: string };
 const DONE = ["added", "started", "removed"] as const;
@@ -172,7 +172,7 @@ async function Queue({ searchParams }: { searchParams: Promise<Search> }) {
 }
 
 export default async function QueuePage({ searchParams }: PageProps<"/[locale]/staff/queue">) {
-  await requireStaff();
+  await requireOwner();
   const t = await getTranslations("Queue");
   return (
     <main className="flex flex-col gap-4">

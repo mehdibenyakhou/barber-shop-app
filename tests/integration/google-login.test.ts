@@ -24,9 +24,8 @@ describe("login with Google", () => {
     if (first.kind !== "open") throw new Error(first.kind);
     expect(first.passwordRemoved).toBe(false);
 
-    const client = anonClient();
-    await openSession(client, admin, first.profileId);
-    const { data } = await client.from("profiles").select("role, phone, email, full_name").single();
+    await openSession(anonClient(), admin, first.profileId);
+    const { data } = await admin.from("profiles").select("role, phone, email, full_name").eq("id", first.profileId).single();
     expect(data).toEqual({ role: "client", phone: null, email: google.email, full_name: google.name });
     const { data: file } = await admin.from("clients").select("full_name").eq("profile_id", first.profileId).single();
     expect(file?.full_name).toBe(google.name);

@@ -22,7 +22,7 @@ const updateSchema = z.object({
   email: z.union([z.literal(""), z.email().max(200)]).optional(),
 });
 
-/** Edit name, phone and e-mail of a client file. */
+/** Edit name, phone and e-mail of a client file: the owner only (the database checks). */
 export async function updateClientAction(formData: FormData): Promise<void> {
   const parsed = updateSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {

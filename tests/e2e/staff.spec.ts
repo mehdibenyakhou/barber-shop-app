@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { HAIRCUT, openHeaderMenu } from "./helpers";
+import { HAIRCUT, newClient, openDayWithSlots, openHeaderMenu } from "./helpers";
 
 async function signIn(page: Page, email: string) {
   await page.goto("/fr/login");
@@ -9,26 +9,16 @@ async function signIn(page: Page, email: string) {
   await expect(page.getByTestId("user-name")).toBeVisible();
 }
 
-test("a barber books a client by phone, marks a no-show, then cancels after confirming", async ({ page }) => {
+test("the owner books a client by phone, marks a no-show, then cancels after confirming", async ({ page }) => {
   const client = `Client tel ${Date.now()}`;
-  await signIn(page, "karim@salon.test");
+  await signIn(page, "owner@salon.test");
   await openHeaderMenu(page);
   await page.getByRole("link", { name: "Planning" }).click();
-  await expect(page.getByTestId("barber-column")).toHaveCount(1); // own column only
 
   await page.getByRole("link", { name: "Nouveau rendez-vous" }).click();
   await page.locator(`[data-testid="choose-service"][data-id="${HAIRCUT}"]`).click();
-  // A barber books in their own column: straight to the day and time.
-  const days = page.getByTestId("day");
-  await expect(days.first()).toBeVisible();
-  for (let i = 0; i < (await days.count()); i++) {
-    const chip = days.nth(i);
-    const day = await chip.getAttribute("data-day");
-    await chip.click();
-    await expect(page.locator(`[data-testid="day"][data-day="${day}"]`)).toHaveAttribute("aria-current", "date");
-    await expect(page.getByTestId("slot").first().or(page.getByTestId("no-slots"))).toBeVisible();
-    if ((await page.getByTestId("slot").count()) > 1) break; // the test takes the 2nd slot
-  }
+  await page.getByTestId("choose-barber").filter({ hasText: "Yacine" }).click();
+  await openDayWithSlots(page, 1, 2); // the test takes the 2nd slot
   await page.getByTestId("slot").nth(1).click();
   await page.getByLabel("Nom du client").fill(client);
   await page.getByLabel("Téléphone du client (facultatif)").fill("0661 22 33 44");
@@ -52,6 +42,44 @@ test("a barber books a client by phone, marks a no-show, then cancels after conf
   await expect(card.getByTestId("appointment-status")).toHaveText("Annulé");
 });
 
+test("a barber books for a client with an account, and has no other tools of the owner", async ({ page, browser }) => {
+  const visitor = await browser.newPage();
+  const phone = await newClient(visitor, "fr");
+  await visitor.close();
+  await signIn(page, "karim@salon.test");
+  await page.goto("/fr/staff");
+  await expect(page.getByTestId("barber-column")).toHaveCount(1); // own column only
+  await expect(page.getByRole("link", { name: "File d'attente" })).toHaveCount(0);
+
+  // There is no name to type: the client is picked in a list.
+  await page.goto("/fr/staff/new");
+  await expect(page.getByTestId("choose-service")).toHaveCount(0);
+  await page.getByRole("searchbox").fill(phone);
+  await page.getByRole("button", { name: "Rechercher" }).click();
+  await page.getByTestId("choose-client").click();
+  await expect(page.getByTestId("booking-client")).toContainText("Client E2E");
+  await page.locator(`[data-testid="choose-service"][data-id="${HAIRCUT}"]`).click();
+  await openDayWithSlots(page, 1);
+  await expect(page.locator('input[name="clientName"]')).toHaveCount(0);
+  await page.getByTestId("slot").last().click();
+  await page.getByRole("button", { name: "Enregistrer le rendez-vous" }).click();
+  await expect(page.getByRole("status")).toHaveText("Rendez-vous enregistré.");
+
+  const card = page.getByTestId("appointment").filter({ hasText: phone.slice(1) });
+  await expect(card.getByTestId("confirmation")).toContainText("Confirmé par Karim");
+  await expect(card.getByRole("link", { name: "Encaisser" })).toHaveCount(0);
+  await expect(card.getByText("Annuler le RDV")).toHaveCount(0);
+  await card.getByRole("button", { name: "Terminé" }).click();
+  await expect(card.getByTestId("appointment-status")).toHaveText("Terminé");
+  await card.getByRole("button", { name: "Annuler le statut" }).click();
+  await expect(card.getByTestId("appointment-status")).toHaveText("Réservé");
+
+  for (const path of ["/fr/staff/queue", "/fr/staff/clients/absent"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/fr\/login/);
+  }
+});
+
 test("work screens have no visitor navigation or footer", async ({ page }) => {
   await signIn(page, "owner@salon.test");
   await expect(page).toHaveURL(/\/fr$/);
@@ -66,9 +94,9 @@ test("the owner sees every barber side by side, and the week view", async ({ pag
   await signIn(page, "owner@salon.test");
   await page.goto("/fr/staff");
   // The three seed barbers, plus any the owner tests added.
-  await expect(page.getByTestId("barber-column").filter({ hasText: "Mehdi" })).toHaveCount(1);
-  await expect(page.getByTestId("barber-column").filter({ hasText: "Karim" })).toHaveCount(1);
-  await expect(page.getByTestId("barber-column").filter({ hasText: "Yacine" })).toHaveCount(1);
+  await expect(page.getByTestId("barber-column").getByRole("heading", { name: "Mehdi", exact: true })).toHaveCount(1);
+  await expect(page.getByTestId("barber-column").getByRole("heading", { name: "Karim", exact: true })).toHaveCount(1);
+  await expect(page.getByTestId("barber-column").getByRole("heading", { name: "Yacine", exact: true })).toHaveCount(1);
   await page.getByRole("link", { name: "Semaine" }).click();
   await expect(page.getByTestId("week-day")).toHaveCount(7);
 });

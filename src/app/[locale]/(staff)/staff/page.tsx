@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { serviceName } from "@/features/catalogue/schemas";
-import { setStatusAction } from "@/features/schedule/actions";
+import { confirmAppointmentAction, setStatusAction } from "@/features/schedule/actions";
 import { loadSchedule, loadVisibleBarbers, type ScheduleAppointment } from "@/features/schedule/queries";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -23,11 +23,13 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
   const t = await getTranslations("Staff");
   const locale = (await getLocale()) as Locale;
   const profile = await requireStaff();
+  const isOwner = profile.role === "owner";
+  const now = new Date();
   const shop = await getShop(profile.shopId);
   const barbers = await loadVisibleBarbers(profile);
   if (barbers.length === 0) return <p className="text-sm text-neutral-600">{t("noBarber")}</p>;
 
-  const today = shopDayKey(new Date(), shop.timezone);
+  const today = shopDayKey(now, shop.timezone);
   const day = isDayKey(search.day) ? search.day : today;
   const view = search.view === "week" ? "week" : "day";
   const firstDay = view === "week" ? weekStart(day) : day;
@@ -40,6 +42,17 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
   const dayTitle = (d: string) =>
     formatShopDateTime(parseShopDateTime(d, "12:00", shop.timezone), locale, shop.timezone, { weekday: "long", day: "numeric", month: "long" });
   const barberName = (id: string) => barbers.find((b) => b.id === id)?.display_name ?? "";
+
+  const confirmForm = (id: string, confirmed: "yes" | "no") => (
+    <form action={confirmAppointmentAction}>
+      <input type="hidden" name="back" value={back} />
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="confirmed" value={confirmed} />
+      <button type="submit" className={`btn btn-sm ${confirmed === "yes" ? "btn-secondary" : "btn-ghost"}`}>
+        {confirmed === "yes" ? t("confirm") : t("unconfirm")}
+      </button>
+    </form>
+  );
 
   const card = (a: ScheduleAppointment, showBarber: boolean) => (
     <article key={a.id} className={`flex flex-col gap-1 rounded-md border p-2 text-sm ${statusStyle[a.status]}`} data-testid="appointment">
@@ -63,6 +76,27 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
         {a.online ? <span className="text-xs text-neutral-500"> · {t("online")}</span> : null}
       </p>
       <p className="text-xs text-neutral-600" data-testid="appointment-status">{t(`status.${a.status}`)}</p>
+      {a.status === "booked" && a.confirmed ? (
+        <p className="text-xs text-neutral-600" data-testid="confirmation">
+          {a.confirmed.byName
+            ? t("confirmed", {
+                name: a.confirmed.byName,
+                when: formatShopDateTime(a.confirmed.at, locale, shop.timezone, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
+              })
+            : t("confirmedShort")}
+        </p>
+      ) : null}
+      {a.status === "booked" && !a.confirmed && a.startsAt > now ? (
+        <div className="flex flex-wrap items-center gap-2" data-testid="confirmation">
+          <span className="text-xs font-medium text-gold-light">{t("toConfirm")}</span>
+          {a.clientPhone ? (
+            <a href={`tel:${a.clientPhone}`} className="btn btn-primary btn-sm">
+              {t("call")}
+            </a>
+          ) : null}
+          {confirmForm(a.id, "yes")}
+        </div>
+      ) : null}
       {a.paid ? (
         <p className="text-xs text-gold-light" data-testid="paid">
           {t("paid")}
@@ -70,7 +104,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
       ) : null}
       {a.status === "cancelled" ? null : (
         <div className="flex flex-wrap gap-2">
-          {!a.paid && (a.status === "booked" || a.status === "done") ? (
+          {isOwner && !a.paid && (a.status === "booked" || a.status === "done") ? (
             <Link
               href={`/staff/checkout/${a.id}?back=${encodeURIComponent(back)}`}
               className="btn btn-primary btn-sm"
@@ -88,7 +122,8 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
               </button>
             </form>
           ))}
-          {a.status === "booked" && !a.paid ? (
+          {a.status === "booked" && a.confirmed && a.startsAt > now ? confirmForm(a.id, "no") : null}
+          {isOwner && a.status === "booked" && !a.paid ? (
             // A cancelled visit cannot be restored: ask before sending. One panel open at a time.
             <details name="cancel-visit" className="open:basis-full">
               <summary className="btn btn-ghost btn-sm">{t("cancel")}</summary>
@@ -136,7 +171,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[locale
       ) : null}
       {search.error ? (
         <p role="alert" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-          {t("errorStatus")}
+          {search.error === "confirm" ? t("errorConfirm") : t("errorStatus")}
         </p>
       ) : null}
 

@@ -146,4 +146,15 @@ describe("repeated changes", () => {
     }
     expect((await move(client, id, at(3, "10:10"))).error).toBeNull();
   });
+
+  it("a visit the client moves waits for a new call", async () => {
+    const [barber, { client }, staff] = await Promise.all([newBarber(), newClient(), newClient()]);
+    await admin.from("profiles").update({ role: "owner" }).eq("id", staff.id);
+    const id = await booked(client, barber, at(2, "10:10"));
+    expect((await staff.client.rpc("confirm_appointment", { p_appointment_id: id, p_confirmed: true })).error).toBeNull();
+    const confirmedAt = async () => (await admin.from("appointments").select("confirmed_at").eq("id", id).single()).data!.confirmed_at;
+    expect(await confirmedAt()).not.toBeNull();
+    expect((await move(client, id, at(2, "12:10"))).error).toBeNull();
+    expect(await confirmedAt()).toBeNull();
+  });
 });

@@ -5,16 +5,36 @@ export type ClientFile = {
   id: string;
   fullName: string;
   phone: string | null;
+  /** Always null for a barber: only the owner reads it (the database decides). */
   email: string | null;
   hasAccount: boolean;
 };
 
-/** Up to 20 client files of the shop whose name or phone contains the query (staff only). */
-export async function searchClients(query: string): Promise<ClientFile[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("search_clients", { p_query: query });
+type ClientRow = { id: string; full_name: string; phone: string | null; profile_id: string | null };
+
+async function withEmails(supabase: Awaited<ReturnType<typeof createClient>>, rows: ClientRow[]): Promise<ClientFile[]> {
+  if (rows.length === 0) return [];
+  const { data, error } = await supabase.rpc("client_emails", { p_client_ids: rows.map((c) => c.id) });
   if (error) throw error;
-  return data.map((c) => ({ id: c.id, fullName: c.full_name, phone: c.phone, email: c.email, hasAccount: c.profile_id !== null }));
+  const emails = new Map(data.map((e) => [e.client_id, e.email]));
+  return rows.map((c) => ({
+    id: c.id,
+    fullName: c.full_name,
+    phone: c.phone,
+    email: emails.get(c.id) ?? null,
+    hasAccount: c.profile_id !== null,
+  }));
+}
+
+/**
+ * Up to 20 client files of the shop whose name or phone contains the query (staff only).
+ * `withAccount` keeps the clients a barber may book for.
+ */
+export async function searchClients(query: string, { withAccount = false } = {}): Promise<ClientFile[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("search_clients", { p_query: query, p_with_account: withAccount });
+  if (error) throw error;
+  return withEmails(supabase, data);
 }
 
 /** Newest client files, shown before any search. */
@@ -22,22 +42,22 @@ export async function recentClients(): Promise<ClientFile[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("clients")
-    .select("id, full_name, phone, email, profile_id")
+    .select("id, full_name, phone, profile_id")
     .order("created_at", { ascending: false })
     .limit(20);
   if (error) throw error;
-  return data.map((c) => ({ id: c.id, fullName: c.full_name, phone: c.phone, email: c.email, hasAccount: c.profile_id !== null }));
+  return withEmails(supabase, data);
 }
 
 export async function loadClient(id: string): Promise<ClientFile | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("clients")
-    .select("id, full_name, phone, email, profile_id")
+    .select("id, full_name, phone, profile_id")
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
-  return data && { id: data.id, fullName: data.full_name, phone: data.phone, email: data.email, hasAccount: data.profile_id !== null };
+  return data && (await withEmails(supabase, [data]))[0]!;
 }
 
 export type ClientNote = { id: string; body: string; createdAt: Date; authorId: string | null; authorName: string | null };
@@ -63,7 +83,8 @@ export type Visit = {
   id: string;
   startsAt: Date;
   status: "booked" | "done" | "cancelled" | "no_show";
-  priceAmount: number;
+  /** Null for a barber: only the owner sees amounts here. */
+  priceAmount: number | null;
   barberName: string;
   service: { name_fr: string; name_ar: string; name_en: string };
 };
@@ -77,7 +98,8 @@ export async function loadHistory(clientId: string): Promise<Visit[]> {
     id: v.appointment_id,
     startsAt: new Date(v.starts_at),
     status: v.status,
-    priceAmount: v.price_amount,
+    // The generated types cannot express nullable columns of a SQL function.
+    priceAmount: v.price_amount as number | null,
     barberName: v.barber_name,
     service: { name_fr: v.service_name_fr, name_ar: v.service_name_ar, name_en: v.service_name_en },
   }));
@@ -85,5 +107,5 @@ export async function loadHistory(clientId: string): Promise<Visit[]> {
 
 /** Total spent: prices of finished visits (switches to recorded payments with checkout, T15). */
 export function totalSpent(history: readonly Visit[]): number {
-  return history.filter((v) => v.status === "done").reduce((sum, v) => sum + v.priceAmount, 0);
+  return history.filter((v) => v.status === "done").reduce((sum, v) => sum + (v.priceAmount ?? 0), 0);
 }
