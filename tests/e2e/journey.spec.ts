@@ -1,7 +1,7 @@
 import fr from "../../src/i18n/messages/fr.json";
 import ar from "../../src/i18n/messages/ar.json";
 import { expect, test } from "./fixtures";
-import { bookAFreeSlot, chooseService, HAIRCUT, openDayWithSlots } from "./helpers";
+import { bookAFreeSlot, chooseService, HAIRCUT, openVisit } from "./helpers";
 
 const messages = { fr, ar } as const;
 
@@ -26,7 +26,6 @@ for (const locale of ["fr", "ar"] as const) {
     await expect(client.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
     await chooseService(client, HAIRCUT);
     await client.getByTestId("choose-barber").filter({ hasText: "Karim" }).click();
-    await openDayWithSlots(client);
     const day = await bookAFreeSlot(client);
     await expect(client.getByTestId("confirmation")).toContainText(m.Booking.confirmed);
     await client.close();
@@ -41,7 +40,7 @@ for (const locale of ["fr", "ar"] as const) {
     await expect(barber.getByTestId("user-name")).toBeVisible({ timeout: 15_000 });
     await barber.goto(`/${locale}/staff?day=${day}`);
     await barber.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
-    const visit = barber.getByTestId("appointment").filter({ hasText: clientName });
+    const visit = await openVisit(barber, clientName);
     await expect(visit.getByTestId("appointment-status")).toHaveText(m.Staff.status.booked);
 
     // 3. He calls the client, confirms, and marks the visit done. Payment is not his.
@@ -63,14 +62,14 @@ for (const locale of ["fr", "ar"] as const) {
     await expect(owner.getByTestId("user-name")).toBeVisible({ timeout: 15_000 });
     await owner.goto(`/${locale}/staff?day=${day}`);
     await owner.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
-    await owner.getByTestId("appointment").filter({ hasText: clientName }).getByRole("link", { name: m.Staff.checkout }).click();
+    await (await openVisit(owner, clientName)).getByRole("link", { name: m.Staff.checkout }).click();
     await expect(owner.getByRole("heading", { name: m.Checkout.title })).toBeVisible();
     await owner.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
     await owner.getByRole("button", { name: m.Checkout.submit }).click();
 
     // 5. Back on the schedule: done and paid.
     await expect(owner.getByRole("status")).toHaveText(m.Staff.paidDone);
-    const paid = owner.getByTestId("appointment").filter({ hasText: clientName });
+    const paid = await openVisit(owner, clientName);
     await expect(paid.getByTestId("appointment-status")).toHaveText(m.Staff.status.done);
     await expect(paid.getByTestId("paid")).toBeVisible();
     await owner.close();

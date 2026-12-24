@@ -6,8 +6,7 @@ test("a client moves then cancels a booking from 'My appointments'", async ({ pa
   await page.goto("/fr/book");
   await chooseService(page, HAIRCUT);
   await page.getByTestId("choose-barber").filter({ hasText: "Karim" }).click();
-  await openDayWithSlots(page, 1); // not today: it may already be past the change cutoff
-  await bookSlot(page);
+  await bookAFreeSlot(page, 1); // not today: it may already be past the change cutoff
   await expect(page.getByTestId("confirmation")).toBeVisible();
 
   await openHeaderMenu(page);
@@ -19,8 +18,7 @@ test("a client moves then cancels a booking from 'My appointments'", async ({ pa
   // Move: same barber, another time.
   await booking.getByTestId("reschedule").click();
   await expect(page.getByRole("heading", { name: "Déplacer le rendez-vous" })).toBeVisible();
-  await openDayWithSlots(page, 1);
-  await bookSlot(page, page.getByTestId("slot").last());
+  await bookSlot(page, (await openDayWithSlots(page, 1)).slots.last());
   await expect(page.getByRole("status")).toHaveText("Rendez-vous déplacé.");
   await expect(page.getByTestId("upcoming-booking")).toHaveCount(1);
   await expect(page.getByTestId("upcoming-booking")).toContainText("Karim");
@@ -46,16 +44,14 @@ test("the sixth move of one appointment is refused with a clear message", async 
   await page.goto("/fr/book");
   await chooseService(page, HAIRCUT);
   await page.getByTestId("choose-barber").filter({ hasText: "Karim" }).click();
-  await openDayWithSlots(page, 8); // other tests book the first days
-  await bookAFreeSlot(page);
+  await bookAFreeSlot(page, 8); // other tests book the first days
 
   /** Tries to move the visit and returns the site's answer; another test may take a time meanwhile. */
   const move = async () => {
     for (let attempt = 0; attempt < 4; attempt++) {
       await page.goto("/fr/my-bookings");
       await page.getByTestId("reschedule").click();
-      await openDayWithSlots(page, 8);
-      const slots = page.getByTestId("slot");
+      const { slots } = await openDayWithSlots(page, 8);
       await slots.nth(Math.floor(Math.random() * (await slots.count()))).click();
       const confirm = page.getByTestId("confirm-booking");
       const answer = page.getByText(/^(Rendez-vous déplacé|Ce créneau vient d'être pris|Vous avez fait beaucoup)/);

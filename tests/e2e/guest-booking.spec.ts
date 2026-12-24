@@ -7,9 +7,9 @@ test("a visitor books without an account, then cancels from the private link", a
   await page.goto("/fr/book");
   await chooseService(page, HAIRCUT);
   await page.getByTestId("choose-barber").filter({ hasText: "Karim" }).click();
-  await openDayWithSlots(page);
-  const time = await page.getByTestId("slot").first().innerText();
-  await page.getByTestId("slot").first().click();
+  const { slots } = await openDayWithSlots(page);
+  const time = await slots.first().locator("span").first().innerText();
+  await slots.first().click();
   await expect(page.getByTestId("confirm-booking")).toHaveText("Se connecter et confirmer");
 
   await page.getByText("Continuer sans compte").click();

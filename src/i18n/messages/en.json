@@ -372,7 +372,7 @@
     "loading": "Loading…",
     "step1": "Choose a service",
     "step2": "Choose a barber",
-    "step3": "Choose a date",
+    "step3": "Choose the date and time",
     "anyBarber": "Any barber",
     "minutes": "{count} min",
     "back": "Back",
@@ -394,16 +394,12 @@
       "barber": "Barber",
       "date": "Date",
       "time": "Time",
-      "confirm": "Confirm"
+      "confirm": "Confirm",
+      "when": "Date and time"
     },
-    "step4": "Choose a time",
     "step5": "Check and confirm",
-    "anyBarberHint": "The first one free at the time you choose.",
+    "anyBarberHint": "See the free times of each barber.",
     "from": "From {price}",
-    "morning": "Morning",
-    "afternoon": "Afternoon",
-    "evening": "Evening",
-    "closedDay": "closed",
     "summary": "Your appointment",
     "duration": "Duration",
     "price": "Price",
@@ -413,6 +409,13 @@
     "confirming": "Confirming…",
     "seeYou": "See you soon at the shop. You can move or cancel this appointment from your account.",
     "signInCta": "Log in and confirm"
+  },
+  "Calendar": {
+    "free": "Free",
+    "taken": "Taken",
+    "closed": "Closed",
+    "previous": "Show earlier",
+    "next": "Show later"
   },
   "Guest": {
     "open": "Continue without an account",
@@ -477,7 +480,6 @@
     "next": "Next",
     "dayView": "Day",
     "weekView": "Week",
-    "empty": "No appointments.",
     "markDone": "Done",
     "markNoShow": "No-show",
     "undo": "Undo status",
@@ -518,7 +520,11 @@
     "changeClient": "Change client",
     "bookForClient": "New appointment",
     "errorConfirm": "Not possible: this appointment is no longer active.",
-    "noAccount": "No account"
+    "noAccount": "No account",
+    "cancelled": "Cancelled appointments",
+    "newAt": "New appointment at {time}",
+    "close": "Close",
+    "barberWeek": "Week of"
   },
   "Clients": {
     "title": "Clients",

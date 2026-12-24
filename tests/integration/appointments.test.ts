@@ -156,6 +156,6 @@ describe("who sees which appointments (RLS)", () => {
       p_to: "2036-01-01T00:00:00Z",
     });
     expect(error).toBeNull();
-    expect(Object.keys(data?.[0] ?? { barber_id: 1, starts_at: 1, ends_at: 1 }).sort()).toEqual(["barber_id", "ends_at", "starts_at"]);
+    expect(Object.keys(data?.[0] ?? { barber_id: 1, starts_at: 1, ends_at: 1, day_off: 1 }).sort()).toEqual(["barber_id", "day_off", "ends_at", "starts_at"]);
   });
 });

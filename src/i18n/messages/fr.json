@@ -372,7 +372,7 @@
     "loading": "Chargement…",
     "step1": "Choisissez une prestation",
     "step2": "Choisissez un barbier",
-    "step3": "Choisissez la date",
+    "step3": "Choisissez la date et l'heure",
     "anyBarber": "N'importe quel barbier",
     "minutes": "{count} min",
     "back": "Retour",
@@ -394,16 +394,12 @@
       "barber": "Barbier",
       "date": "Date",
       "time": "Heure",
-      "confirm": "Confirmation"
+      "confirm": "Confirmation",
+      "when": "Date et heure"
     },
-    "step4": "Choisissez l'heure",
     "step5": "Vérifiez et confirmez",
-    "anyBarberHint": "Le premier disponible à l'heure choisie.",
+    "anyBarberHint": "Voyez les heures libres de chaque barbier.",
     "from": "Dès {price}",
-    "morning": "Matin",
-    "afternoon": "Après-midi",
-    "evening": "Soir",
-    "closedDay": "fermé",
     "summary": "Votre rendez-vous",
     "duration": "Durée",
     "price": "Prix",
@@ -413,6 +409,13 @@
     "confirming": "Confirmation…",
     "seeYou": "À bientôt au salon. Vous pouvez déplacer ou annuler ce rendez-vous depuis votre compte.",
     "signInCta": "Se connecter et confirmer"
+  },
+  "Calendar": {
+    "free": "Libre",
+    "taken": "Pris",
+    "closed": "Fermé",
+    "previous": "Voir avant",
+    "next": "Voir après"
   },
   "Guest": {
     "open": "Continuer sans compte",
@@ -477,7 +480,6 @@
     "next": "Suivant",
     "dayView": "Jour",
     "weekView": "Semaine",
-    "empty": "Aucun rendez-vous.",
     "markDone": "Terminé",
     "markNoShow": "Absent",
     "undo": "Annuler le statut",
@@ -518,7 +520,11 @@
     "changeClient": "Changer de client",
     "bookForClient": "Nouveau rendez-vous",
     "errorConfirm": "Impossible : ce rendez-vous n'est plus actif.",
-    "noAccount": "Sans compte"
+    "noAccount": "Sans compte",
+    "cancelled": "Rendez-vous annulés",
+    "newAt": "Nouveau rendez-vous à {time}",
+    "close": "Fermer",
+    "barberWeek": "Semaine de"
   },
   "Clients": {
     "title": "Clients",

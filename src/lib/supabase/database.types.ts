@@ -578,7 +578,7 @@ isOneToOne: false
                            },
 "busy_intervals":
 { Args: { "p_from": string,"p_shop_id": string,"p_to": string }; Returns: {
-              "barber_id": string,"ends_at": string,"starts_at": string
+              "barber_id": string,"day_off": boolean,"ends_at": string,"starts_at": string
             }[]
                            },
 "cancel_appointment":
