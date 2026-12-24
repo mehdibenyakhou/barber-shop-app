@@ -8,12 +8,13 @@ import { loadBookingCatalogue } from "@/features/booking/queries";
 import { serviceName } from "@/features/catalogue/schemas";
 import type { Locale } from "@/i18n/routing";
 import { formatShopTime } from "@/lib/dates";
+import { requireStaff } from "@/lib/auth/session";
 
 type Search = { done?: string; error?: string };
 const DONE = ["added", "started", "removed"] as const;
 const ERRORS = ["form", "phone", "taken", "unexpected"] as const;
 
-const select = "rounded-md border border-neutral-300 px-3 py-2";
+const select = "min-h-11 min-w-0 rounded-md border border-neutral-300 px-3 py-2";
 
 async function Queue({ searchParams }: { searchParams: Promise<Search> }) {
   const search = await searchParams;
@@ -46,7 +47,7 @@ async function Queue({ searchParams }: { searchParams: Promise<Search> }) {
         </p>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section className="flex flex-col gap-3" aria-labelledby="queue-title">
           <h2 id="queue-title" className="sr-only">
             {t("title")}
@@ -93,7 +94,7 @@ async function Queue({ searchParams }: { searchParams: Promise<Search> }) {
                         </>
                       )}
                     </div>
-                    <form action={startWalkInAction} className="flex items-center gap-2">
+                    <form action={startWalkInAction} className="flex max-w-full items-center gap-2">
                       <input type="hidden" name="locale" value={locale} />
                       <input type="hidden" name="id" value={w.id} />
                       <select
@@ -109,7 +110,7 @@ async function Queue({ searchParams }: { searchParams: Promise<Search> }) {
                           </option>
                         ))}
                       </select>
-                      <button type="submit" className="btn btn-primary btn-sm">
+                      <button type="submit" className="btn btn-primary btn-sm shrink-0">
                         {t("start")}
                       </button>
                     </form>
@@ -171,6 +172,7 @@ async function Queue({ searchParams }: { searchParams: Promise<Search> }) {
 }
 
 export default async function QueuePage({ searchParams }: PageProps<"/[locale]/staff/queue">) {
+  await requireStaff();
   const t = await getTranslations("Queue");
   return (
     <main className="flex flex-col gap-4">

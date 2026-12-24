@@ -261,7 +261,7 @@ a {
     border-color: #b54545;
   }
   .btn-sm {
-    min-height: 2.25rem;
+    min-height: 2.75rem; /* 44px: comfortable for a thumb */
     padding: 0.375rem 1.125rem;
     font-size: 0.8125rem;
   }
@@ -305,6 +305,9 @@ a {
     text-decoration-color: rgb(255 156 156 / 0.35);
     text-underline-offset: 4px;
     cursor: pointer;
+  }
+  button.link-danger {
+    min-height: 2.75rem;
   }
   .link-danger:hover {
     text-decoration-color: currentColor;

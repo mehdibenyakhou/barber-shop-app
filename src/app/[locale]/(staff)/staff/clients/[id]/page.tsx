@@ -9,7 +9,7 @@ import { redeemRewardAction } from "@/features/loyalty/actions";
 import { loadCard } from "@/features/loyalty/queries";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getCurrentProfile, getShop } from "@/lib/auth/session";
+import { getShop, requireStaff } from "@/lib/auth/session";
 import { formatShopDateTime } from "@/lib/dates";
 import { formatMoney, money } from "@/lib/money";
 
@@ -26,7 +26,7 @@ export default async function ClientFilePage({ params, searchParams }: PageProps
   const tStaff = await getTranslations("Staff");
   const tLoyalty = await getTranslations("Loyalty");
   const locale = (await getLocale()) as Locale;
-  const profile = (await getCurrentProfile())!; // the layout lets staff only
+  const profile = await requireStaff();
   const [client, shop] = await Promise.all([loadClient(id), getShop(profile.shopId)]);
   if (!client) notFound();
   const [notes, history, card] = await Promise.all([loadNotes(id), loadHistory(id), loadCard(id)]);

@@ -4,14 +4,14 @@ import { loadAbsentClients } from "@/features/loyalty/queries";
 import { canRemind, daysSince } from "@/features/loyalty/absence";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getCurrentProfile, getShop } from "@/lib/auth/session";
+import { getShop, requireStaff } from "@/lib/auth/session";
 import { formatShopDateTime } from "@/lib/dates";
 
 export default async function AbsentClientsPage({ searchParams }: PageProps<"/[locale]/staff/clients/absent">) {
   const search = (await searchParams) as { done?: string; error?: string };
   const t = await getTranslations("Absent");
   const locale = (await getLocale()) as Locale;
-  const profile = (await getCurrentProfile())!; // the layout lets staff only
+  const profile = await requireStaff();
   const [shop, clients] = await Promise.all([getShop(profile.shopId), loadAbsentClients()]);
   const now = new Date();
   const day = (d: Date) => formatShopDateTime(d, locale, shop.timezone, { day: "numeric", month: "short", year: "numeric" });
