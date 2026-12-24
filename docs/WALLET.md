@@ -33,6 +33,10 @@ donc que sur le déploiement de production.
 
 Après chaque paiement ou récompense, la carte enregistrée chez Google est mise à jour automatiquement.
 
+Les tampons dessinés sont une image faite par le site (`/api/wallet/stamps/3-10.png` pour 3 sur 10), que Google
+télécharge : elle doit rester publique. Google garde chaque adresse en mémoire, donc un nouveau dessin demande une
+nouvelle adresse.
+
 ## Apple Wallet
 
 Il faut un compte Apple Developer (payant), un *Pass Type ID* et son certificat.
