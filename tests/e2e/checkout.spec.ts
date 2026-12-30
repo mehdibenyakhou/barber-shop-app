@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "./fixtures";
 import { HAIRCUT, openVisit } from "./helpers";
 
@@ -9,7 +10,7 @@ async function signIn(page: Page, identifier: string) {
   await expect(page.getByTestId("user-name")).toBeVisible();
 }
 
-test("the owner checks out a walk-in visit with a product and a tip", async ({ page }) => {
+test("the owner checks out a walk-in visit with a product and a tip, and finds the sale in the reports", async ({ page }) => {
   const client = `Caisse ${Date.now().toString(36)}`;
   await signIn(page, "owner@salon.test");
 
@@ -31,6 +32,8 @@ test("the owner checks out a walk-in visit with a product and a tip", async ({ p
   await expect(page.getByRole("heading", { name: "Encaisser la visite" })).toBeVisible();
   await page.waitForLoadState("networkidle");
   await page.getByText("Carte (terminal)").click();
+  // Far above the other tests: this client is among the best ones of the day in the reports.
+  await page.getByLabel("Prestation (DZD)").fill("98765");
   await page.getByLabel("Pourboire (DZD, facultatif)").fill("200");
   await page.getByLabel("Quantité de Gel coiffant").fill("1");
   await expect(page.getByTestId("to-collect")).toContainText(/\d[\d\s  ]*DA/);
@@ -41,4 +44,16 @@ test("the owner checks out a walk-in visit with a product and a tip", async ({ p
   await expect(paid.getByTestId("appointment-status")).toHaveText("Terminé");
   await expect(paid.getByTestId("paid")).toBeVisible();
   await expect(paid.getByRole("link", { name: "Encaisser" })).toHaveCount(0);
+
+  // The sale is in the reports of the day (98 765 DA and a gel at 700 DA), and in the Excel export.
+  await page.goto("/fr/owner/reports?period=today");
+  await expect(page.getByTestId("report-clients").getByRole("row").filter({ hasText: client })).toContainText(/99\s465/);
+  await expect(page.getByTestId("report-methods")).toContainText("Carte (terminal)");
+  await expect(page.getByTestId("report-products")).toContainText("Gel coiffant");
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Exporter toutes les ventes" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^sales-\d{4}-\d\d-\d\d-\d{4}-\d\d-\d\d\.csv$/);
+  const line = (await readFile(await file.path(), "utf8")).split("\r\n").find((l) => l.includes(client));
+  expect(line).toContain("1 x Gel coiffant;Carte (terminal);98765,00;700,00;99465,00;200,00");
 });
