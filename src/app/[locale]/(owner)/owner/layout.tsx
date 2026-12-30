@@ -15,6 +15,7 @@ export default async function OwnerLayout({ children }: LayoutProps<"/[locale]/o
     { href: "/owner/services", label: t("services.title") },
     { href: "/owner/barbers", label: t("barbers.title") },
     { href: "/owner/products", label: t("products.title") },
+    { href: "/owner/reports", label: t("reports.title") },
     { href: "/owner/home", label: t("home.title") },
     { href: "/owner/photos", label: t("photos.title") },
     { href: "/owner/settings", label: t("settings.title") },

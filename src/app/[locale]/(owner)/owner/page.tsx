@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { requireOwner } from "@/lib/auth/session";
 
-const SECTIONS = ["services", "barbers", "products", "home", "photos", "settings"] as const;
+const SECTIONS = ["services", "barbers", "products", "reports", "home", "photos", "settings"] as const;
 
 export default async function OwnerHomePage() {
   await requireOwner();

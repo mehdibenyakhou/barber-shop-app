@@ -58,9 +58,12 @@ A web app that runs Mehdi's own barber shop day to day, built so it can later be
 - *SMS, WhatsApp and email reminders are out of scope for v1 (planned later).*
 
 **F8. Reports**
-- Daily and monthly: revenue, number of visits, no-shows, per-barber revenue and visits, top services.
-- Owner sees all; a barber sees only their own numbers.
-- Export to CSV.
+*(Removed from v1 on 2026-12-16, added back at Mehdi's request on 2026-12-30.)*
+- By day, week (Saturday to Friday), month, year or chosen dates, compared with the period before: revenue, paid visits, average per visit, tips.
+- Sales over time, by payment method, barber, service, product (with its margin) and client; busiest days and hours; no-shows, cancellations and finished visits that were not checked out.
+- A sale counts on the day it was paid, in the shop's time zone. Tips are never part of revenue.
+- Owner only: barbers see no amounts.
+- Export to CSV, ready for Excel.
 
 **F9. Product stock**
 - Owner tracks products (gel, shampoo, etc.): quantity, low-stock threshold, cost and sale price.
