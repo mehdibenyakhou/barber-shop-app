@@ -1,6 +1,6 @@
 import { devices } from "@playwright/test";
 import { expect, test, type Page } from "./fixtures";
-import { newClient } from "./helpers";
+import { confirmedClient } from "./helpers";
 
 const block = (page: Page) => page.getByTestId("add-to-home-screen");
 
@@ -21,7 +21,7 @@ test("each language has a manifest the phone can install", async ({ page, reques
 
 test("Android: the button opens the browser's install dialog", async ({ page }) => {
   // The browser's event is simulated on the first page: it must still work on the card, pages later.
-  await newClient(page, "fr");
+  await confirmedClient(page, "fr");
   await page.goto("/fr/my-bookings");
   await page.evaluate(() => {
     const event = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
@@ -40,7 +40,7 @@ test("Android: the button opens the browser's install dialog", async ({ page }) 
 });
 
 test("Android without the install dialog: the button shows the steps", async ({ page }) => {
-  await newClient(page, "fr");
+  await confirmedClient(page, "fr");
   await page.goto("/fr/loyalty");
   await expect(page.getByText("menu ⋮")).toBeHidden();
   await block(page).getByRole("button").click();
@@ -51,7 +51,7 @@ test.describe("iPhone", () => {
   test.use({ userAgent: devices["iPhone 15"].userAgent });
 
   test("the button shows Safari's steps, in Arabic too", async ({ page }) => {
-    await newClient(page, "ar");
+    await confirmedClient(page, "ar");
     await page.goto("/ar/loyalty");
     await block(page).getByRole("button", { name: "أضف إلى الشاشة الرئيسية" }).click();
     await expect(block(page).getByRole("listitem")).toHaveCount(3);

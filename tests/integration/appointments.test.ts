@@ -52,6 +52,26 @@ describe("booking", () => {
     expect(failed[0]?.error?.code).toBe("23P01");
   });
 
+  it("many simultaneous writes on one slot: one wins, the others get slot_taken, never a deadlock", async () => {
+    for (let round = 0; round < 10; round++) {
+      const startsAt = randomMondaySlot();
+      const row = {
+        shop_id: "00000000-0000-0000-0000-000000000001",
+        barber_id: YACINE,
+        service_id: HAIRCUT,
+        client_name: "Test",
+        starts_at: startsAt,
+        ends_at: new Date(new Date(startsAt).getTime() + 30 * 60_000).toISOString(),
+        price_amount: 1,
+      };
+      const results = await Promise.all(Array.from({ length: 10 }, () => admin.from("appointments").insert(row)));
+      const codes = results.map((r) => r.error?.code ?? "ok");
+      // A slot already used by another test leaves no winner; the losers' code is what matters here.
+      expect(codes.filter((c) => c === "ok").length).toBeLessThanOrEqual(1);
+      expect(codes.filter((c) => c !== "ok" && c !== "23P01")).toEqual([]);
+    }
+  }, 30_000);
+
   it("the database refuses an overlapping appointment even without the booking function", async () => {
     const startsAt = randomMondaySlot();
     const row = (minutesLater: number) => ({

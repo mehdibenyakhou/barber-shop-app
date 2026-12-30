@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3000;
+const SMS_PORT = 9099;
 const GOOGLE_PORT = 9098;
 
 export default defineConfig({
@@ -32,6 +33,11 @@ export default defineConfig({
   ],
   webServer: [
     {
+      command: "node tests/fake-sms-gateway.mjs",
+      port: SMS_PORT,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
       command: "node tests/fake-google.mjs",
       port: GOOGLE_PORT,
       reuseExistingServer: !process.env.CI,
@@ -41,8 +47,11 @@ export default defineConfig({
       port: PORT,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
-      // Login with Google: a local stand-in, nothing leaves this machine.
+      // Local stand-ins for Google and the shop's phone: no SMS is sent and nothing leaves this machine.
       env: {
+        SMS_GATEWAY_USERNAME: "e2e",
+        SMS_GATEWAY_PASSWORD: "e2e-fake-secret",
+        SMS_GATEWAY_URL: `http://127.0.0.1:${SMS_PORT}`,
         GOOGLE_AUTH_CLIENT_ID: "e2e.apps.googleusercontent.com",
         GOOGLE_AUTH_CLIENT_SECRET: "e2e-fake-secret",
         GOOGLE_AUTH_EMULATOR_ORIGIN: `http://127.0.0.1:${GOOGLE_PORT}`,

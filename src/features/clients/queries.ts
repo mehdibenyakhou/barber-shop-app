@@ -53,15 +53,25 @@ export async function recentClients(): Promise<ClientFile[]> {
   return withEmails(supabase, data);
 }
 
-export async function loadClient(id: string): Promise<ClientFile | null> {
+export type ClientFileDetails = ClientFile & {
+  /** Phone number of the client's own account, when it is a client account that has one. */
+  account: { phone: string; confirmed: boolean } | null;
+};
+
+export async function loadClient(id: string): Promise<ClientFileDetails | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("clients")
-    .select("id, full_name, phone, guest_phone, profile_id")
+    .select("id, full_name, phone, guest_phone, profile_id, profile:profiles!clients_profile_id_fkey(role, phone, phone_confirmed_at)")
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
-  return data && (await withEmails(supabase, [data]))[0]!;
+  if (!data) return null;
+  const { profile } = data;
+  return {
+    ...(await withEmails(supabase, [data]))[0]!,
+    account: profile?.role === "client" && profile.phone ? { phone: profile.phone, confirmed: profile.phone_confirmed_at !== null } : null,
+  };
 }
 
 export type ClientNote = { id: string; body: string; createdAt: Date; authorId: string | null; authorName: string | null };

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { signUpClient } from "@/features/auth/service";
-import { adminClient, anonClient, randomPhone, SEED, signedIn, unique } from "./helpers";
+import { adminClient, anonClient, confirmPhone, randomPhone, SEED, signedIn, unique } from "./helpers";
 
 const SHOP = "00000000-0000-0000-0000-000000000001";
 const HAIRCUT = "30000000-0000-0000-0000-000000000001";
@@ -20,6 +20,7 @@ async function newClient() {
   });
   const profileId = (await client.auth.getUser()).data.user!.id;
   const clientId = (await admin.from("clients").select("id").eq("profile_id", profileId).single()).data!.id as string;
+  await confirmPhone(profileId);
   return { client, profileId, clientId };
 }
 
