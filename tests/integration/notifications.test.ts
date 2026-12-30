@@ -54,8 +54,9 @@ describe("booking notifications", () => {
 
   it("does not notify a barber about their own booking", async () => {
     const karim = await signedIn(SEED.barber.email);
-    const { data: appt, error } = await karim.rpc("book_appointment", {
-      p_service_id: HAIRCUT, p_barber_id: KARIM, p_starts_at: randomSlot(), p_client_name: "Par téléphone", p_client_phone: null,
+    const { data: file } = await admin.from("clients").select("id").eq("profile_id", SEED.client.id).single();
+    const { data: appt, error } = await karim.rpc("book_for_client", {
+      p_client_id: file!.id, p_service_id: HAIRCUT, p_barber_id: KARIM, p_starts_at: randomSlot(),
     });
     expect(error).toBeNull();
     expect(await ofAppointment(appt!)).toHaveLength(0);

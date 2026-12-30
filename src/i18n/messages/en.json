@@ -6,14 +6,14 @@
   "Home": {
     "title": "LOOK SHARP.\nFEEL GREAT.",
     "subtitle": "Expert haircuts, precision beard trims and premium grooming services.",
-    "bookCta": "Book your appointment",
+    "bookCta": "Book now",
     "eyebrow": "Barber shop",
     "feature1": "Haircut",
     "feature2": "Beard",
     "feature3": "Book online 24/7",
     "servicesTitle": "Cut, shaved and finished by hand.",
     "servicesSubtitle": "Indicative prices. You pay at the shop, after your visit.",
-    "bookService": "Book",
+    "bookService": "Book now",
     "minutes": "{count} min",
     "exploreCta": "Explore services",
     "barbersTitle": "Meet your barber.",
@@ -35,25 +35,17 @@
     "rating": "{count} out of 5",
     "whyTitle": "Why choose us",
     "why": {
-      "quality": {
-        "title": "Premium quality",
-        "text": "One slot per client, for the time announced. Nobody is rushed."
-      },
       "barbers": {
-        "title": "Experienced barbers",
-        "text": "You choose yours, and find them again at every visit."
+        "title": "Your own barber",
+        "text": "You choose your barber, and find them again at every visit."
       },
       "booking": {
-        "title": "Easy online booking",
-        "text": "Live free times, day and night. Move or cancel from your account."
+        "title": "Book at any hour",
+        "text": "Free times are shown live. Move or cancel from your account."
       },
       "service": {
-        "title": "Professional service",
-        "text": "Price and duration shown before you book, and a reminder before you come."
-      },
-      "satisfaction": {
-        "title": "Your satisfaction first",
-        "text": "We adjust until you like what the mirror shows."
+        "title": "Price and duration up front",
+        "text": "You see them before you book, and you pay at the shop."
       }
     },
     "closingTitle": "Your chair is waiting.",
@@ -70,6 +62,11 @@
     "backHome": "Back to home",
     "text": "This address leads nowhere."
   },
+  "Error": {
+    "title": "Something went wrong",
+    "text": "Try again, or go back to the home page.",
+    "retry": "Try again"
+  },
   "Auth": {
     "signInTitle": "Sign in",
     "signUpTitle": "Create an account",
@@ -81,6 +78,7 @@
     "identifierHint": "Example: 0555 12 34 56 or name@example.com",
     "password": "Password",
     "passwordHint": "At least 8 characters",
+    "showPassword": "Show password",
     "fullName": "Full name",
     "noAccount": "No account yet?",
     "haveAccount": "Already have an account?",
@@ -92,7 +90,10 @@
       "email_taken": "This email is already used by an account.",
       "forbidden": "Action not allowed.",
       "invalid_form": "Check the form fields.",
-      "unexpected": "Something went wrong. Please try again."
+      "unexpected": "Something went wrong. Please try again.",
+      "too_many_attempts": "Too many tries. Wait 15 minutes, or ask the shop for a new password.",
+      "robot": "We could not check that you are a person. Reload the page and try again, or continue with Google.",
+      "too_many_sign_ups": "Too many accounts were created from your connection. Try again in an hour."
     },
     "welcomeTitle": "A chair is waiting for you.",
     "welcomeText": "Book, move your appointments and follow your loyalty card from one account."
@@ -121,7 +122,7 @@
     "title": "Privacy",
     "data": {
       "title": "What we keep",
-      "text": "Your name, your email or phone number, your visits, your payments at the shop, your loyalty stamps and the shop's notes about your haircuts. Your password is encrypted: nobody can read it. No bank card data is stored."
+      "text": "Your name, your email or phone number, your visits, your payments at the shop, your loyalty stamps and the shop's notes about your haircuts. Your password is encrypted: nobody can read it. No bank card data is stored. If you book without an account: your name, your number and that appointment."
     },
     "google": {
       "title": "If you use Google",
@@ -133,7 +134,7 @@
     },
     "storage": {
       "title": "Where it is",
-      "text": "With our hosting providers: Supabase for the database and Vercel for the site. The site's cookies are for signing in and for the language, not for ad tracking. If you add your loyalty card to Google Wallet or Apple Wallet, your name and stamps are saved there too."
+      "text": "With our hosting providers: Supabase for the database and Vercel for the site. The site's cookies are for signing in and for the language, not for ad tracking. If you add your loyalty card to Google Wallet or Apple Wallet, your name and stamps are saved there too. If you ask for a code by SMS, your number also goes through SMS Gateway, the service that links the site to the shop's phone."
     },
     "rights": {
       "title": "Your choices",
@@ -363,7 +364,7 @@
     "loading": "Loading…",
     "step1": "Choose a service",
     "step2": "Choose a barber",
-    "step3": "Choose a date",
+    "step3": "Choose the date and time",
     "anyBarber": "Any barber",
     "minutes": "{count} min",
     "back": "Back",
@@ -372,6 +373,7 @@
     "errorTaken": "This time was just taken. Here are the times still free.",
     "errorUnavailable": "This time is no longer available. Choose another one.",
     "errorLimit": "You already have 5 upcoming appointments. Cancel one or call the shop.",
+    "errorChanges": "You have made many changes. Please call the shop to change your appointments.",
     "confirmed": "Appointment confirmed!",
     "notFound": "Appointment not found.",
     "home": "Back to home",
@@ -384,16 +386,12 @@
       "barber": "Barber",
       "date": "Date",
       "time": "Time",
-      "confirm": "Confirm"
+      "confirm": "Confirm",
+      "when": "Date and time"
     },
-    "step4": "Choose a time",
     "step5": "Check and confirm",
-    "anyBarberHint": "The first one free at the time you choose.",
+    "anyBarberHint": "See the free times of each barber.",
     "from": "From {price}",
-    "morning": "Morning",
-    "afternoon": "Afternoon",
-    "evening": "Evening",
-    "closedDay": "closed",
     "summary": "Your appointment",
     "duration": "Duration",
     "price": "Price",
@@ -401,15 +399,42 @@
     "change": "Change",
     "confirmCta": "Confirm appointment",
     "confirming": "Confirming…",
-    "signInHint": "You need to be signed in to confirm.",
-    "seeYou": "See you soon at the shop. You can move or cancel this appointment from your account."
+    "seeYou": "See you soon at the shop. You can move or cancel this appointment from your account.",
+    "signInCta": "Log in and confirm"
+  },
+  "Calendar": {
+    "free": "Free",
+    "taken": "Taken",
+    "closed": "Closed",
+    "previous": "Show earlier",
+    "next": "Show later"
+  },
+  "Guest": {
+    "open": "Continue without an account",
+    "name": "Your name",
+    "phone": "Your phone number",
+    "phoneHint": "Example: 0555 12 34 56. The shop may call you to confirm.",
+    "submit": "Book without an account",
+    "sending": "Booking…",
+    "noStamps": "Without an account you cannot see your loyalty card or your past appointments.",
+    "title": "My appointment",
+    "booked": "Appointment booked!",
+    "call": "The shop may call you to confirm.",
+    "saveHint": "Keep this link: it is the only way to see or cancel this appointment online.",
+    "save": "Keep the link",
+    "copied": "Link copied",
+    "errors": {
+      "phone": "Check the phone number. Example: 0555 12 34 56",
+      "form": "Check your name.",
+      "refused": "We cannot take this booking online. Call the shop or log in."
+    }
   },
   "MyBookings": {
     "title": "My appointments",
     "upcoming": "Upcoming",
     "past": "Past and cancelled",
     "none": "No upcoming appointments.",
-    "book": "Book an appointment",
+    "book": "Book now",
     "cancel": "Cancel",
     "cancelConfirm": "Confirm cancellation",
     "cancelWarning": "A cancelled appointment cannot be restored.",
@@ -447,7 +472,6 @@
     "next": "Next",
     "dayView": "Day",
     "weekView": "Week",
-    "empty": "No appointments.",
     "markDone": "Done",
     "markNoShow": "No-show",
     "undo": "Undo status",
@@ -476,7 +500,23 @@
     "queue": "Walk-ins",
     "checkout": "Check out",
     "paid": "Paid",
-    "paidDone": "Payment recorded, visit done."
+    "paidDone": "Payment recorded, visit done.",
+    "toConfirm": "To confirm",
+    "confirmed": "Confirmed by {name} · {when}",
+    "confirmedShort": "Confirmed",
+    "confirm": "Confirmed",
+    "unconfirm": "Back to “To confirm”",
+    "call": "Call",
+    "chooseClient": "Choose a client who has an account",
+    "chooseClientHint": "For a client without an account, ask the admin.",
+    "changeClient": "Change client",
+    "bookForClient": "New appointment",
+    "errorConfirm": "Not possible: this appointment is no longer active.",
+    "noAccount": "No account",
+    "cancelled": "Cancelled appointments",
+    "newAt": "New appointment at {time}",
+    "close": "Close",
+    "barberWeek": "Week of"
   },
   "Clients": {
     "title": "Clients",
@@ -507,16 +547,22 @@
       "noteDeleted": "Note deleted.",
       "reward": "Reward given. The stamps were taken off the card.",
       "phone": "Number confirmed. The client now sees their card.",
-      "phoneUndone": "Confirmation undone."
+      "phoneUndone": "Confirmation undone.",
+      "password": "Password changed."
     },
     "error": {
       "form": "Check the name, phone and email.",
       "phoneTaken": "This number already belongs to another file.",
       "note": "Could not save the note.",
       "reward": "The card is not full.",
-      "phone": "This number could not be confirmed."
+      "phone": "This number could not be confirmed.",
+      "password": "The password was not changed. It needs at least 8 characters."
     },
-    "absent": "Absent clients"
+    "absent": "Absent clients",
+    "resetPassword": "Reset password",
+    "resetPasswordHint": "For a client who forgot their password. First make sure it is really them. Choose a new password and give it to them: they are signed out everywhere, and Google is unlinked from the account.",
+    "newPassword": "New password",
+    "guestPhone": "number given without an account"
   },
   "Queue": {
     "title": "Walk-in queue",
@@ -592,7 +638,7 @@
     "reminder_day_before": "Reminder: your {service} appointment with {barber} is tomorrow, {when}.",
     "reminder_same_day": "Reminder: your {service} appointment with {barber} is today at {time}.",
     "absent_client": "It's been a while! {shop} would love to see you again.",
-    "bookAgain": "Book an appointment"
+    "bookAgain": "Book now"
   },
   "Loyalty": {
     "title": "My loyalty card",
@@ -606,7 +652,7 @@
     "extra": "{count, plural, one {# stamp already counts towards your next card.} other {# stamps already count towards your next card.}}",
     "how": "You get a stamp for every visit paid at the shop.",
     "off": "The shop doesn't offer a loyalty card yet.",
-    "book": "Book an appointment",
+    "book": "Book now",
     "addGoogle": "Add to Google Wallet",
     "addApple": "Add to Apple Wallet",
     "appleHint": "On iPhone, add the card again to see your latest stamps.",
@@ -652,7 +698,7 @@
     "code": "6-digit code",
     "confirm": "Confirm",
     "resend": "Send another code",
-    "recaptcha": "Protected by Google reCAPTCHA.",
+    "sms": "{shop}: your code is {code}. Valid for 10 minutes. Do not share it.",
     "errors": {
       "wait": "Wait a minute before asking for another code.",
       "too_many": "Too many codes asked for today. Ask the shop to confirm your number.",

@@ -15,13 +15,15 @@ export async function siteSections() {
   ];
 }
 
-export async function SiteNav({ className, linkClassName }: { className: string; linkClassName: string }) {
+type Props = { className: string; linkClassName: string; /** Tells this menu from the main one. */ label?: string };
+
+export async function SiteNav({ className, linkClassName, label }: Props) {
   const [t, sections] = await Promise.all([getTranslations("Nav"), siteSections()]);
   return (
-    <nav aria-label={t("label")} className={className}>
-      {sections.map(({ hash, label }) => (
-        <Link key={label} href={{ pathname: "/", hash }} className={linkClassName}>
-          {label}
+    <nav aria-label={label ?? t("label")} className={className}>
+      {sections.map(({ hash, label: name }) => (
+        <Link key={name} href={{ pathname: "/", hash }} className={linkClassName}>
+          {name}
         </Link>
       ))}
     </nav>

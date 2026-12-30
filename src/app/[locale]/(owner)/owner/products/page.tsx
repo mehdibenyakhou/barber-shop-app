@@ -3,7 +3,7 @@ import { ActionForm } from "@/components/ui/action-form";
 import { Field } from "@/components/ui/field";
 import { adjustStockAction, saveProductAction, toggleProductAction } from "@/features/products/actions";
 import { isLowStock, type ProductRow } from "@/features/products/schemas";
-import { getCurrentProfile, getShop } from "@/lib/auth/session";
+import { getShop, requireOwner } from "@/lib/auth/session";
 import type { Locale } from "@/i18n/routing";
 import { formatMoney, intlLocale, toDecimalString } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -13,8 +13,7 @@ type Movement = { id: string; product_id: string; delta: number; reason: "restoc
 export default async function ProductsPage() {
   const t = await getTranslations("Owner.products");
   const locale = (await getLocale()) as Locale;
-  const profile = await getCurrentProfile();
-  if (!profile) return null;
+  const profile = await requireOwner();
   const shop = await getShop(profile.shopId);
   const supabase = await createClient();
   const [{ data: products }, { data: movements }] = await Promise.all([

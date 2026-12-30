@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firebaseConfig } from "@/features/phone/firebase";
+import { gatewayConfig } from "@/features/phone/gateway";
 import { normalizeCode } from "@/features/phone/service";
 
 describe("SMS code typed by the client", () => {
@@ -14,16 +14,15 @@ describe("SMS code typed by the client", () => {
   });
 });
 
-describe("Firebase settings", () => {
-  it("SMS stay off without a key", () => {
-    expect(firebaseConfig({})).toBeNull();
-    expect(firebaseConfig({ FIREBASE_API_KEY: " " })).toBeNull();
+describe("SMS gateway settings", () => {
+  it("SMS stay off without both the username and the password", () => {
+    expect(gatewayConfig({})).toBeNull();
+    expect(gatewayConfig({ SMS_GATEWAY_USERNAME: "u", SMS_GATEWAY_PASSWORD: " " })).toBeNull();
   });
 
-  it("calls Google, or a local stand-in", () => {
-    expect(firebaseConfig({ FIREBASE_API_KEY: "k" })?.baseUrl).toBe("https://identitytoolkit.googleapis.com/v1");
-    expect(firebaseConfig({ FIREBASE_API_KEY: "k", FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:9099" })?.baseUrl).toBe(
-      "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1",
-    );
+  it("uses the app's server unless told otherwise", () => {
+    const keys = { SMS_GATEWAY_USERNAME: "u", SMS_GATEWAY_PASSWORD: "p" };
+    expect(gatewayConfig(keys)?.url).toBe("https://api.sms-gate.app/3rdparty/v1");
+    expect(gatewayConfig({ ...keys, SMS_GATEWAY_URL: "http://127.0.0.1:9099" })?.url).toBe("http://127.0.0.1:9099");
   });
 });

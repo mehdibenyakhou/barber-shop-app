@@ -6,11 +6,14 @@ export const MIN_PASSWORD_LENGTH = 8;
 
 const locale = z.enum(locales);
 
-/** Only same-site paths such as /fr/book?..., never another site. */
+/**
+ * Only plain same-site paths such as /fr/book?..., never another site. Dots, backslashes and
+ * double slashes have no place in our paths, and browsers may read them as another address.
+ */
 export const safeNext = z
   .string()
   .optional()
-  .transform((value) => (value && /^\/(fr|ar|en)(\/|\?|$)/.test(value) && !value.startsWith("//") ? value : undefined));
+  .transform((value) => (value && /^\/(fr|ar|en)(\/[\w-]+)*\/?(\?[^#\\]*)?$/.test(value) ? value : undefined));
 
 const fullNameField = z.string().trim().min(1).max(120);
 

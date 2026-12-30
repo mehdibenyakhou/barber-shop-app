@@ -17,11 +17,15 @@ function randomSlot(): string {
 
 async function bookedVisit(barberId = KARIM) {
   const owner = await signedIn(SEED.owner.email);
-  const { data, error } = await owner.rpc("book_appointment", {
-    p_service_id: HAIRCUT, p_barber_id: barberId, p_starts_at: randomSlot(), p_client_name: "Client caisse", p_client_phone: null,
-  });
-  if (error) throw error;
-  return data as string;
+  // Two visits can draw the same random time: draw again.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { data, error } = await owner.rpc("book_appointment", {
+      p_service_id: HAIRCUT, p_barber_id: barberId, p_starts_at: randomSlot(), p_client_name: "Client caisse", p_client_phone: null,
+    });
+    if (!error) return data as string;
+    if (error.code !== "23P01") throw error;
+  }
+  throw new Error("no free random time");
 }
 
 async function productWithStock(quantity: number, price = 70000) {
@@ -44,9 +48,9 @@ describe("checkout", () => {
     const visit = await bookedVisit();
     const gel = await productWithStock(5, 70000);
     const oil = await productWithStock(2, 150000);
-    const karim = await signedIn(SEED.barber.email);
+    const owner = await signedIn(SEED.owner.email);
 
-    const { data: paymentId, error } = await karim.rpc("checkout_visit", {
+    const { data: paymentId, error } = await owner.rpc("checkout_visit", {
       p_appointment_id: visit, p_method: "cash", p_service_amount: 80000, p_tip_amount: 20000,
       p_items: [{ product_id: gel, quantity: 2 }, { product_id: oil, quantity: 1 }],
     });
@@ -62,9 +66,10 @@ describe("checkout", () => {
     expect(await stock(oil)).toBe(1);
     expect(await status(visit)).toBe("done");
 
-    // The barber sees their payment; a second checkout of the same visit is refused.
+    // The barber sees that their visit is paid; a second checkout of the same visit is refused.
+    const karim = await signedIn(SEED.barber.email);
     expect((await karim.from("payments").select("id").eq("id", paymentId!)).data).toHaveLength(1);
-    const again = await karim.rpc("checkout_visit", { p_appointment_id: visit, p_method: "cash", p_service_amount: 80000 });
+    const again = await owner.rpc("checkout_visit", { p_appointment_id: visit, p_method: "cash", p_service_amount: 80000 });
     expect(again.error?.code).toBe("23505");
   });
 
@@ -86,11 +91,13 @@ describe("checkout", () => {
     expect(await status(visit)).toBe("booked");
   });
 
-  it("only the owner or the visit's own barber can check out; other barbers see nothing", async () => {
+  it("only the owner checks out, not even the visit's own barber; other barbers see nothing", async () => {
     const visit = await bookedVisit(KARIM);
     const yacine = await signedIn(SEED.barber2.email);
-    const denied = await yacine.rpc("checkout_visit", { p_appointment_id: visit, p_method: "cash", p_service_amount: 80000 });
-    expect(denied.error?.code).toBe("42501");
+    for (const barber of [yacine, await signedIn(SEED.barber.email)]) {
+      const denied = await barber.rpc("checkout_visit", { p_appointment_id: visit, p_method: "cash", p_service_amount: 80000 });
+      expect(denied.error?.code).toBe("42501");
+    }
 
     const owner = await signedIn(SEED.owner.email);
     const { data: paymentId, error } = await owner.rpc("checkout_visit", { p_appointment_id: visit, p_method: "other", p_service_amount: 0 });
@@ -129,11 +136,12 @@ describe("paid visits", () => {
     expect(await status(visit)).toBe("done");
   });
 
-  it("a visit marked done without payment can still be checked out", async () => {
+  it("a visit the barber marked done can still be checked out by the owner", async () => {
     const visit = await bookedVisit(KARIM);
     const karim = await signedIn(SEED.barber.email);
     await karim.rpc("set_appointment_status", { p_appointment_id: visit, p_status: "done" });
-    const { error } = await karim.rpc("checkout_visit", { p_appointment_id: visit, p_method: "card", p_service_amount: 80000 });
+    const owner = await signedIn(SEED.owner.email);
+    const { error } = await owner.rpc("checkout_visit", { p_appointment_id: visit, p_method: "card", p_service_amount: 80000 });
     expect(error).toBeNull();
   });
 });

@@ -1,3 +1,4 @@
+-- From the phone confirmation work (PR #27), which must drop its own copy when it is merged.
 -- Two visits written at the same moment for the same barber and time: the constraint
 -- appointments_no_double_booking always kept only one, but each write could wait for the other.
 -- Postgres then stopped one with a deadlock (40P01) after a second, instead of slot_taken (23P01).

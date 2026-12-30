@@ -26,7 +26,7 @@ test("the owner adds a service in three languages", async ({ page }) => {
 
   const row = page.getByTestId("service-row").filter({ hasText: name });
   await expect(row).toContainText("45 min");
-  await expect(row).toContainText("1 500,00 DA".replace(/ /g, " "));
+  await expect(row).toContainText("1 500 DA".replace(/ /g, " "));
 
   await page.goto("/ar/owner/services");
   await expect(page.getByTestId("service-row").filter({ hasText: "علاج الوجه" }).first()).toBeVisible();

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { HAIRCUT, openHeaderMenu } from "./helpers";
+import { HAIRCUT, openHeaderMenu, openVisit } from "./helpers";
 
 async function signIn(page: Page, identifier: string) {
   await page.goto("/fr/login");
@@ -40,7 +40,7 @@ test("a paid visit puts a stamp on the client's card", async ({ page, browser })
   await expect(staff.getByRole("status")).toContainText("Visite commencée");
   await staff.goto("/fr/staff");
   await staff.waitForLoadState("networkidle");
-  await staff.getByTestId("appointment").filter({ hasText: name }).getByRole("link", { name: "Encaisser" }).click();
+  await (await openVisit(staff, name)).getByRole("link", { name: "Encaisser" }).click();
   await expect(staff.getByTestId("checkout-loyalty")).toContainText("0 tampons sur 10");
   await expect(staff.getByTestId("checkout-phone")).toContainText("Numéro du compte à confirmer");
   await staff.waitForLoadState("networkidle");
@@ -68,8 +68,8 @@ test("a paid visit puts a stamp on the client's card", async ({ page, browser })
   await expect(page.getByTestId("reward")).toHaveText("قصة شعر مجانية");
 });
 
-test("the staff open the absent clients list", async ({ page }) => {
-  await signIn(page, "karim@salon.test");
+test("the owner opens the absent clients list", async ({ page }) => {
+  await signIn(page, "owner@salon.test");
   await page.goto("/fr/staff/clients");
   await page.getByRole("link", { name: "Clients absents" }).click();
   await expect(page.getByRole("heading", { name: "Clients absents" })).toBeVisible();

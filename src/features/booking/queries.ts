@@ -1,10 +1,11 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { addMinutes, parseShopDateTime, shopDayKey } from "@/lib/dates";
+import { addDays, addMinutes, parseShopDateTime, shopDayKey } from "@/lib/dates";
 import { publicEnv } from "@/lib/env";
+import { calendarDay, type CalendarDay } from "./calendar";
 import { computeSlots, isoWeekday, type BarberAvailability, type Slot } from "./slots";
 
-export type BookingShop = { id: string; name: string; currency: string; timezone: string; cancelCutoffMinutes: number };
+export type BookingShop = { id: string; name: string; currency: string; timezone: string; cancelCutoffMinutes: number; bookingDaysAhead: number };
 export type BookingService = { id: string; name_fr: string; name_ar: string; name_en: string; duration_minutes: number; price_amount: number };
 export type BookingBarber = { id: string; display_name: string };
 
@@ -13,7 +14,7 @@ export async function loadBookingCatalogue() {
   const supabase = await createClient();
   const { data: shop, error } = await supabase
     .from("shops")
-    .select("id, name, currency, timezone, cancel_cutoff_minutes")
+    .select("id, name, currency, timezone, cancel_cutoff_minutes, booking_days_ahead")
     .eq("slug", publicEnv().NEXT_PUBLIC_SHOP_SLUG)
     .single();
   if (error) throw error;
@@ -25,7 +26,14 @@ export async function loadBookingCatalogue() {
   ]);
 
   return {
-    shop: { id: shop.id, name: shop.name, currency: shop.currency, timezone: shop.timezone, cancelCutoffMinutes: shop.cancel_cutoff_minutes } satisfies BookingShop,
+    shop: {
+      id: shop.id,
+      name: shop.name,
+      currency: shop.currency,
+      timezone: shop.timezone,
+      cancelCutoffMinutes: shop.cancel_cutoff_minutes,
+      bookingDaysAhead: shop.booking_days_ahead,
+    } satisfies BookingShop,
     services: (services ?? []) as BookingService[],
     barbers: (barbers ?? []) as BookingBarber[],
     prices: prices ?? [],
@@ -77,12 +85,49 @@ export async function loadDaySlots(params: {
   });
 }
 
-/** ISO weekdays on which at least one of the barbers works. */
-export async function loadOpenWeekdays(barberIds: string[]): Promise<Set<number>> {
+/** The calendar of some barbers over some days: every barber of every day, in that order. */
+export async function loadCalendar(params: {
+  shop: { id: string; timezone: string };
+  days: string[];
+  barberIds: string[];
+  durationMinutes: number;
+  now: Date;
+}): Promise<CalendarDay[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("working_hours").select("weekday").in("barber_id", barberIds);
-  if (error) throw error;
-  return new Set(data.map((h) => h.weekday));
+  const { shop, days, barberIds, durationMinutes, now } = params;
+  const [hours, busy] = await Promise.all([
+    supabase.from("working_hours").select("barber_id, weekday, start_minute, end_minute").in("barber_id", barberIds),
+    supabase
+      .rpc("busy_intervals", {
+        p_shop_id: shop.id,
+        p_from: parseShopDateTime(days[0]!, "00:00", shop.timezone).toISOString(),
+        p_to: parseShopDateTime(addDays(days.at(-1)!, 1), "00:00", shop.timezone).toISOString(),
+      })
+      .in("barber_id", barberIds),
+  ]);
+  if (hours.error) throw hours.error;
+  if (busy.error) throw busy.error;
+  const intervals = busy.data.map((b) => ({
+    barberId: b.barber_id,
+    start: new Date(b.starts_at),
+    end: new Date(b.ends_at),
+    dayOff: b.day_off,
+  }));
+  return days.flatMap((day) =>
+    barberIds.map((barberId) =>
+      calendarDay({
+        barberId,
+        day,
+        timeZone: shop.timezone,
+        durationMinutes,
+        now,
+        periods: hours.data
+          .filter((h) => h.barber_id === barberId && h.weekday === isoWeekday(day))
+          .map((h) => ({ start: h.start_minute, end: h.end_minute })),
+        busy: intervals.filter((b) => b.barberId === barberId),
+      }),
+    ),
+  );
 }
 
 /** The next `count` calendar days in the shop time zone, starting today. */

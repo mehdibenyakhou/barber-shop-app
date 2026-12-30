@@ -49,9 +49,13 @@ export function toDecimalString(amount: number, currency: CurrencyCode): string 
   return `${sign}${abs.slice(0, -digits)}.${abs.slice(-digits)}`;
 }
 
-/** Formats for display in the user's language, e.g. "1 500,00 DA" (fr) or "€15.00" (en). */
+/** Formats for display in the user's language, e.g. "1 500 DA" (fr) or "€15.50" (en): decimals only when there are some. */
 export function formatMoney(value: Money, locale: Locale): string {
-  const formatter = new Intl.NumberFormat(intlLocale(locale), { style: "currency", currency: value.currency });
+  const formatter = new Intl.NumberFormat(intlLocale(locale), {
+    style: "currency",
+    currency: value.currency,
+    trailingZeroDisplay: "stripIfInteger",
+  });
   // A decimal string keeps the exact value (no binary floating point involved).
   return formatter.format(toDecimalString(value.amount, value.currency) as unknown as number);
 }

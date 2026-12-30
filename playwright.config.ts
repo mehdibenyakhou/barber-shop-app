@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3000;
-const FIREBASE_PORT = 9099;
+const SMS_PORT = 9099;
 const GOOGLE_PORT = 9098;
 
 export default defineConfig({
@@ -33,8 +33,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "node tests/fake-firebase.mjs",
-      port: FIREBASE_PORT,
+      command: "node tests/fake-sms-gateway.mjs",
+      port: SMS_PORT,
       reuseExistingServer: !process.env.CI,
     },
     {
@@ -47,10 +47,11 @@ export default defineConfig({
       port: PORT,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
-      // Local stand-ins for Google: no SMS is sent and nothing leaves this machine.
+      // Local stand-ins for Google and the shop's phone: no SMS is sent and nothing leaves this machine.
       env: {
-        FIREBASE_API_KEY: "fake-key",
-        FIREBASE_AUTH_EMULATOR_HOST: `127.0.0.1:${FIREBASE_PORT}`,
+        SMS_GATEWAY_USERNAME: "e2e",
+        SMS_GATEWAY_PASSWORD: "e2e-fake-secret",
+        SMS_GATEWAY_URL: `http://127.0.0.1:${SMS_PORT}`,
         GOOGLE_AUTH_CLIENT_ID: "e2e.apps.googleusercontent.com",
         GOOGLE_AUTH_CLIENT_SECRET: "e2e-fake-secret",
         GOOGLE_AUTH_EMULATOR_ORIGIN: `http://127.0.0.1:${GOOGLE_PORT}`,

@@ -22,6 +22,12 @@ test("a barber finds a client by phone and writes a note", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "Client Test" })).toBeVisible();
   await expect(page.getByText("a un compte en ligne")).toBeVisible();
+  // A barber sees no amount and no e-mail, and has no form to edit the client.
+  await expect(page.getByTestId("visit-count")).toBeVisible();
+  await expect(page.getByTestId("client-stamps")).toBeVisible();
+  await expect(page.getByTestId("total-spent")).toHaveCount(0);
+  await expect(page.locator("main").getByText("DZD")).toHaveCount(0);
+  await expect(page.locator('main input[name="email"], main input[name="phone"], main input[name="fullName"]')).toHaveCount(0);
   await page.getByLabel("Nouvelle note (visible par l'équipe seulement)").fill(note);
   await page.getByRole("button", { name: "Ajouter la note" }).click();
   await expect(page.getByRole("status")).toHaveText("Note ajoutée.");
@@ -31,6 +37,19 @@ test("a barber finds a client by phone and writes a note", async ({ page }) => {
   await added.getByRole("button", { name: "Supprimer" }).click();
   await expect(page.getByRole("status")).toHaveText("Note supprimée.");
   await expect(page.getByTestId("note").filter({ hasText: note })).toHaveCount(0);
+});
+
+test("the owner sees the total spent and edits the e-mail of a client", async ({ page }) => {
+  const email = `client-${Date.now()}@test.dev`;
+  await signIn(page, "owner@salon.test");
+  await page.goto("/fr/staff/clients?q=0550000004");
+  await page.getByRole("link", { name: /Client Test/ }).click();
+  await expect(page.getByTestId("total-spent")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.locator('main input[name="email"]').fill(email);
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+  await expect(page.locator('main input[name="email"]')).toHaveValue(email);
 });
 
 test("clients cannot open client files", async ({ page }) => {

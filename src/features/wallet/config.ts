@@ -8,23 +8,36 @@ const pem = z
   .transform((v) => v.replace(/\\n/g, "\n").trim())
   .pipe(z.string().startsWith("-----BEGIN"));
 
-const serviceAccount = z.object({ client_email: z.email(), private_key: pem });
+const googleSchema = z.object({
+  GOOGLE_WALLET_ISSUER_ID: z.string().trim().regex(/^\d{10,25}$/),
+  GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL: z.string().trim().pipe(z.email()),
+  // The console shows it with or without the "https://iam.googleapis.com/" in front.
+  GOOGLE_WALLET_IDENTITY_PROVIDER: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/^(https:)?\/\/iam\.googleapis\.com\//, ""))
+    .pipe(z.string().regex(/^projects\/\d+\/locations\/global\/workloadIdentityPools\/[a-z0-9-]+\/providers\/[a-z0-9-]+$/)),
+});
 
-export type GoogleWalletConfig = { issuerId: string; clientEmail: string; privateKey: string };
+export type GoogleWalletConfig = { issuerId: string; clientEmail: string; identityProvider: string };
 
-/** Google Wallet settings, or null when missing or unusable: the button then stays hidden. */
+/**
+ * Google Wallet settings, or null when missing or unusable: the button then stays hidden.
+ * None of them is a secret: Vercel proves who it is to Google (see google-auth.ts).
+ */
 export function googleWalletConfig(env: Env = process.env): GoogleWalletConfig | null {
-  const issuerId = z.string().regex(/^\d{10,25}$/).safeParse(env.GOOGLE_WALLET_ISSUER_ID?.trim());
-  const json = env.GOOGLE_WALLET_SERVICE_ACCOUNT_JSON;
-  if (!issuerId.success || !json) return null;
-  try {
-    const account = serviceAccount.parse(JSON.parse(json));
-    return { issuerId: issuerId.data, clientEmail: account.client_email, privateKey: account.private_key };
-  } catch {
-    // Never log the value: it holds a private key.
-    console.error("GOOGLE_WALLET_SERVICE_ACCOUNT_JSON is not a valid service account key");
+  if (!env.GOOGLE_WALLET_ISSUER_ID) return null;
+  const parsed = googleSchema.safeParse(env);
+  if (!parsed.success) {
+    console.error("Google Wallet settings are invalid:", parsed.error.issues.map((i) => i.path.join(".")).join(", "));
     return null;
   }
+  const e = parsed.data;
+  return {
+    issuerId: e.GOOGLE_WALLET_ISSUER_ID,
+    clientEmail: e.GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL,
+    identityProvider: e.GOOGLE_WALLET_IDENTITY_PROVIDER,
+  };
 }
 
 const appleSchema = z.object({

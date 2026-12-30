@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { ltr } from "@/lib/auth/identifier";
-import { firebaseConfig } from "../firebase";
+import { gatewayConfig } from "../gateway";
 import { SmsForm } from "./sms-form";
 
 /** For a client whose number is not confirmed yet: what is hidden, and how to get it. */
@@ -11,7 +11,7 @@ export async function PhoneNotice({ phone }: { phone: string }) {
       <h2 className="section-title">{t("waitingTitle")}</h2>
       <p>{t("waiting", { phone: ltr(phone) })}</p>
       <p>{t("inShop")}</p>
-      {firebaseConfig() ? <SmsForm phone={phone} /> : null}
+      {gatewayConfig() ? <SmsForm phone={phone} /> : null}
     </section>
   );
 }

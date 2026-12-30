@@ -27,6 +27,8 @@ function sitePhotos(): NextConfig["images"] {
 }
 
 const nextConfig: NextConfig = {
+  // The sign-up human check (BotID) only works on Vercel: builds made elsewhere leave it out.
+  env: { NEXT_PUBLIC_HUMAN_CHECK: process.env.VERCEL ? "1" : "" },
   images: sitePhotos(),
   // Pictures are made smaller in the browser first (4 MB at most, see photo-slots.ts).
   experimental: { serverActions: { bodySizeLimit: "4.4mb" } },

@@ -25,7 +25,7 @@ Un salon de nuit : fond noir (`#090909`), titres en Bodoni Moda, filets bronze e
 
 <div align="center">
 <img src="docs/images/book.jpg" alt="Réservation : choix du jour et de l'heure, avec le récapitulatif" width="720" />
-<br/><sub>Réservation en 5 étapes : service, barbier, jour, heure, confirmation</sub>
+<br/><sub>Réservation en 4 étapes : service, barbier, date et heure sur un calendrier, confirmation</sub>
 </div>
 
 <table>
@@ -47,7 +47,7 @@ Un salon de nuit : fond noir (`#090909`), titres en Bodoni Moda, filets bronze e
 
 | Pour qui | Ce qu'on peut faire |
 | --- | --- |
-| **Clients** | Réserver en 5 étapes (service, barbier, jour, heure, confirmation), voir, déplacer ou annuler ses rendez-vous, recevoir un rappel la veille et le jour même |
+| **Clients** | Réserver en 4 étapes (service, barbier, date et heure, confirmation), avec ou sans compte, voir, déplacer ou annuler ses rendez-vous, recevoir un rappel la veille et le jour même |
 | **Barbiers** | Planning du jour ou de la semaine, rendez-vous par téléphone, file d'attente, encaissement, fiches clients et notes |
 | **Propriétaire** | Services et prix (y compris par barbier), horaires et congés, produits et stock, photos, textes et coordonnées du site, réglages du salon, alertes de stock bas |
 

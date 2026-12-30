@@ -3,7 +3,7 @@ import { ActionForm } from "@/components/ui/action-form";
 import { Field } from "@/components/ui/field";
 import { saveServiceAction, toggleServiceAction } from "@/features/catalogue/actions";
 import { serviceName, type ServiceRow } from "@/features/catalogue/schemas";
-import { getCurrentProfile, getShop } from "@/lib/auth/session";
+import { getShop, requireOwner } from "@/lib/auth/session";
 import type { Locale } from "@/i18n/routing";
 import { formatMoney, toDecimalString } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -11,8 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 export default async function ServicesPage() {
   const t = await getTranslations("Owner.services");
   const locale = (await getLocale()) as Locale;
-  const profile = await getCurrentProfile();
-  if (!profile) return null;
+  const profile = await requireOwner();
   const shop = await getShop(profile.shopId);
   const supabase = await createClient();
   const { data: services } = await supabase

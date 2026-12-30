@@ -82,11 +82,10 @@ describe("roles", () => {
 
   it("a role passed in sign-up metadata is ignored", async () => {
     const email = `hacker-${unique()}@test.dev`;
-    const client = anonClient();
-    const { data, error } = await client.auth.signUp({
+    const { data, error } = await admin.auth.admin.createUser({
       email,
       password: "Password123!",
-      options: { data: { shop_slug: SEED.shopSlug, full_name: "Hacker", role: "owner" } },
+      user_metadata: { shop_slug: SEED.shopSlug, full_name: "Hacker", role: "owner" },
     });
     expect(error).toBeNull();
     const { data: profile } = await admin.from("profiles").select("role").eq("id", data.user!.id).single();
@@ -94,12 +93,22 @@ describe("roles", () => {
   });
 
   it("sign-up for an unknown shop fails", async () => {
-    const { error } = await anonClient().auth.signUp({
+    const { error } = await admin.auth.admin.createUser({
       email: `ghost-${unique()}@test.dev`,
       password: "Password123!",
-      options: { data: { shop_slug: "does-not-exist", full_name: "Ghost" } },
+      user_metadata: { shop_slug: "does-not-exist", full_name: "Ghost" },
     });
     expect(error).not.toBeNull();
+  });
+
+  it("nobody can create an account by calling Supabase directly, around the site's checks", async () => {
+    const { data, error } = await anonClient().auth.signUp({
+      email: `direct-${unique()}@test.dev`,
+      password: "Password123!",
+      options: { data: { shop_slug: SEED.shopSlug, full_name: "Robot" } },
+    });
+    expect(error?.code).toBe("signup_disabled");
+    expect(data.user).toBeNull();
   });
 });
 

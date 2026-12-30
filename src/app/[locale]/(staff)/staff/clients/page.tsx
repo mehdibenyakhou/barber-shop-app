@@ -1,8 +1,10 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { recentClients, searchClients } from "@/features/clients/queries";
 import { Link } from "@/i18n/navigation";
+import { requireStaff } from "@/lib/auth/session";
 
 export default async function ClientsPage({ searchParams }: PageProps<"/[locale]/staff/clients">) {
+  const profile = await requireStaff();
   const { q } = (await searchParams) as { q?: string };
   const query = typeof q === "string" ? q.trim().slice(0, 60) : "";
   const t = await getTranslations("Clients");
@@ -13,9 +15,11 @@ export default async function ClientsPage({ searchParams }: PageProps<"/[locale]
     <main className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">{t("title")}</h1>
-        <Link href="/staff/clients/absent" className="btn btn-secondary btn-sm">
-          {t("absent")}
-        </Link>
+        {profile.role === "owner" ? (
+          <Link href="/staff/clients/absent" className="btn btn-secondary btn-sm">
+            {t("absent")}
+          </Link>
+        ) : null}
       </div>
       <form action={`/${locale}/staff/clients`} className="flex gap-2" role="search">
         <label className="sr-only" htmlFor="client-search">

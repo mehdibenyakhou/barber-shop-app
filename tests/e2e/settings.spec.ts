@@ -23,7 +23,7 @@ test("the owner changes the currency and default language; prices and the start 
 
     // Every price now shows in euros: owner services, the booking page and the home page.
     await page.goto("/fr/owner/services");
-    await expect(page.getByText(/800,00\s€/).first()).toBeVisible();
+    await expect(page.getByText(/800\s€/).first()).toBeVisible();
     await page.goto("/fr/book");
     await expect(page.getByText(/€/).first()).toBeVisible();
     await page.goto("/fr");

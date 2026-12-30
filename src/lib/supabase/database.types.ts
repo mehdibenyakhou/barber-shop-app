@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "appointments": {
                   Row: {
-                    "barber_id": string,"client_id": string,"client_name": string | null,"client_phone": string | null,"client_profile_id": string | null,"created_at": string,"created_by": string | null,"ends_at": string,"id": string,"price_amount": number,"service_id": string,"shop_id": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"],"updated_at": string
+                    "barber_id": string,"client_id": string,"client_moves": number,"client_name": string | null,"client_phone": string | null,"client_profile_id": string | null,"confirmed_at": string | null,"confirmed_by": string | null,"created_at": string,"created_by": string | null,"ends_at": string,"id": string,"price_amount": number,"service_id": string,"shop_id": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "barber_id": string,"client_id": string,"client_name"?: string | null,"client_phone"?: string | null,"client_profile_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"price_amount": number,"service_id": string,"shop_id": string,"starts_at": string,"status"?: Database["public"]['Enums']["appointment_status"],"updated_at"?: string
+                    "barber_id": string,"client_id": string,"client_moves"?: number,"client_name"?: string | null,"client_phone"?: string | null,"client_profile_id"?: string | null,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"price_amount": number,"service_id": string,"shop_id": string,"starts_at": string,"status"?: Database["public"]['Enums']["appointment_status"],"updated_at"?: string
                   }
                   Update: {
-                    "barber_id"?: string,"client_id"?: string,"client_name"?: string | null,"client_phone"?: string | null,"client_profile_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"price_amount"?: number,"service_id"?: string,"shop_id"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["appointment_status"],"updated_at"?: string
+                    "barber_id"?: string,"client_id"?: string,"client_moves"?: number,"client_name"?: string | null,"client_phone"?: string | null,"client_profile_id"?: string | null,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"price_amount"?: number,"service_id"?: string,"shop_id"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["appointment_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -50,6 +50,12 @@ isOneToOne: false
     },{
       foreignKeyName: "appointments_client_profile_id_fkey"
       columns: ["client_profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appointments_confirmed_by_fkey"
+      columns: ["confirmed_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -147,14 +153,14 @@ isOneToOne: false
                   ]
                 },"clients": {
                   Row: {
-                    "created_at": string,"email": string | null,"full_name": string,"id": string,"phone": string | null,"profile_id": string | null,"shop_id": string,"updated_at": string
+                    "created_at": string,"email": string | null,"full_name": string,"guest_phone": string | null,"id": string,"phone": string | null,"profile_id": string | null,"shop_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"email"?: string | null,"full_name": string,"id"?: string,"phone"?: string | null,"profile_id"?: string | null,"shop_id": string,"updated_at"?: string
+                    "created_at"?: string,"email"?: string | null,"full_name": string,"guest_phone"?: string | null,"id"?: string,"phone"?: string | null,"profile_id"?: string | null,"shop_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"email"?: string | null,"full_name"?: string,"id"?: string,"phone"?: string | null,"profile_id"?: string | null,"shop_id"?: string,"updated_at"?: string
+                    "created_at"?: string,"email"?: string | null,"full_name"?: string,"guest_phone"?: string | null,"id"?: string,"phone"?: string | null,"profile_id"?: string | null,"shop_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -399,14 +405,14 @@ isOneToOne: false
                   ]
                 },"shops": {
                   Row: {
-                    "absent_after_days": number,"cancel_cutoff_minutes": number,"created_at": string,"currency": string,"default_locale": string,"home_content": NonNullable<Json>,"id": string,"loyalty_enabled": boolean,"loyalty_reward_ar": string | null,"loyalty_reward_en": string | null,"loyalty_reward_fr": string | null,"loyalty_stamps_required": number,"name": string,"reminder_day_before": boolean,"reminder_same_day": boolean,"slug": string,"timezone": string,"updated_at": string
+                    "absent_after_days": number,"booking_days_ahead": number,"cancel_cutoff_minutes": number,"created_at": string,"currency": string,"default_locale": string,"home_content": NonNullable<Json>,"id": string,"loyalty_enabled": boolean,"loyalty_reward_ar": string | null,"loyalty_reward_en": string | null,"loyalty_reward_fr": string | null,"loyalty_stamps_required": number,"name": string,"reminder_day_before": boolean,"reminder_same_day": boolean,"slug": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "absent_after_days"?: number,"cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"loyalty_enabled"?: boolean,"loyalty_reward_ar"?: string | null,"loyalty_reward_en"?: string | null,"loyalty_reward_fr"?: string | null,"loyalty_stamps_required"?: number,"name": string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug": string,"timezone"?: string,"updated_at"?: string
+                    "absent_after_days"?: number,"booking_days_ahead"?: number,"cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"loyalty_enabled"?: boolean,"loyalty_reward_ar"?: string | null,"loyalty_reward_en"?: string | null,"loyalty_reward_fr"?: string | null,"loyalty_stamps_required"?: number,"name": string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug": string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "absent_after_days"?: number,"cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"loyalty_enabled"?: boolean,"loyalty_reward_ar"?: string | null,"loyalty_reward_en"?: string | null,"loyalty_reward_fr"?: string | null,"loyalty_stamps_required"?: number,"name"?: string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug"?: string,"timezone"?: string,"updated_at"?: string
+                    "absent_after_days"?: number,"booking_days_ahead"?: number,"cancel_cutoff_minutes"?: number,"created_at"?: string,"currency"?: string,"default_locale"?: string,"home_content"?: NonNullable<Json>,"id"?: string,"loyalty_enabled"?: boolean,"loyalty_reward_ar"?: string | null,"loyalty_reward_en"?: string | null,"loyalty_reward_fr"?: string | null,"loyalty_stamps_required"?: number,"name"?: string,"reminder_day_before"?: boolean,"reminder_same_day"?: boolean,"slug"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -570,27 +576,52 @@ isOneToOne: false
 "book_appointment":
 { Args: { "p_barber_id": string,"p_client_name"?: string,"p_client_phone"?: string,"p_service_id": string,"p_starts_at": string }; Returns: string
                            },
+"book_for_client":
+{ Args: { "p_barber_id": string,"p_client_id": string,"p_service_id": string,"p_starts_at": string }; Returns: string
+                           },
+"book_guest_appointment":
+{ Args: { "p_barber_id": string,"p_key_hash": string,"p_name": string,"p_phone": string,"p_service_id": string,"p_shop_slug": string,"p_starts_at": string }; Returns: string
+                           },
 "busy_intervals":
 { Args: { "p_from": string,"p_shop_id": string,"p_to": string }; Returns: {
-              "barber_id": string,"ends_at": string,"starts_at": string
+              "barber_id": string,"day_off": boolean,"ends_at": string,"starts_at": string
             }[]
                            },
 "cancel_appointment":
 { Args: { "p_appointment_id": string }; Returns: undefined
                            },
+"cancel_guest_appointment":
+{ Args: { "p_key_hash": string }; Returns: undefined
+                           },
+"check_phone_sms":
+{ Args: { "p_code_hash": string,"p_profile_id": string }; Returns: string
+                           },
 "checkout_visit":
 { Args: { "p_appointment_id": string,"p_items"?: Json,"p_method": Database["public"]['Enums']["payment_method"],"p_service_amount": number,"p_tip_amount"?: number }; Returns: string
+                           },
+"client_emails":
+{ Args: { "p_client_ids": (string)[] }; Returns: {
+              "client_id": string,"email": string
+            }[]
                            },
 "client_history":
 { Args: { "p_client_id": string }; Returns: {
               "appointment_id": string,"barber_name": string,"price_amount": number,"service_name_ar": string,"service_name_en": string,"service_name_fr": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"]
             }[]
                            },
+"confirm_appointment":
+{ Args: { "p_appointment_id": string,"p_confirmed": boolean }; Returns: undefined
+                           },
 "confirm_client_phone":
 { Args: { "p_client_id": string,"p_confirmed": boolean }; Returns: undefined
                            },
-"confirm_phone_by_sms":
-{ Args: { "p_phone": string,"p_profile_id": string }; Returns: boolean
+"give_back_auth_attempt":
+{ Args: { "p_attempt_id": string }; Returns: undefined
+                           },
+"guest_appointment":
+{ Args: { "p_key_hash": string }; Returns: {
+              "barber_name": string,"can_cancel": boolean,"cancel_cutoff_minutes": number,"currency": string,"price_amount": number,"service_name_ar": string,"service_name_en": string,"service_name_fr": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"],"timezone": string
+            }[]
                            },
 "loyalty_balance":
 { Args: { "p_client_id": string }; Returns: number
@@ -614,31 +645,16 @@ isOneToOne: false
 { Args: { "p_appointment_id": string,"p_starts_at": string }; Returns: undefined
                            },
 "reserve_phone_sms":
-{ Args: { "p_profile_id": string }; Returns: Json
+{ Args: { "p_code_hash": string,"p_profile_id": string }; Returns: Json
                            },
 "run_reminders":
 { Args: { "p_now"?: string }; Returns: number
                            },
-"save_phone_sms":
-{ Args: { "p_id": string,"p_session_info": string }; Returns: undefined
-                           },
 "search_clients":
-{ Args: { "p_query": string }; Returns: {
-              "created_at": string,
-"email": string | null,
-"full_name": string,
-"id": string,
-"phone": string | null,
-"profile_id": string | null,
-"shop_id": string,
-"updated_at": string
+{ Args: { "p_query": string,"p_with_account"?: boolean }; Returns: {
+              "full_name": string,"guest_phone": string,"id": string,"phone": string,"profile_id": string
             }[]
-                          SetofOptions: {
-        from: "*"
-        to: "clients"
-        isOneToOne: false
-        isSetofReturn: true
-      } },
+                           },
 "set_appointment_status":
 { Args: { "p_appointment_id": string,"p_status": Database["public"]['Enums']["appointment_status"] }; Returns: undefined
                            },
@@ -648,8 +664,8 @@ isOneToOne: false
 "start_walk_in":
 { Args: { "p_barber_id"?: string,"p_walk_in_id": string }; Returns: string
                            },
-"try_phone_sms":
-{ Args: { "p_profile_id": string }; Returns: string
+"take_auth_attempt":
+{ Args: { "p_buckets": (string)[],"p_limits": (number)[],"p_window_seconds": number }; Returns: string
                            }
           }
           Enums: {

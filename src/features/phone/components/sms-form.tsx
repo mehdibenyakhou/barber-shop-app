@@ -1,10 +1,9 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { ltr } from "@/lib/auth/identifier";
-import { confirmSmsAction, recaptchaKeyAction, sendSmsAction } from "../actions";
-import { recaptchaToken } from "../recaptcha";
+import { confirmSmsAction, sendSmsAction } from "../actions";
 import type { PhoneError } from "../service";
 
 /** "Get a code by SMS", then the field to type it. Confirming refreshes the page around it. */
@@ -15,15 +14,12 @@ export function SmsForm({ phone }: { phone: string }) {
   const [error, setError] = useState<PhoneError>();
   const [sending, startSending] = useTransition();
   const [checking, startChecking] = useTransition();
-  const robotCheck = useRef<HTMLDivElement>(null);
 
   const send = () =>
     startSending(async () => {
       setError(undefined);
       try {
-        const siteKey = await recaptchaKeyAction();
-        if (!siteKey) return setError("send_failed");
-        const result = await sendSmsAction(locale, await recaptchaToken(robotCheck.current!, siteKey, locale));
+        const result = await sendSmsAction(locale);
         setError(result.error);
         if (!result.error) setSent(true);
       } catch {
@@ -73,8 +69,6 @@ export function SmsForm({ phone }: { phone: string }) {
       <button type="button" onClick={send} disabled={sending || checking} className={sent ? "link self-start" : "btn btn-secondary self-start"}>
         {sending ? t("sending") : sent ? t("resend") : t("sendSms")}
       </button>
-      <p className="text-xs text-neutral-500">{t("recaptcha")}</p>
-      <div ref={robotCheck} />
     </div>
   );
 }

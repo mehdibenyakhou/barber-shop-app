@@ -14,14 +14,19 @@ import {
 const plain = (s: string) => s.replace(/[  ]/g, " ").replace(/[‎‏؜]/g, "");
 
 describe("formatMoney", () => {
-  it("1500 centimes EUR: '15,00 €' in French and '€15.00' in English", () => {
-    expect(plain(formatMoney(money(1500, "EUR"), "fr"))).toBe("15,00 €");
-    expect(formatMoney(money(1500, "EUR"), "en")).toBe("€15.00");
+  it("1500 centimes EUR: '15 €' in French and '€15' in English", () => {
+    expect(plain(formatMoney(money(1500, "EUR"), "fr"))).toBe("15 €");
+    expect(formatMoney(money(1500, "EUR"), "en")).toBe("€15");
   });
 
   it("formats DZD in French and Arabic", () => {
-    expect(plain(formatMoney(money(150000, "DZD"), "fr"))).toBe("1 500,00 DA");
-    expect(plain(formatMoney(money(150000, "DZD"), "ar"))).toBe("1.500,00 د.ج.");
+    expect(plain(formatMoney(money(150000, "DZD"), "fr"))).toBe("1 500 DA");
+    expect(plain(formatMoney(money(150000, "DZD"), "ar"))).toBe("1.500 د.ج.");
+  });
+
+  it("keeps the decimals when there are some", () => {
+    expect(plain(formatMoney(money(150050, "DZD"), "fr"))).toBe("1 500,50 DA");
+    expect(formatMoney(money(1505, "EUR"), "en")).toBe("€15.05");
   });
 
   it("formats MAD and TND (3 decimals)", () => {

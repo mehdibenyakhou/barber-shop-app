@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import { adminClient, anonClient, randomPhone, SEED, signedIn, unique } from "./helpers";
 import { signUpClient } from "@/features/auth/service";
@@ -28,6 +29,20 @@ async function newClient() {
   });
   const { data } = await client.auth.getUser();
   return { client, id: data.user!.id };
+}
+
+/**
+ * Books Karim at a random time. Earlier tests leave bookings behind, so a time can be taken: then
+ * try another one. Any other error stops the test here instead of showing up later as "forbidden".
+ */
+async function bookRandomSlot(client: SupabaseClient) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const from = randomMondaySlot();
+    const { data, error } = await client.rpc("book_appointment", { p_service_id: HAIRCUT, p_barber_id: KARIM, p_starts_at: from });
+    if (!error) return { appt: data as string, from };
+    if (error.code !== "23P01") throw error;
+  }
+  throw new Error("no free time found after 5 attempts");
 }
 
 /** An appointment `minutesFromNow` ahead with a fresh barber, inserted directly (no working-hours check). */
@@ -88,11 +103,10 @@ describe("cancel cutoff (default 2 h), enforced by the database", () => {
 describe("reschedule", () => {
   it("a client moves a booking: same barber and price, the old time is freed", async () => {
     const { client } = await newClient();
-    const from = randomMondaySlot();
-    const { data: appt } = await client.rpc("book_appointment", { p_service_id: HAIRCUT, p_barber_id: KARIM, p_starts_at: from });
+    const { appt, from } = await bookRandomSlot(client);
     const to = new Date(new Date(from).getTime() + 7 * 86_400_000).toISOString(); // a week later, same time
-    expect((await client.rpc("reschedule_appointment", { p_appointment_id: appt!, p_starts_at: to })).error).toBeNull();
-    const row = (await admin.from("appointments").select("barber_id, price_amount, starts_at, ends_at").eq("id", appt!).single()).data!;
+    expect((await client.rpc("reschedule_appointment", { p_appointment_id: appt, p_starts_at: to })).error).toBeNull();
+    const row = (await admin.from("appointments").select("barber_id, price_amount, starts_at, ends_at").eq("id", appt).single()).data!;
     expect(row.barber_id).toBe(KARIM);
     expect(row.price_amount).toBe(80000);
     expect(new Date(row.starts_at).toISOString()).toBe(to);
@@ -105,21 +119,19 @@ describe("reschedule", () => {
   it("refuses a time already taken (no double booking)", async () => {
     const a = await newClient();
     const b = await newClient();
-    const slotA = randomMondaySlot();
+    const { appt: apptA, from: slotA } = await bookRandomSlot(a.client);
     const slotB = new Date(new Date(slotA).getTime() + 7 * 86_400_000).toISOString();
-    const { data: apptA } = await a.client.rpc("book_appointment", { p_service_id: HAIRCUT, p_barber_id: KARIM, p_starts_at: slotA });
     expect((await b.client.rpc("book_appointment", { p_service_id: HAIRCUT, p_barber_id: KARIM, p_starts_at: slotB })).error).toBeNull();
-    const { error } = await a.client.rpc("reschedule_appointment", { p_appointment_id: apptA!, p_starts_at: slotB });
+    const { error } = await a.client.rpc("reschedule_appointment", { p_appointment_id: apptA, p_starts_at: slotB });
     expect(error?.code).toBe("23P01");
-    expect(new Date((await status(apptA!))!.starts_at).toISOString()).toBe(slotA);
+    expect(new Date((await status(apptA))!.starts_at).toISOString()).toBe(slotA);
   });
 
   it("refuses a time outside working hours", async () => {
     const { client } = await newClient();
-    const from = randomMondaySlot();
-    const { data: appt } = await client.rpc("book_appointment", { p_service_id: HAIRCUT, p_barber_id: KARIM, p_starts_at: from });
+    const { appt, from } = await bookRandomSlot(client);
     const friday = new Date(new Date(from).getTime() + 4 * 86_400_000).toISOString();
-    expect((await client.rpc("reschedule_appointment", { p_appointment_id: appt!, p_starts_at: friday })).error?.code).toBe("P0001");
+    expect((await client.rpc("reschedule_appointment", { p_appointment_id: appt, p_starts_at: friday })).error?.code).toBe("P0001");
   });
 
   it("a client cannot move a booking 1 h before", async () => {
@@ -131,9 +143,9 @@ describe("reschedule", () => {
 
   it("a cancelled booking cannot be moved", async () => {
     const { client } = await newClient();
-    const { data: appt } = await client.rpc("book_appointment", { p_service_id: HAIRCUT, p_barber_id: KARIM, p_starts_at: randomMondaySlot() });
-    await client.rpc("cancel_appointment", { p_appointment_id: appt! });
-    const { error } = await client.rpc("reschedule_appointment", { p_appointment_id: appt!, p_starts_at: randomMondaySlot() });
+    const { appt } = await bookRandomSlot(client);
+    expect((await client.rpc("cancel_appointment", { p_appointment_id: appt })).error).toBeNull();
+    const { error } = await client.rpc("reschedule_appointment", { p_appointment_id: appt, p_starts_at: randomMondaySlot() });
     expect(error?.code).toBe("22023");
   });
 });

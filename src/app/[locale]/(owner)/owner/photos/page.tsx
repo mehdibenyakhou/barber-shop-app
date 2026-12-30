@@ -9,7 +9,7 @@ import { GALLERY_SLOTS } from "@/features/home/photo-slots";
 import { defaultPhotos, servicePhotos } from "@/features/home/photos";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getCurrentProfile } from "@/lib/auth/session";
+import { requireOwner } from "@/lib/auth/session";
 import { publicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -26,7 +26,7 @@ const GALLERY_FRAMES = ["aspect-4/3", "aspect-3/5", "aspect-4/3", "aspect-4/3", 
 export default async function OwnerPhotosPage() {
   const t = await getTranslations("Owner.photos");
   const locale = (await getLocale()) as Locale;
-  const profile = (await getCurrentProfile())!; // the layout lets the owner only
+  const profile = await requireOwner();
   const supabase = await createClient();
   const [rows, { data: services }, { data: barbers }] = await Promise.all([
     supabase.from("site_photos").select("slot, path").eq("shop_id", profile.shopId),

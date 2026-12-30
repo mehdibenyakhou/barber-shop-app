@@ -1,12 +1,44 @@
 import { getTranslations } from "next-intl/server";
 import { Logo, ShopName } from "@/components/layout/logo";
 import { OpeningHours } from "@/components/layout/opening-hours";
+import { FormPages } from "@/components/layout/public-only";
 import { SiteNav } from "@/components/layout/site-nav";
 import { loadHomeData, NETWORK_NAMES, SOCIAL_NETWORKS } from "@/features/home/content";
 import { Link } from "@/i18n/navigation";
 
+/** One line under the forms, the full footer elsewhere. Reads the path: render inside <Suspense>. */
+export function SiteFooter() {
+  return <FormPages forms={<ShortFooter />} others={<FullFooter />} />;
+}
+
+async function ShortFooter() {
+  const [t, { content }] = await Promise.all([getTranslations("Footer"), loadHomeData()]);
+  const phone = content.contact?.phone;
+  return (
+    <footer className="mt-auto border-t border-line bg-surface">
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-4 text-sm text-neutral-500">
+        <span dir="auto">
+          <ShopName />
+        </span>
+        {phone ? <PhoneLink phone={phone} className="link py-1.5" /> : null}
+        <Link href="/privacy" className="py-1.5 hover:text-gold-light">
+          {t("privacy")}
+        </Link>
+      </div>
+    </footer>
+  );
+}
+
+function PhoneLink({ phone, className }: { phone: string; className: string }) {
+  return (
+    <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} dir="ltr" className={className}>
+      {phone}
+    </a>
+  );
+}
+
 /** Contact details, opening hours and navigation. Only shows what the shop has filled in. */
-export async function SiteFooter() {
+async function FullFooter() {
   const [t, { content, hours }] = await Promise.all([getTranslations("Footer"), loadHomeData()]);
   const { address, phone, maps, ...links } = content.contact ?? {};
   const networks = SOCIAL_NETWORKS.filter((n) => links[n]);
@@ -22,11 +54,7 @@ export async function SiteFooter() {
                 {t("visit")}
               </h2>
               {address ? <address className="max-w-64 not-italic">{address}</address> : null}
-              {phone ? (
-                <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} dir="ltr" className="link self-start text-lg">
-                  {phone}
-                </a>
-              ) : null}
+              {phone ? <PhoneLink phone={phone} className="link self-start text-lg" /> : null}
               {maps ? (
                 <a href={maps} target="_blank" rel="noreferrer" className="link self-start">
                   {t("map")}
@@ -40,7 +68,7 @@ export async function SiteFooter() {
           <h2 id="footer-explore" className="mb-4 text-sm">
             {t("explore")}
           </h2>
-          <SiteNav className="flex flex-col items-start gap-1" linkClassName="nav-link" />
+          <SiteNav className="flex flex-col items-start gap-1" linkClassName="nav-link" label={t("explore")} />
         </section>
 
         {networks.length ? (
@@ -73,7 +101,7 @@ export async function SiteFooter() {
         <span dir="auto">
           <ShopName />
         </span>
-        <Link href="/privacy" className="hover:text-gold-light">
+        <Link href="/privacy" className="py-1.5 hover:text-gold-light">
           {t("privacy")}
         </Link>
       </div>

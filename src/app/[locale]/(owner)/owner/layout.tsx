@@ -1,19 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
-import { redirect } from "@/i18n/navigation";
 import { NavTabs, NavTabsFallback } from "@/components/layout/nav-tabs";
-import { getCurrentProfile } from "@/lib/auth/session";
-import { routing } from "@/i18n/routing";
-import { locale as rootLocale } from "next/root-params";
-import { hasLocale } from "next-intl";
+import { requireOwner } from "@/lib/auth/session";
 
 async function OwnerOnly({ children }: { children: ReactNode }) {
-  const profile = await getCurrentProfile();
-  if (profile?.role !== "owner") {
-    const requested = await rootLocale();
-    const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
-    redirect({ href: "/login", locale });
-  }
+  await requireOwner();
   return children;
 }
 

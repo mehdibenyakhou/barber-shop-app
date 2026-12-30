@@ -1,5 +1,5 @@
--- Phone numbers are confirmed: by the staff in the shop, or by an SMS code (Firebase, at most
--- the 10 free messages a day). Anyone can sign up with someone else's number. Until it is
+-- Phone numbers are confirmed: by the staff in the shop, or by an SMS code sent from
+-- the shop's own Android phone. Anyone can sign up with someone else's number. Until it is
 -- confirmed, the account sees nothing the shop knows about that number: no stamps and no
 -- visits booked by the staff. Booking online works from the start.
 
@@ -8,7 +8,8 @@ alter table public.profiles
   -- The staff member who confirmed it; null = SMS code.
   add column phone_confirmed_by uuid references public.profiles (id) on delete set null;
 create index profiles_phone_confirmed_by_idx on public.profiles (phone_confirmed_by);
--- No update grant: users only change their own name and language; see confirm_client_phone.
+-- Readable by the app, never writable: see confirm_client_phone.
+grant select (phone_confirmed_at) on public.profiles to authenticated;
 
 /** May this account see what the shop knows about its phone number? */
 create function private.phone_trusted(p_profile_id uuid) returns boolean
@@ -87,12 +88,12 @@ revoke all on function public.confirm_client_phone(uuid, boolean) from public, a
 grant execute on function public.confirm_client_phone(uuid, boolean) to authenticated, service_role;
 
 -- ---------------------------------------------------------------- SMS codes
--- One row per SMS asked for. Google makes and checks the code: only its session is kept here,
--- so that a browser can neither choose it nor reuse one made for another number.
+-- One row per code asked for. The code itself is only in the SMS: here, a keyed hash made by our server.
 create table private.phone_sms (
   id uuid primary key default gen_random_uuid(),
   profile_id uuid not null references public.profiles (id) on delete cascade,
-  session_info text,
+  phone text not null,
+  code_hash text not null check (code_hash ~ '^[0-9a-f]{64}$'),
   attempts integer not null default 0,
   created_at timestamptz not null default now()
 );
@@ -103,16 +104,15 @@ alter table private.phone_sms enable row level security;
 revoke all on private.phone_sms from public, anon, authenticated;
 
 /**
- * Takes one of the 10 free SMS before it is sent. Returns {"id", "phone"} or {"error"}:
- * "wait" (one a minute), "too_many" (3 a day for an account), "daily_limit", "nothing_to_confirm".
- * The 10 are counted over the last 24 hours for the whole app, whatever became of the message:
- * then no calendar day, in any time zone, can go over Google's free allowance.
+ * Counts an SMS before it is sent. Returns {"phone"} or {"error"}: "wait" (one a minute),
+ * "too_many" (3 a day for an account), "daily_limit", "nothing_to_confirm".
+ * At most 20 in 24 hours for the whole app: they come out of the shop's own phone plan, and an
+ * operator may block a SIM card that sends many.
  */
-create function private.reserve_phone_sms(p_profile_id uuid) returns jsonb
+create function private.reserve_phone_sms(p_profile_id uuid, p_code_hash text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   v_phone text;
-  v_id uuid;
 begin
   select phone into v_phone from public.profiles
   where id = p_profile_id and role = 'client' and phone is not null and phone_confirmed_at is null;
@@ -127,59 +127,49 @@ begin
   if (select count(*) from private.phone_sms where profile_id = p_profile_id and created_at > now() - interval '1 day') >= 3 then
     return '{"error": "too_many"}';
   end if;
-  if (select count(*) from private.phone_sms where created_at > now() - interval '1 day') >= 10 then
+  if (select count(*) from private.phone_sms where created_at > now() - interval '1 day') >= 20 then
     return '{"error": "daily_limit"}';
   end if;
-  insert into private.phone_sms (profile_id) values (p_profile_id) returning id into v_id;
-  return jsonb_build_object('id', v_id, 'phone', v_phone);
+  insert into private.phone_sms (profile_id, phone, code_hash) values (p_profile_id, v_phone, p_code_hash);
+  return jsonb_build_object('phone', v_phone);
 end;
 $$;
 
-create function private.save_phone_sms(p_id uuid, p_session_info text) returns void
-language sql security definer set search_path = '' as $$
-  update private.phone_sms set session_info = p_session_info where id = p_id;
-$$;
-
-/** Session of the last SMS, counting one try: 5 tries within 10 minutes, then null. */
-create function private.try_phone_sms(p_profile_id uuid) returns text
-language sql security definer set search_path = '' as $$
-  update private.phone_sms set attempts = attempts + 1
-  where id = (select id from private.phone_sms where profile_id = p_profile_id and session_info is not null
-              order by created_at desc limit 1)
-    and attempts < 5 and created_at > now() - interval '10 minutes'
-  returning session_info;
-$$;
-
-/** Google checked a code sent to p_phone: confirms the account if that is its number. */
-create function private.confirm_phone_by_sms(p_profile_id uuid, p_phone text) returns boolean
+/**
+ * Checks a code against the last SMS and confirms the number: "ok", "wrong_code" or "code_expired"
+ * (10 minutes, or 5 tries). Only the number the SMS went to is confirmed.
+ */
+create function private.check_phone_sms(p_profile_id uuid, p_code_hash text) returns text
 language plpgsql security definer set search_path = '' as $$
+declare
+  v_sms private.phone_sms;
 begin
-  if not exists (select 1 from public.profiles where id = p_profile_id and phone = p_phone) then
-    return false;
+  update private.phone_sms set attempts = attempts + 1
+  where id = (select id from private.phone_sms where profile_id = p_profile_id order by created_at desc limit 1)
+    and attempts < 5 and created_at > now() - interval '10 minutes'
+  returning * into v_sms;
+  if v_sms.id is null or not exists (select 1 from public.profiles where id = p_profile_id and phone = v_sms.phone) then
+    return 'code_expired';
   end if;
+  if v_sms.code_hash <> p_code_hash then
+    return 'wrong_code';
+  end if;
+  update private.phone_sms set attempts = 5 where id = v_sms.id; -- a code works once
   perform private.mark_phone_confirmed(p_profile_id, null);
-  return true;
+  return 'ok';
 end;
 $$;
 
-revoke all on function private.reserve_phone_sms(uuid), private.save_phone_sms(uuid, text),
-  private.try_phone_sms(uuid), private.confirm_phone_by_sms(uuid, text) from public, anon, authenticated;
-grant execute on function private.reserve_phone_sms(uuid), private.save_phone_sms(uuid, text),
-  private.try_phone_sms(uuid), private.confirm_phone_by_sms(uuid, text) to service_role;
+revoke all on function private.reserve_phone_sms(uuid, text), private.check_phone_sms(uuid, text) from public, anon, authenticated;
+grant execute on function private.reserve_phone_sms(uuid, text), private.check_phone_sms(uuid, text) to service_role;
 
 -- API wrappers for our server (secret key) only: a browser must never confirm itself.
-create function public.reserve_phone_sms(p_profile_id uuid) returns jsonb
-language sql security invoker set search_path = '' as $$ select private.reserve_phone_sms(p_profile_id); $$;
-create function public.save_phone_sms(p_id uuid, p_session_info text) returns void
-language sql security invoker set search_path = '' as $$ select private.save_phone_sms(p_id, p_session_info); $$;
-create function public.try_phone_sms(p_profile_id uuid) returns text
-language sql security invoker set search_path = '' as $$ select private.try_phone_sms(p_profile_id); $$;
-create function public.confirm_phone_by_sms(p_profile_id uuid, p_phone text) returns boolean
-language sql security invoker set search_path = '' as $$ select private.confirm_phone_by_sms(p_profile_id, p_phone); $$;
-revoke all on function public.reserve_phone_sms(uuid), public.save_phone_sms(uuid, text),
-  public.try_phone_sms(uuid), public.confirm_phone_by_sms(uuid, text) from public, anon, authenticated;
-grant execute on function public.reserve_phone_sms(uuid), public.save_phone_sms(uuid, text),
-  public.try_phone_sms(uuid), public.confirm_phone_by_sms(uuid, text) to service_role;
+create function public.reserve_phone_sms(p_profile_id uuid, p_code_hash text) returns jsonb
+language sql security invoker set search_path = '' as $$ select private.reserve_phone_sms(p_profile_id, p_code_hash); $$;
+create function public.check_phone_sms(p_profile_id uuid, p_code_hash text) returns text
+language sql security invoker set search_path = '' as $$ select private.check_phone_sms(p_profile_id, p_code_hash); $$;
+revoke all on function public.reserve_phone_sms(uuid, text), public.check_phone_sms(uuid, text) from public, anon, authenticated;
+grant execute on function public.reserve_phone_sms(uuid, text), public.check_phone_sms(uuid, text) to service_role;
 
 -- ---------------------------------------------------------------- booked by the staff
 -- Same as before, except that the visit only joins a confirmed account.
@@ -225,6 +215,14 @@ begin
     if (select count(*) from public.appointments
         where client_profile_id = v_uid and status = 'booked' and starts_at > now()) >= 5 then
       raise exception 'too_many_bookings' using errcode = 'P0011';
+    end if;
+    -- Cancelled visits count too: booking and cancelling in a loop floods the staff with notices.
+    if (select count(*) from public.appointments
+        where created_by = v_uid and created_at > now() - interval '24 hours') >= 10 then
+      raise exception 'too_many_changes' using errcode = 'P0012';
+    end if;
+    if not private.within_booking_window(v_profile.shop_id, p_starts_at) then
+      raise exception 'slot_unavailable' using errcode = 'P0001';
     end if;
   end if;
   -- Client with an account: their own id. Booked by the staff: link the client's account
@@ -280,13 +278,53 @@ begin
 end;
 $function$;
 
+create or replace function private.book_for_client(p_client_id uuid, p_service_id uuid, p_barber_id uuid, p_starts_at timestamptz)
+returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_client public.clients;
+  v_service public.services;
+  v_id uuid;
+begin
+  select * into v_client from public.clients where id = p_client_id;
+  if v_client.id is null
+     or not (private.is_shop_owner(v_client.shop_id)
+             or (private.is_shop_staff(v_client.shop_id) and private.is_own_barber(p_barber_id))) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if v_client.profile_id is null then
+    raise exception 'client without account' using errcode = '42501';
+  end if;
+  select * into v_service from public.services where id = p_service_id and shop_id = v_client.shop_id and active;
+  if v_service.id is null
+     or not exists (select 1 from public.barbers where id = p_barber_id and shop_id = v_client.shop_id and active) then
+    raise exception 'unknown service or barber' using errcode = '22023';
+  end if;
+  if p_starts_at < now() or not private.barber_can_take(p_barber_id, p_starts_at, v_service.duration_minutes) then
+    raise exception 'slot_unavailable' using errcode = 'P0001';
+  end if;
+  insert into public.appointments (
+    shop_id, barber_id, service_id, client_profile_id, client_id, client_name, client_phone,
+    starts_at, ends_at, price_amount, created_by)
+  values (
+    v_client.shop_id, p_barber_id, v_service.id,
+    case when private.phone_trusted(v_client.profile_id) then v_client.profile_id end, v_client.id, v_client.full_name, v_client.phone,
+    p_starts_at, p_starts_at + make_interval(mins => v_service.duration_minutes),
+    coalesce(
+      (select price_amount from public.barber_service_prices where barber_id = p_barber_id and service_id = v_service.id),
+      v_service.price_amount),
+    auth.uid())
+  returning id into v_id;
+  return v_id;
+exception when exclusion_violation then
+  raise exception 'slot_taken' using errcode = '23P01';
+end;
+$$;
+
 -- ---------------------------------------------------------------- absence reminders
 -- "We have not seen you for a while" tells that this number is a client: same rule.
 create or replace function private.absent_clients()
-returns table (
-  client_id uuid, full_name text, phone text, has_account boolean,
-  last_visit_at timestamptz, stamps integer, last_reminder_at timestamptz
-)
+returns table (client_id uuid, full_name text, phone text, has_account boolean, last_visit_at timestamptz, stamps integer, last_reminder_at timestamptz)
 language plpgsql stable security definer set search_path = '' as $$
 declare
   v_shop public.shops;
@@ -296,7 +334,7 @@ begin
   end if;
   select * into v_shop from public.shops where id = private.current_shop_id();
   return query
-    select c.id, c.full_name, c.phone, private.phone_trusted(c.profile_id), v.last_visit_at,
+    select c.id, c.full_name, coalesce(c.phone, c.guest_phone), private.phone_trusted(c.profile_id), v.last_visit_at,
            (select coalesce(sum(m.delta), 0)::integer from public.loyalty_movements m where m.client_id = c.id),
            (select max(n.created_at) from public.notifications n where n.client_id = c.id)
     from public.clients c

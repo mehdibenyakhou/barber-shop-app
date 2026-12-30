@@ -12,7 +12,7 @@ import {
 import { formatPeriods, WEEK_ORDER } from "@/features/staff/hours";
 import { serviceName } from "@/features/catalogue/schemas";
 import type { Locale } from "@/i18n/routing";
-import { getCurrentProfile, getShop } from "@/lib/auth/session";
+import { getShop, requireOwner } from "@/lib/auth/session";
 import { addMinutes, formatShopDateTime } from "@/lib/dates";
 import { formatMoney, toDecimalString } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -22,8 +22,7 @@ export default async function BarberPage({ params }: PageProps<"/[locale]/owner/
   const t = await getTranslations("Owner.barber");
   const tDays = await getTranslations("Weekdays");
   const locale = (await getLocale()) as Locale;
-  const profile = await getCurrentProfile();
-  if (!profile) return null;
+  const profile = await requireOwner();
   const shop = await getShop(profile.shopId);
   const supabase = await createClient();
 

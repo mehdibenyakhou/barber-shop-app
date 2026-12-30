@@ -15,6 +15,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatShopDateTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
+import { isPhoneAuthEmail } from "@/lib/auth/identifier";
 import { createClient } from "@/lib/supabase/server";
 
 type Search = { done?: string; error?: string };
@@ -38,10 +39,13 @@ async function Bookings({ searchParams }: { searchParams: Promise<Search> }) {
   const [{ shop, services, barbers }, bookings, { data: profile }, unconfirmed] = await Promise.all([
     loadBookingCatalogue(),
     loadMyBookings(userId),
-    supabase.from("profiles").select("full_name, phone, email").eq("id", userId).single(),
+    supabase.from("profiles").select("full_name, phone").eq("id", userId).single(),
     phoneToConfirm(userId),
   ]);
   const card = await loadOwnCard(userId);
+  // Phone-only accounts carry an internal address, which is not theirs to see.
+  const authEmail = claims.claims.email;
+  const email = authEmail && !isPhoneAuthEmail(authEmail) ? authEmail : null;
   const now = new Date().getTime();
   const cutoffMs = shop.cancelCutoffMinutes * 60_000;
   const upcoming = bookings.filter((b) => b.status === "booked" && new Date(b.starts_at).getTime() > now).reverse();
@@ -204,7 +208,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<Search> }) {
               {[
                 [t("name"), profile?.full_name],
                 [t("phone"), profile?.phone],
-                [t("email"), profile?.email],
+                [t("email"), email],
               ].map(([label, value]) =>
                 value ? (
                   <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line py-3">

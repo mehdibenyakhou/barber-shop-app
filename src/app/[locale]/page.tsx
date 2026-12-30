@@ -59,6 +59,7 @@ async function Hero({ data }: { data: HomeData }) {
           className={`object-cover saturate-90 ${own ? "" : "object-[88%_50%] rtl:-scale-x-100"}`}
         />
         {/* Shade where the words sit and under the header, so they read on any photograph. */}
+        <div aria-hidden className="absolute inset-0 hidden bg-[linear-gradient(to_right,rgb(9_9_9/0.72)_10%,transparent_62%)] sm:block rtl:-scale-x-100" />
         <div aria-hidden className="absolute inset-0 -bottom-px bg-[linear-gradient(to_top,#090909_2%,rgb(9_9_9/0.6)_30%,transparent_62%)] sm:bg-[linear-gradient(to_top,#090909_2%,rgb(9_9_9/0.68)_36%,transparent_66%),linear-gradient(to_bottom,rgb(9_9_9/0.7),transparent_22%)]" />
       </div>
       <div className="wrap relative pt-40 pb-12 lg:pb-16">
@@ -109,27 +110,31 @@ async function Services({ services, currency, photos }: { services: HomeService[
   return (
     <section id="services" className="wrap py-(--section)" aria-labelledby="home-services">
       <SectionHead id="home-services" title={t("servicesTitle")} text={t("servicesSubtitle")} />
-      <ul className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-x-6 border-t border-line sm:grid-cols-2 sm:gap-y-12 sm:border-0 lg:grid-cols-3">
         {services.map((s, i) => {
           const kind = serviceKind(s);
           const wide = wideCard(i, services.length);
           return (
             <li key={s.id} data-testid="home-service-card" className={`reveal ${wide ? "lg:col-span-2" : ""}`}>
-              <Link href={`/book?service=${s.id}`} className="group flex h-full flex-col">
+              <Link href={`/book?service=${s.id}`} className="group flex items-center gap-4 border-b border-line py-4 sm:h-full sm:flex-col sm:items-stretch sm:gap-0 sm:border-0 sm:py-0">
                 <Photo
                   src={photos[`service-${s.id}`] ?? servicePhotos[kind]}
                   alt=""
-                  sizes={wide ? "(min-width: 1024px) 66vw, (min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
-                  className="h-72 rounded-xl lg:h-96"
+                  sizes={wide ? "(min-width: 1024px) 66vw, (min-width: 640px) 50vw, 5rem" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 5rem"}
+                  className="size-20 shrink-0 rounded-xl sm:h-72 sm:w-auto lg:h-96"
                 />
-                <span className="mt-5 flex items-baseline justify-between gap-4">
-                  <span className="section-title min-w-0 wrap-anywhere">{serviceName(s, locale)}</span>
-                  <span className="shrink-0 text-lg text-gold tabular-nums">{formatMoney({ amount: s.priceAmount, currency }, locale)}</span>
-                </span>
-                <span className="mt-2 mb-5 max-w-md text-neutral-600">{tServices(kind)}</span>
-                <span className="mt-auto flex items-center justify-between gap-4 border-t border-line pt-4">
-                  <span className="text-sm text-neutral-600">{t("minutes", { count: s.durationMinutes })}</span>
-                  <span className="btn btn-secondary btn-sm group-hover:border-gold group-hover:bg-left group-hover:text-ink">{t("bookService")}</span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:mt-5 sm:gap-0">
+                  <span className="flex items-baseline justify-between gap-4">
+                    <span className="section-title min-w-0 text-xl wrap-anywhere sm:text-2xl">{serviceName(s, locale)}</span>
+                    <span className="shrink-0 text-lg text-gold tabular-nums">{formatMoney({ amount: s.priceAmount, currency }, locale)}</span>
+                  </span>
+                  <span className="mt-2 mb-5 hidden max-w-md text-neutral-600 sm:block">{tServices(kind)}</span>
+                  <span className="mt-auto flex items-center justify-between gap-4 sm:border-t sm:border-line sm:pt-4">
+                    <span className="text-sm text-neutral-600">{t("minutes", { count: s.durationMinutes })}</span>
+                    {/* The whole row is the link: a phone needs the word, not a second button. */}
+                    <span className="link text-sm sm:hidden">{t("bookService")}</span>
+                    <span className="btn btn-secondary btn-sm hidden sm:inline-flex group-hover:border-gold group-hover:bg-left group-hover:text-ink">{t("bookService")}</span>
+                  </span>
                 </span>
               </Link>
             </li>
@@ -143,6 +148,8 @@ async function Services({ services, currency, photos }: { services: HomeService[
 async function Barbers({ barbers, photos }: { barbers: HomeBarber[]; photos: SitePhotos }) {
   const t = await getTranslations("Home");
   const locale = (await getLocale()) as Locale;
+  // Tall frames are for portraits: initials alone get a short one.
+  const frame = barbers.some((b) => photos[`barber-${b.id}`]) ? "aspect-4/5" : "aspect-4/3 lg:aspect-2/1";
   return (
     <section id="barbers" className="border-y border-line bg-surface" aria-labelledby="home-barbers">
       <div className="wrap py-(--section)">
@@ -150,9 +157,9 @@ async function Barbers({ barbers, photos }: { barbers: HomeBarber[]; photos: Sit
         <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-6 lg:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
           {barbers.map((b) => (
             <li key={b.id} className="reveal group flex max-w-xl min-w-0 flex-col" data-testid="home-barber-card">
-              <BarberPortrait src={photos[`barber-${b.id}`]} name={b.name} sizes="(min-width: 1024px) 33vw, 50vw" className="aspect-4/5 rounded-xl" />
-              <h3 className="section-title mt-5 wrap-anywhere" dir="auto">
-                {b.name}
+              <BarberPortrait src={photos[`barber-${b.id}`]} name={b.name} sizes="(min-width: 1024px) 33vw, 50vw" className={`${frame} rounded-xl`} />
+              <h3 className="section-title mt-5 wrap-anywhere">
+                <bdi>{b.name}</bdi>
               </h3>
               <p className="mt-1 text-neutral-600">{b.specialty[locale] ?? t("barberRole")}</p>
               {b.years ? <p className="text-sm text-neutral-600">{t("years", { count: b.years })}</p> : null}
@@ -230,7 +237,7 @@ async function Reviews({ reviews }: { reviews: Review[] }) {
   );
 }
 
-const REASONS = ["quality", "barbers", "booking", "service", "satisfaction"] as const;
+const REASONS = ["barbers", "booking", "service"] as const;
 
 async function WhyUs({ photos }: { photos: SitePhotos }) {
   const t = await getTranslations("Home");

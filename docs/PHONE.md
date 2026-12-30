@@ -10,41 +10,42 @@ Sur la fiche du client, l'admin ou un barbier appelle le numéro affiché. Si le
 il touche « Confirmer le numéro ». L'écran d'encaissement rappelle quand un numéro reste à confirmer.
 Une erreur s'annule sur la même fiche.
 
-## Par SMS, avec Firebase (facultatif)
+## Par SMS, avec le téléphone Android du salon (facultatif)
 
-Le bouton « Recevoir un code par SMS » apparaît quand `FIREBASE_API_KEY` existe dans Vercel (type
-*Sensitive*), après un nouveau déploiement.
-
-**Coût.** Google ne facture pas les 10 premiers SMS de chaque jour ; au-delà, un SMS vers l'Algérie coûte
-0,17 $ ([tarifs](https://cloud.google.com/identity-platform/pricing)). L'application s'arrête à 10 SMS sur
-24 heures glissantes, pour tous les clients réunis, puis renvoie vers la confirmation au salon.
-Cette limite ne tient que si :
-
-- la clé reste secrète. Avec elle, n'importe qui peut envoyer des SMS sans passer par l'application ;
-- le projet Firebase ne sert qu'à cette application (une autre utiliserait les mêmes 10 SMS).
+Le code part d'un téléphone Android du salon, avec sa carte SIM, grâce à l'application gratuite
+[SMS Gateway for Android](https://sms-gate.app/). Pas de carte bancaire : chaque SMS est décompté du
+forfait de cette SIM. Le bouton « Recevoir un code par SMS » apparaît quand `SMS_GATEWAY_USERNAME` et
+`SMS_GATEWAY_PASSWORD` existent dans Vercel, après un nouveau déploiement.
 
 ### Mise en place
 
-1. Créer un projet sur [console.firebase.google.com](https://console.firebase.google.com), réservé à ce salon.
-   Ne pas y ajouter d'application web ni activer Hosting : les deux peuvent rendre une clé publique.
-2. Dans Authentication, activer la connexion par **téléphone**.
-3. Dans Authentication, Settings : **SMS region policy**, n'autoriser que l'**Algérie** ;
-   **Authorized domains**, ajouter le domaine du site.
-4. Dans Google Cloud, « API et services », « Identifiants » : créer une clé API limitée à
-   **Identity Toolkit API**, sans restriction de site web (c'est le serveur qui l'utilise).
-   Supprimer les autres clés du projet, s'il y en a.
-5. Mettre la clé dans Vercel sous le nom `FIREBASE_API_KEY`. Ne jamais la mettre dans une conversation,
-   dans le dépôt, ni dans une variable `NEXT_PUBLIC_…`.
-6. Faire un essai avec un vrai téléphone.
+1. Prendre un téléphone Android (version 5 ou plus) avec une SIM algérienne et un forfait qui comprend des
+   SMS vers tous les réseaux. Il reste au salon, branché, allumé et connecté à Internet.
+2. Y installer l'application depuis sa [page officielle](https://github.com/capcom6/android-sms-gateway/releases)
+   (fichier APK) et accepter l'autorisation d'envoyer des SMS. Refuser celle de lire les SMS : elle ne sert pas ici.
+3. Dans l'application, activer **Cloud Server**, puis toucher **Start Service**. Un nom d'utilisateur et un
+   mot de passe s'affichent dans la partie *Cloud Server*
+   ([mode d'emploi](https://github.com/capcom6/android-sms-gateway#cloud-server)).
+4. Dans les réglages d'Android, exclure l'application de l'économie de batterie, sinon Android peut l'arrêter.
+5. Dans Vercel, ajouter `SMS_GATEWAY_USERNAME` et `SMS_GATEWAY_PASSWORD` (type *Sensitive*), puis redéployer.
+   Ne jamais les mettre dans une conversation ni dans le dépôt : ils permettent d'envoyer des SMS avec cette SIM.
+6. Créer un compte client avec un vrai numéro et demander un code.
 
-**Carte bancaire.** Les pages de Google se contredisent : [Identity Platform](https://docs.cloud.google.com/identity-platform/quotas)
-annonce 10 SMS par jour sans moyen de paiement, [Firebase](https://firebase.google.com/docs/auth/limits) exige
-la formule Blaze (avec carte). Essayer d'abord sans carte. Si Google refuse, le journal de Vercel affiche
-`Firebase SMS not sent: BILLING_NOT_ENABLED` (ou un code proche) et le client est renvoyé vers le salon.
-Avec une carte, ajouter une alerte de budget : elle prévient, mais ne bloque pas les dépenses.
+### Limites appliquées par l'application
+
+- 20 SMS par 24 heures pour tout le salon, pour protéger le forfait et la SIM ; 3 par compte ; 1 par minute.
+- Un code est valable 10 minutes et 5 essais. La base de données n'en garde qu'une empreinte.
+- Sur Vercel, BotID refuse les robots avant l'envoi.
+
+### Si le SMS n'arrive pas
+
+- Téléphone hors ligne depuis plus de 2 heures : l'envoi est refusé et le client est renvoyé vers le salon.
+  Le journal de Vercel affiche `SMS not sent:` avec la raison.
+- Hors ligne depuis moins longtemps, ou forfait épuisé : l'écran annonce l'envoi, mais rien n'arrive.
+  Vérifier le téléphone ; la confirmation au salon marche toujours.
 
 ## Limites connues
 
 - Un compte créé avec le numéro d'un autre garde ce numéro : son vrai propriétaire ne peut pas s'inscrire
   avec. Aucun écran ne permet encore de le libérer.
-- Le SMS et la vérification « pas un robot » passent par Google, qui reçoit donc le numéro du client.
+- Le numéro du client et le texte du SMS passent par le serveur de SMS Gateway. La page Confidentialité le dit.

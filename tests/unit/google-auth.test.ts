@@ -91,6 +91,8 @@ describe("Google's answer", () => {
 });
 
 it("never returns to another site after the sign-in", () => {
-  for (const bad of ["https://evil.example", "//evil.example", "/api/x", "/frx", "javascript:alert(1)"]) expect(safeNext.parse(bad)).toBeUndefined();
-  expect(safeNext.parse("/fr/book?service=1")).toBe("/fr/book?service=1");
+  for (const bad of ["https://evil.example", "//evil.example", "/api/x", "/frx", "javascript:alert(1)", "/fr/..//evil.example", "/fr/\\evil.example", "/fr/%2e%2e//evil.example", "/fr//evil.example"]) {
+    expect(safeNext.parse(bad), bad).toBeUndefined();
+  }
+  for (const good of ["/fr", "/ar/", "/fr/my-bookings", "/fr/book?service=1&time=2027-01-04T10:00:00.000Z"]) expect(safeNext.parse(good)).toBe(good);
 });

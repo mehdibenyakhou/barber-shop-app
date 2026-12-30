@@ -26,7 +26,7 @@ test("language switcher changes every string", async ({ page }) => {
 test("the home page leads to booking", async ({ page }) => {
   await page.goto("/fr");
   await expect(page.getByTestId("hero").locator("img")).toHaveJSProperty("complete", true);
-  await page.getByRole("link", { name: "Prendre rendez-vous" }).click();
+  await page.getByTestId("hero").getByRole("link", { name: "Réserver" }).click();
   await expect(page).toHaveURL(/\/fr\/book/);
 });
 

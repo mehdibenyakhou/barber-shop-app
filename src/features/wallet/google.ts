@@ -1,18 +1,9 @@
-import { createSign } from "node:crypto";
 import type { GoogleWalletConfig } from "./config";
+import { federatedToken, signJwt, walletToken } from "./google-auth";
 import type { PassContent, PassTexts } from "./pass-content";
+import { stampsImagePath } from "./stamps-image";
 
 const API = "https://walletobjects.googleapis.com/walletobjects/v1";
-const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const SCOPE = "https://www.googleapis.com/auth/wallet_object.issuer";
-
-const base64url = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
-
-/** RS256 JSON Web Token signed with the service account key. */
-export function signJwt(claims: Record<string, unknown>, privateKey: string): string {
-  const unsigned = `${base64url({ alg: "RS256", typ: "JWT" })}.${base64url(claims)}`;
-  return `${unsigned}.${createSign("RSA-SHA256").update(unsigned).sign(privateKey, "base64url")}`;
-}
 
 const localized = (content: PassContent, key: keyof PassTexts) => ({
   defaultValue: { language: "fr", value: content.texts.fr[key] },
@@ -35,39 +26,36 @@ export function loyaltyClass(config: GoogleWalletConfig, content: PassContent, o
   };
 }
 
-/** What changes with each stamp or reward. */
-export function cardState(content: PassContent) {
+/**
+ * What is sent again with each stamp or reward. The QR code opens the client file, for the
+ * staff only; Google writes the name under it, and would write the account number otherwise.
+ */
+export function cardState(content: PassContent, origin: string) {
+  const stamps = localized(content, "stamps");
+  const spoken = (text: { language: string; value: string }) => ({ ...text, value: `${text.value} ${content.balance}` });
   return {
     accountName: content.clientName,
-    loyaltyPoints: { localizedLabel: localized(content, "stamps"), balance: { string: content.balance } },
+    accountId: content.clientId.slice(0, 8).toUpperCase(),
+    barcode: { type: "QR_CODE", value: `${origin}/fr/staff/clients/${content.clientId}`, alternateText: content.clientName },
+    heroImage: {
+      sourceUri: { uri: `${origin}${stampsImagePath(content.stamps, content.required)}` },
+      contentDescription: { defaultValue: spoken(stamps.defaultValue), translatedValues: stamps.translatedValues.map(spoken) },
+    },
+    loyaltyPoints: { localizedLabel: stamps, balance: { string: content.balance } },
     textModulesData: [
       { id: "reward", localizedHeader: localized(content, "reward"), localizedBody: localized(content, "rewardText") },
     ],
   };
 }
 
-/** One client's card. The QR code opens the client file, for the staff only. */
+/** One client's card. */
 export function loyaltyObject(config: GoogleWalletConfig, content: PassContent, origin: string) {
   return {
     id: objectId(config, content.clientId),
     classId: classId(config, content),
     state: "ACTIVE",
-    accountId: content.clientId,
-    barcode: { type: "QR_CODE", value: `${origin}/fr/staff/clients/${content.clientId}` },
-    ...cardState(content),
+    ...cardState(content, origin),
   };
-}
-
-async function accessToken(config: GoogleWalletConfig): Promise<string> {
-  const now = Math.floor(Date.now() / 1000);
-  const assertion = signJwt({ iss: config.clientEmail, scope: SCOPE, aud: TOKEN_URL, iat: now, exp: now + 600 }, config.privateKey);
-  const response = await fetch(TOKEN_URL, {
-    method: "POST",
-    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!response.ok) throw new Error(`Google sign-in failed: ${response.status}`);
-  return ((await response.json()) as { access_token: string }).access_token;
 }
 
 async function call(token: string, method: "POST" | "PATCH", path: string, body: unknown): Promise<number> {
@@ -91,26 +79,24 @@ async function upsert(token: string, kind: "loyaltyClass" | "loyaltyObject", bod
 
 /** Creates or refreshes the client's card at Google and returns the "save to my wallet" link. */
 export async function googleSaveUrl(config: GoogleWalletConfig, content: PassContent, origin: string): Promise<string> {
-  const token = await accessToken(config);
+  const federated = await federatedToken(config);
+  const token = await walletToken(config, federated);
   await upsert(token, "loyaltyClass", loyaltyClass(config, content, origin));
   await upsert(token, "loyaltyObject", loyaltyObject(config, content, origin));
   // The card exists at Google, so the link only names it and stays short.
-  const jwt = signJwt(
-    {
-      iss: config.clientEmail,
-      aud: "google",
-      typ: "savetowallet",
-      iat: Math.floor(Date.now() / 1000),
-      origins: [origin],
-      payload: { loyaltyObjects: [{ id: objectId(config, content.clientId), classId: classId(config, content) }] },
-    },
-    config.privateKey,
-  );
+  const jwt = await signJwt(config, federated, {
+    iss: config.clientEmail,
+    aud: "google",
+    typ: "savetowallet",
+    iat: Math.floor(Date.now() / 1000),
+    origins: [origin],
+    payload: { loyaltyObjects: [{ id: objectId(config, content.clientId), classId: classId(config, content) }] },
+  });
   return `https://pay.google.com/gp/v/save/${jwt}`;
 }
 
 /** Shows the new stamps on a card already saved. A client without a Google card (404) is fine. */
-export async function updateGoogleCard(config: GoogleWalletConfig, content: PassContent): Promise<void> {
-  const token = await accessToken(config);
-  await call(token, "PATCH", `loyaltyObject/${encodeURIComponent(objectId(config, content.clientId))}`, cardState(content));
+export async function updateGoogleCard(config: GoogleWalletConfig, content: PassContent, origin: string): Promise<void> {
+  const token = await walletToken(config, await federatedToken(config));
+  await call(token, "PATCH", `loyaltyObject/${encodeURIComponent(objectId(config, content.clientId))}`, cardState(content, origin));
 }

@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
-const STEPS = ["service", "barber", "date", "time", "confirm"] as const;
+const STEPS = ["service", "barber", "when", "confirm"] as const;
 export type BookingStep = (typeof STEPS)[number];
 
 /** Where the visitor is in the booking; finished steps lead back to their choice. */
