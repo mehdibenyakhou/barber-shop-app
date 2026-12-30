@@ -275,14 +275,14 @@ isOneToOne: false
                   ]
                 },"payment_items": {
                   Row: {
-                    "id": string,"line_amount": number | null,"payment_id": string,"product_id": string,"quantity": number,"shop_id": string,"unit_price_amount": number
+                    "id": string,"line_amount": number | null,"payment_id": string,"product_id": string,"quantity": number,"shop_id": string,"unit_cost_amount": number,"unit_price_amount": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"line_amount"?: never,"payment_id": string,"product_id": string,"quantity": number,"shop_id": string,"unit_price_amount": number
+                    "id"?: string,"line_amount"?: never,"payment_id": string,"product_id": string,"quantity": number,"shop_id": string,"unit_cost_amount"?: number,"unit_price_amount": number
                   }
                   Update: {
-                    "id"?: string,"line_amount"?: never,"payment_id"?: string,"product_id"?: string,"quantity"?: number,"shop_id"?: string,"unit_price_amount"?: number
+                    "id"?: string,"line_amount"?: never,"payment_id"?: string,"product_id"?: string,"quantity"?: number,"shop_id"?: string,"unit_cost_amount"?: number,"unit_price_amount"?: number
                   }
                   Relationships: [
                     {
@@ -634,6 +634,12 @@ isOneToOne: false
                            },
 "run_reminders":
 { Args: { "p_now"?: string }; Returns: number
+                           },
+"sales_list":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
+"sales_report":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
 "search_clients":
 { Args: { "p_query": string,"p_with_account"?: boolean }; Returns: {
